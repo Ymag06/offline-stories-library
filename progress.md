@@ -1,10 +1,10 @@
 # Project progress
 
-Last updated: 2026-11-27
+Last updated: 2026-11-28
 
 ## Current status
 
-The prototype includes a bilingual sample-story reader presented as a responsive 3D open book, guided on-device story writing, recommended categories, recently opened stories, separate local text-to-speech Listen fallback, and bilingual prerecorded Hare and Tortoise audio. Read Along supports local language-specific timing files, clickable segments, and synchronized highlighting. Hare and Tortoise now has a first-pass English word timing file mapped to all displayed story text; its moving three-word highlight has a short color transition and the timings need listening review. Burmese phrase timings remain to be prepared. Responsive behavior and offline playback still need manual verification. The Home screen uses a blue-sky scrapbook layout with direct Read/Create actions, category tabs, and a featured book-cover shelf. Vercel is selected for production hosting, but deployment is deferred until the agreed MVP features are complete.
+The prototype includes a bilingual sample-story reader presented as a responsive 3D open book, guided on-device story writing, recommended categories, recently opened stories, and bilingual prerecorded Hare and Tortoise audio. Read Along supports local language-specific timing files, clickable segments, and synchronized highlighting. Hare and Tortoise has a first-pass English word timing file mapped to all displayed story text; its moving three-word highlight has a short color transition and the timings need listening review. Burmese phrase timings remain to be prepared. Story choice now offers Read and Read and listen along only; there is no separate listen-only option. Responsive behavior and offline playback still need manual verification. The Home screen uses a blue-sky scrapbook layout with direct Read/Create actions, category tabs, and a featured book-cover shelf. Vercel is selected for production hosting, but deployment is deferred until the agreed MVP features are complete.
 
 ## Decisions
 
@@ -20,13 +20,12 @@ The prototype includes a bilingual sample-story reader presented as a responsive
 - **User-written stories:** story writing replaces arbitrary PDF imports in v1. Stories are saved locally and include guided beginning, middle, and ending sections. PDF layout choices and the 25 MB file limit are no longer applicable.
 - **User story placement:** user-written stories appear only in My Stories; they are not included in the built-in Library.
 - **Home recents:** show only unfinished built-in stories in the recently opened section.
-- **Story audio:** opening a story offers Read, Read and listen along, or Listen, with Read recommended. Read and listen along requires a bundled recording in the selected story language. Listen uses bundled local narration when present or a matching installed local voice otherwise. Save page and recording progress.
+- **Story audio:** opening a story offers Read or Read and listen along, with Read recommended. Read and listen along requires a bundled recording in the selected story language. Save page and recording progress.
 - **Read Along timing:** use manually authored, language-specific JSON timestamps for word or phrase highlighting. Burmese phrases are mapped literally without whitespace segmentation. Missing or invalid timings keep recording playback available but show no guessed highlight. Missing selected-language narration disables Read and listen along.
-- **Audio controls:** recorded playback supports play/pause/resume, seeking, playback speed, current time, and total duration, with no separate Stop button. Speech synthesis in the separate Listen fallback keeps approximate time and seeking because it has no reliable timeline.
-- **User-story voice:** use the language selected for the story, independent of the current interface language.
-- **Audio availability labels:** story cards indicate whether the device has a matching locally installed offline TTS voice, not whether there is a pre-recorded audio file.
-- **Audio fallback:** disable Listen when audio is unavailable; keep Read available. One sample is intentionally unavailable to exercise this state on every device.
-- **Bundled narration:** keep recordings and linked timing files local and precache them for offline use. Read Along uses the selected language's recording and timing file; Listen can still use local text-to-speech when a recording is absent.
+- **Audio controls:** recorded playback supports play/pause/resume, seeking, playback speed, current time, and total duration, with no separate Stop button.
+- **Audio availability labels:** story cards indicate whether a recording is bundled for the selected language.
+- **Audio fallback:** disable Read and listen along when a recording is unavailable; keep Read available. One sample is intentionally unavailable to exercise this state on every device.
+- **Bundled narration:** keep recordings and linked timing files local and precache them for offline use. Read Along uses the selected language's recording and timing file.
 - **Hare and Tortoise English timings:** use a word-level first pass aligned locally from the bundled English recording to the exact displayed story text; review the resulting times against the audio. Burmese timing data remains separate and is not prepared yet.
 - **Read Along highlight window:** while a timed word plays, highlight it and the next two words, then transition the three-word window forward as playback advances.
 - **Reader controls:** place text sizing, page navigation, and page/scroll layout selection in a collapsible reader sidebar on wide screens; adapt the toolbar above the reading area on small screens. Continuous-scroll mode uses one connected reading surface with internal page landmarks and saves the visible page.
@@ -120,19 +119,23 @@ The prototype includes a bilingual sample-story reader presented as a responsive
 - Kept the most recent timed word active through gaps in the timing file so the three-word highlight remains visible between word transitions.
 - Extended the three-word highlight backgrounds into inter-word spaces so consecutive highlighted words read as one connected highlight.
 - Squared internal word edges and rounded only the outer corners of the three-word highlight block.
-- Updated `AGENTS.md`, `spec.md`, and these decisions to require prerecorded audio for Read Along while retaining local TTS only as the existing separate Listen fallback. Build and device/offline behavior still need verification.
+- Updated `AGENTS.md` and `spec.md` to require prerecorded audio for Read Along while retaining local TTS only as the separate Listen fallback. Build and device/offline behavior still need verification.
+- Removed the separate Listen-only choice as requested. Story choice now offers Read and Read and listen along; the latter uses only the bundled recording and its exact timing data. Updated audio availability badges to report bundled recordings. `npm.cmd run build` passed.
+- Refined the page-turn animation: the turning leaf now shows the outgoing page on its front and the incoming spread's facing page on its back, with a multi-stage arc, lift and curl shadow, and mobile vertical equivalent. `npm.cmd run build` passed; visual review on device remains.
+- Fixed the featured story shelf pause toggle so the carousel animation remains mounted while paused and resumes from its current position instead of restarting at the beginning. `npm.cmd run build` passed.
+- Pushed commit `6240c75` (`Streamline story choices and polish reading animations`) to `origin/idk`. Build passed; no type-check script is configured. Production deployment remains deferred under the MVP plan.
 
 ## Next steps
 
-1. Manually verify light/dark contrast and responsive reader layouts, including Settings drawer fit, sidebar collapse, disabled Listen states, and scroll-page progress.
-2. Review the Hare and Tortoise English timing JSON against its audio, then prepare separate Burmese phrase timings. Verify segment seeking, highlighting, recording controls, language changes, and saved-audio resume. Try local English and Burmese voices for other stories' Listen fallback on representative devices.
+1. Manually verify light/dark contrast and responsive reader layouts, including Settings drawer fit, sidebar collapse, disabled Read and listen along states, and scroll-page progress.
+2. Review the Hare and Tortoise English timing JSON against its audio, then prepare separate Burmese phrase timings. Verify segment seeking, highlighting, recording controls, language changes, and saved-audio resume.
 3. Check the production PWA offline after install and review the writing flow across phone/tablet/desktop layouts.
 4. Review bilingual copy and get Burmese placeholder copy checked by a fluent reader before distribution.
 5. After the agreed MVP features are complete, connect the GitHub repository to Vercel and deploy the production PWA; after prototype feedback, decide Android packaging/distribution.
 
 ## Open decisions and manual follow-up
 
-- Manual UI review remains pending: the local preview started at `127.0.0.1:5174` because port 5173 was occupied, but the browser access host is unavailable and native Chrome control timed out. Resume the reader, theme, responsive layout, Settings drawer, disabled Listen, and scroll-progress checks when preview control is available.
+- Manual UI review remains pending: the local preview started at `127.0.0.1:5174` because port 5173 was occupied, but the browser access host is unavailable and native Chrome control timed out. Resume the reader, theme, responsive layout, Settings drawer, disabled Read and listen along, and scroll-progress checks when preview control is available.
 - A separate Android package is optional and undecided; Play Store distribution is not planned.
 - Once the MVP is complete, import `Ymag06/offline-stories-library` into Vercel, use `main` as the production branch, confirm the Vite build command is `npm run build` with output directory `dist`, and create the first deployment.
 - Verify first-visit caching and offline relaunch in a browser after the site is live.

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import RecordedAudioControls from '../components/RecordedAudioControls.jsx'
-import SpeechControls from '../components/SpeechControls.jsx'
 import { getReadingProgress, saveReadingProgress } from '../lib/readingProgress.js'
 import { findTimingSegmentAtTime, mapTimingSegmentsToText } from '../lib/readAlongTiming.js'
 import { getStoryPageImage, getStoryPages, getStoryTitle } from '../lib/storyContent.js'
@@ -20,20 +19,6 @@ const sidebarGroupClasses = 'grid gap-2 border-t border-line px-[3px] py-3 max-c
 const sidebarLabelClasses = 'text-[11px] font-extrabold text-muted'
 const sidebarControlGroupClasses = 'flex gap-[6px]'
 const sidebarButtonClasses = 'min-w-0 min-h-11 flex-1 cursor-pointer rounded-[10px] border border-line bg-card px-2 py-2 text-[13px] font-bold text-green-dark transition-[transform,background,box-shadow] duration-150 hover:bg-soft-surface active:scale-[0.97] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default disabled:opacity-50 disabled:text-muted max-compact:min-h-11 max-compact:px-1'
-
-function renderStoryText(content, activeWord) {
-  if (!activeWord || activeWord.start < 0 || activeWord.end <= activeWord.start || activeWord.end > content.length) {
-    return content
-  }
-
-  return (
-    <>
-      {content.slice(0, activeWord.start)}
-      <mark className="rounded-[0.2em] bg-[#f4d574] text-[#27311f] [box-decoration-break:clone] [-webkit-box-decoration-break:clone] dark:bg-[#f2cf5e] dark:text-[#202819]">{content.slice(activeWord.start, activeWord.end)}</mark>
-      {content.slice(activeWord.end)}
-    </>
-  )
-}
 
 function renderTimedStoryPage(pageText, pageStart, segments, activeSegmentIndex, onSeek, seekLabel, pageIndex) {
   const pageEnd = pageStart + pageText.length
@@ -116,7 +101,6 @@ export default function ReaderPage({ story, mode, language, text, onBack, suspen
   const [progressLoaded, setProgressLoaded] = useState(false)
   const [loadedProgressKey, setLoadedProgressKey] = useState('')
   const [storageError, setStorageError] = useState(false)
-  const [activeWord, setActiveWord] = useState(null)
   const [timingSegments, setTimingSegments] = useState([])
   const [timingStatus, setTimingStatus] = useState('missing')
   const [activeTimingSegmentIndex, setActiveTimingSegmentIndex] = useState(-1)
@@ -165,7 +149,6 @@ export default function ReaderPage({ story, mode, language, text, onBack, suspen
     let active = true
     setProgressLoaded(false)
     setStorageError(false)
-    setActiveWord(null)
 
     getReadingProgress(story.id)
       .then((record) => {
@@ -249,12 +232,21 @@ export default function ReaderPage({ story, mode, language, text, onBack, suspen
   const goToPage = (nextPage) => {
     if (turningSheet) return
     const boundedPage = Math.min(Math.max(nextPage, 0), Math.max(totalPages - 1, 0))
-    setActiveWord(null)
     setCurrentPage(boundedPage)
     if (boundedPage === totalPages - 1) setCompleted(true)
     if (layoutMode === 'scroll') {
       window.requestAnimationFrame(() => pageElementsRef.current[boundedPage]?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
     }
+  }
+
+  const renderSheetFace = (pageIndex) => {
+    const pageImage = getStoryPageImage(story, pageIndex)
+    return (
+      <div className={`${bookPageClasses} h-full overflow-hidden`}>
+        <p className={storyTextClasses} style={{ fontSize: `${textSize}rem` }}>{pages[pageIndex]}</p>
+        {pageImage && <img className="mx-auto mt-3 block max-h-[190px] w-full max-w-[520px] rounded-xl object-contain max-compact:max-h-[145px]" src={pageImage} alt="" />}
+      </div>
+    )
   }
 
   const goToSpread = (direction) => {
@@ -263,10 +255,11 @@ export default function ReaderPage({ story, mode, language, text, onBack, suspen
     const lastSpreadStart = Math.floor((totalPages - 1) / 2) * 2
     const nextSpreadStart = Math.min(Math.max(spreadStart + direction * 2, 0), lastSpreadStart)
     if (nextSpreadStart === spreadStart) return
-    setActiveWord(null)
+    const isForward = direction > 0
     setTurningSheet({
-      direction: direction > 0 ? 'next' : 'previous',
-      pageText: pages[direction > 0 ? spreadEndPage : spreadStart],
+      direction: isForward ? 'next' : 'previous',
+      frontPage: isForward ? spreadStartPage + 1 : spreadStartPage,
+      backPage: isForward ? nextSpreadStart : nextSpreadStart + 1,
       targetPage: nextSpreadStart,
     })
   }
@@ -276,24 +269,6 @@ export default function ReaderPage({ story, mode, language, text, onBack, suspen
     setCurrentPage(turningSheet.targetPage)
     setTurningSheet(null)
   }
-
-  const handleAudioPageComplete = useCallback(() => {
-    if (turningSheet) return
-    if (currentPage < totalPages - 1) {
-      const nextPage = Math.min(currentPage + 1, totalPages - 1)
-      if (layoutMode === 'pages' && Math.floor(nextPage / 2) !== Math.floor(currentPage / 2)) {
-        setTurningSheet({ direction: 'next', pageText: pages[currentPage], targetPage: nextPage })
-        return
-      }
-      setActiveWord(null)
-      setCurrentPage(nextPage)
-      if (layoutMode === 'scroll') {
-        window.requestAnimationFrame(() => pageElementsRef.current[nextPage]?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
-      }
-    } else {
-      setCompleted(true)
-    }
-  }, [currentPage, layoutMode, pages, totalPages, turningSheet])
 
   const handleRecordedAudioComplete = useCallback(() => {
     setAudioPosition(0)
@@ -340,10 +315,6 @@ export default function ReaderPage({ story, mode, language, text, onBack, suspen
     }
   }, [layoutMode, timingSegments])
 
-  const handleWordBoundary = useCallback((wordRange) => {
-    setActiveWord(wordRange ? { ...wordRange, pageIndex: currentPage } : null)
-  }, [currentPage])
-
   const textForPage = (pageText, pageIndex) => {
     if (activeMode === 'readAlong' && recordedAudio) {
       return renderTimedStoryPage(
@@ -356,7 +327,7 @@ export default function ReaderPage({ story, mode, language, text, onBack, suspen
         pageIndex,
       )
     }
-    return renderStoryText(pageText, activeMode === 'readAlong' && activeWord?.pageIndex === pageIndex ? activeWord : null)
+    return pageText
   }
 
   const renderPageContent = (pageText, pageIndex) => {
@@ -430,14 +401,16 @@ export default function ReaderPage({ story, mode, language, text, onBack, suspen
                   </article>
                   {turningSheet && (
                     <div
-                      className={`absolute bottom-0 top-0 z-10 w-[calc((100%-25px)/2)] shadow-[0_8px_18px_rgba(52,43,31,0.28)] [transform-style:preserve-3d] ${turningSheet.direction === 'next' ? 'right-0 origin-left animate-[real-page-turn-forward_1100ms_cubic-bezier(.42,0,.25,1)_forwards] max-compact:top-1/2 max-compact:w-full max-compact:origin-top' : 'left-0 origin-right animate-[real-page-turn-backward_1100ms_cubic-bezier(.42,0,.25,1)_forwards] max-compact:bottom-1/2 max-compact:top-0 max-compact:origin-bottom'}`}
+                      className={`absolute bottom-0 top-0 z-10 w-[calc((100%-25px)/2)] [transform-style:preserve-3d] will-change-transform ${turningSheet.direction === 'next' ? 'right-0 origin-left animate-[real-page-turn-forward_1100ms_cubic-bezier(.42,0,.25,1)_forwards] max-compact:top-1/2 max-compact:w-full max-compact:origin-top' : 'left-0 origin-right animate-[real-page-turn-backward_1100ms_cubic-bezier(.42,0,.25,1)_forwards] max-compact:bottom-1/2 max-compact:top-0 max-compact:origin-bottom'}`}
                       onAnimationEnd={finishPageTurn}
                       aria-hidden="true"
                     >
-                      <div className="absolute inset-0 overflow-hidden rounded-[inherit] border border-[rgba(87,72,50,0.15)] bg-reader-paper [backface-visibility:hidden] dark:border-line">
-                        <p className="mx-auto mt-[33px] max-w-[700px] whitespace-pre-line px-[clamp(18px,3vw,42px)] font-story leading-[2.05] text-reader-ink max-compact:mt-[23px] max-compact:leading-[1.95]" style={{ fontSize: `${textSize}rem` }}>{turningSheet.pageText}</p>
+                      <div className="absolute inset-0 overflow-hidden rounded-[inherit] shadow-[0_8px_18px_rgba(52,43,31,0.28)] [backface-visibility:hidden]">
+                        {renderSheetFace(turningSheet.frontPage)}
                       </div>
-                      <div className="absolute inset-0 rounded-[inherit] border border-[rgba(87,72,50,0.15)] bg-[linear-gradient(100deg,#fffdf6,#eee5d0)] [transform:rotateY(180deg)] [backface-visibility:hidden] dark:border-line dark:bg-[linear-gradient(100deg,#263244,#1c263a)]" />
+                      <div className="absolute inset-0 overflow-hidden rounded-[inherit] shadow-[0_8px_18px_rgba(52,43,31,0.28)] [transform:rotateY(180deg)] [backface-visibility:hidden] max-compact:[transform:rotateX(180deg)]">
+                        {renderSheetFace(turningSheet.backPage)}
+                      </div>
                     </div>
                   )}
                 </>
@@ -485,8 +458,8 @@ export default function ReaderPage({ story, mode, language, text, onBack, suspen
           )}
           {completed && (layoutMode === 'pages' ? spreadEndPage === totalPages - 1 : currentPage === totalPages - 1) && <p className="mt-[25px] mb-0 flex items-center gap-2 text-sm font-extrabold text-[#538061] dark:text-[#a6d9b0]" role="status">✦ {text.readerComplete}</p>}
 
-          {(activeMode === 'listen' || activeMode === 'readAlong') && (
-            activeMode === 'readAlong' && recordedAudio ? (
+          {activeMode === 'readAlong' && (
+            recordedAudio ? (
               <RecordedAudioControls
                 key={`${story.id}-${audioLanguage}-${activeMode}`}
                 src={recordedAudio}
@@ -495,32 +468,10 @@ export default function ReaderPage({ story, mode, language, text, onBack, suspen
                 onPositionChange={handleRecordedAudioPosition}
                 onTimeUpdate={handleRecordedAudioTime}
                 onComplete={handleRecordedAudioComplete}
-                onReadInstead={() => { setActiveWord(null); setActiveMode('read') }}
+                onReadInstead={() => setActiveMode('read')}
                 suspendAudio={suspendAudio}
                 seekRequest={seekRequest}
                 timingNotice={readAlongTimingNotice}
-              />
-            ) : activeMode === 'listen' && recordedAudio ? (
-              <RecordedAudioControls
-                key={`${story.id}-${audioLanguage}-${activeMode}`}
-                src={recordedAudio}
-                labels={text}
-                initialPosition={audioPosition}
-                onPositionChange={handleRecordedAudioPosition}
-                onComplete={handleRecordedAudioComplete}
-                onReadInstead={() => { setActiveWord(null); setActiveMode('read') }}
-                suspendAudio={suspendAudio}
-              />
-            ) : activeMode === 'listen' ? (
-              <SpeechControls
-                key={`${story.id}-${currentPage}-${language}-${activeMode}`}
-                storyText={pages[currentPage]}
-                language={audioLanguage}
-                labels={text}
-                onPageComplete={handleAudioPageComplete}
-                onWordBoundary={handleWordBoundary}
-                onReadInstead={() => { setActiveWord(null); setActiveMode('read') }}
-                suspendAudio={suspendAudio}
               />
             ) : (
               <p className="mt-4 rounded-xl bg-soft-surface px-4 py-3 text-sm text-muted" role="status">{text.storyReadAlongUnavailableHelp}</p>
