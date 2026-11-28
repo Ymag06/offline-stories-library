@@ -87,8 +87,8 @@ Requirements:
 - Users should be able to filter stories by category.
 - Users should be able to open and read stories.
 - The Library should contain built-in stories; user-written stories belong in My Stories.
-- Story cards should show whether audio is available for the selected story language. Use a bundled local recording when one is supplied; otherwise use device text-to-speech. Show plain “Audio available/unavailable” labels.
-- If audio is unavailable, disable Listen in the story mode choice and explain that reading remains available.
+- Story cards should show whether a bundled recording is available for the selected story language. Show plain “Audio available/unavailable” labels.
+- If a recording is unavailable, disable Read and listen along in the story choice and explain that reading remains available.
 
 ### 3.3 Story Reader
 
@@ -107,11 +107,10 @@ Requirements:
 - In continuous-scroll mode, show the story in one connected reading surface, not separate page cards. Preserve internal page landmarks for progress tracking.
 - Remember the last reading position.
 - Allow users to resume reading.
-- When a story is opened, let the reader choose Read, Read and listen along, or Listen; recommend Read because audio depends on selected-language content and device voice availability.
+- When a story is opened, let the reader choose Read or Read and listen along; recommend Read because recordings depend on selected-language content availability. Do not offer a separate listen-only option.
 - Read and listen along requires prerecorded narration bundled for the selected story language. Do not use browser text-to-speech for this mode. If no recording is available for that language, disable Read and listen along and keep normal reading available.
-- Listen uses a bundled local recording when available, or the browser's locally installed speech voice otherwise. Do not send story text to a service or require a network connection.
-- If no installed offline voice matching the story language is available, explain this and offer Read instead.
-- Listening controls must support play/pause/resume, seeking, and playback speed, without a separate Stop button. For speech synthesis, clearly label time and position as approximate because it does not provide a consistent audio timeline. For recordings, show actual current time and duration and save the playback position locally.
+- Read and listen along uses a bundled local recording for the selected story language. Do not send story text to a service or require a network connection.
+- Playback controls must support play/pause/resume, seeking, and playback speed, without a separate Stop button. Show actual current time and duration and save the playback position locally.
 - In Read and listen along mode, highlight manually timed word-level or phrase-level text segments from the matching recording. Keep separate timing data for English and Burmese. Burmese phrases must not rely on whitespace-based word segmentation. Seeking updates the active highlight; activating a segment seeks to its start and plays. If timings are missing or invalid, keep recorded playback available but clearly explain that text highlighting is not prepared, and never invent timestamps for a real story.
 - Match timing segments against the exact displayed story text, preserving punctuation. Store timing JSON beside the local story assets and precache it with the matching recording.
 - Advance through story pages during listening and save page-level reading progress so the user can resume at the saved page.
@@ -321,7 +320,7 @@ The first version should focus on delivering the essential reading experience.
 - [x] Save user-created stories persistently in local storage.
 - [x] Save reading progress.
 - [x] Resume reading.
-- [x] Offer optional local text-to-speech with pause, approximate seeking, and a reading fallback.
+- [x] Offer recorded Read and listen along with playback controls while keeping standard reading available.
 - [ ] Responsive child-friendly interface.
 
 ### Future Improvements
