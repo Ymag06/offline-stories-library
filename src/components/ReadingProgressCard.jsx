@@ -12,10 +12,19 @@ export default function ReadingProgressCard({ story, record, language, text, onC
     : Math.min(100, Math.round(((record.lastPosition + 1) / totalPages) * 100))
   const lastOpened = new Intl.DateTimeFormat(language === 'my' ? 'my-MM' : 'en-US', { dateStyle: 'medium' })
     .format(new Date(record.lastOpenedAt))
+  const cardLayout = story.coverImage
+    ? 'grid-cols-[160px_1fr] max-compact:grid-cols-[112px_1fr]'
+    : 'grid-cols-[104px_1fr] max-compact:grid-cols-[74px_1fr]'
 
   return (
-    <article className="grid grid-cols-[104px_1fr] gap-[17px] rounded-[19px] border border-[rgba(28,48,43,0.08)] bg-card p-[13px] max-compact:grid-cols-[74px_1fr] max-compact:gap-[11px] max-compact:p-[10px] dark:border-line">
-      <div className={`grid min-h-28 place-items-center rounded-[14px] text-[42px] max-compact:min-h-[86px] max-compact:text-[32px] ${getStoryArtClass(story.art)}`} aria-hidden="true"><span>{story.icon}</span></div>
+    <article className={`grid ${cardLayout} gap-[17px] rounded-[19px] border border-[rgba(28,48,43,0.08)] bg-card p-[13px] max-compact:gap-[11px] max-compact:p-[10px] dark:border-line`}>
+      <div className={`relative grid place-items-center overflow-hidden rounded-[14px] text-[42px] max-compact:text-[32px] ${story.coverImage ? 'aspect-video w-full self-center' : 'min-h-28 max-compact:min-h-[86px]'} ${story.coverImage ? '' : getStoryArtClass(story.art)}`} aria-hidden="true">
+        {story.coverImage ? (
+          <img className="absolute inset-0 size-full object-contain" src={story.coverImage} alt="" />
+        ) : (
+          <span>{story.icon}</span>
+        )}
+      </div>
       <div className="min-w-0 self-center">
         <div className="flex items-start justify-between gap-3">
           <div>

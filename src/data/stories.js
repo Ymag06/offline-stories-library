@@ -83,5 +83,48 @@ export const stories = [
       my: null,
     },
   },
+  {
+    id: 'ma-pu-choi-and-the-little-snail',
+    title: { en: 'Ma Pu Kyewl and the Little Snail', my: 'မပုကြွယ်နှင့် ခရုငယ်လေး' },
+    description: {
+      en: 'A determined little snail inspires Ma Pu Kyewl to keep studying and reach her goal.',
+      my: 'ခရုငယ်လေး၏ ဇွဲလုံ့လကို အတုယူကာ မပုကြွယ်သည် ကြိုးစားစာကျက်ပြီး မိမိရည်မှန်းချက်ကို အောင်မြင်ခဲ့သည်။',
+    },
+    category: 'learning',
+    minutes: 7,
+    icon: '🐌',
+    art: 'learning',
+    featured: false,
+    readerLayout: 'image-left-text-right',
+    coverImage: '/stories/ma-pu-choi-and-the-little-snail/coverphoto.png',
+    pageImagesByLanguage: {
+      en: [
+        '/stories/ma-pu-choi-and-the-little-snail/scene_01_school_arrival.png',
+        '/stories/ma-pu-choi-and-the-little-snail/scene_02_teacher_and_prize.png',
+        null,
+        '/stories/ma-pu-choi-and-the-little-snail/scene_04_finds_little_snail.png',
+        '/stories/ma-pu-choi-and-the-little-snail/scene_05_snail_reaches_top.png',
+        '/stories/ma-pu-choi-and-the-little-snail/scene_06_studies_at_night.png',
+        '/stories/ma-pu-choi-and-the-little-snail/scene_07_happy_morning.png',
+        null,
+        '/stories/ma-pu-choi-and-the-little-snail/scene_08_recites_in_class.png',
+        null,
+        '/stories/ma-pu-choi-and-the-little-snail/scene_09_receives_prize.png',
+      ],
+      my: [
+        '/stories/ma-pu-choi-and-the-little-snail/scene_01_school_arrival.png',
+        '/stories/ma-pu-choi-and-the-little-snail/scene_02_teacher_and_prize.png',
+        '/stories/ma-pu-choi-and-the-little-snail/scene_04_finds_little_snail.png',
+        '/stories/ma-pu-choi-and-the-little-snail/scene_05_snail_reaches_top.png',
+        '/stories/ma-pu-choi-and-the-little-snail/scene_06_studies_at_night.png',
+        '/stories/ma-pu-choi-and-the-little-snail/scene_07_happy_morning.png',
+        '/stories/ma-pu-choi-and-the-little-snail/scene_08_recites_in_class.png',
+        '/stories/ma-pu-choi-and-the-little-snail/scene_09_receives_prize.png',
+      ],
+    },
+    audioFiles: {
+      en: '/stories/ma-pu-choi-and-the-little-snail/audio-en.mp3',
+    },
+  },
 ]
 
