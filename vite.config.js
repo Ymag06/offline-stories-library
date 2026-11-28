@@ -17,23 +17,24 @@ function offlineAppShell() {
         ...Object.values(story.audioFiles || {}),
         ...Object.values(story.timingFiles || {}),
       ]).filter((asset) => typeof asset === 'string' && asset.startsWith('/'))
-      const precache = [...new Set([
+      const shellUrls = [...new Set([
         '/',
         '/index.html',
         '/manifest.webmanifest',
         '/storybook.svg',
-        ...storyAssets,
         ...builtFiles,
       ])]
+      const contentUrls = [...new Set(storyAssets)]
       const cacheName = `story-library-${Date.now()}`
       const source = `
 const CACHE_NAME = ${JSON.stringify(cacheName)};
-const PRECACHE_URLS = ${JSON.stringify(precache)};
+const SHELL_URLS = ${JSON.stringify(shellUrls)};
+const CONTENT_URLS = ${JSON.stringify(contentUrls)};
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then((cache) => cache.addAll(SHELL_URLS))
       .then(() => self.skipWaiting())
   );
 });
@@ -44,6 +45,25 @@ self.addEventListener('activate', (event) => {
       .then((keys) => Promise.all(keys.filter((key) => key.startsWith('story-library-') && key !== CACHE_NAME).map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data?.type !== 'CACHE_STORY_CONTENT') return;
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const results = await Promise.allSettled(CONTENT_URLS.map(async (url) => {
+      if (await cache.match(url)) return;
+      const response = await fetch(url, { cache: 'reload' });
+      if (!response.ok) throw new Error('Could not cache ' + url);
+      await cache.put(url, response);
+    }));
+    const failed = results.filter((result) => result.status === 'rejected').length;
+    event.source?.postMessage({
+      type: 'STORY_CONTENT_CACHE_STATUS',
+      ready: failed === 0,
+      failed,
+    });
+  })());
 });
 
 self.addEventListener('fetch', (event) => {
