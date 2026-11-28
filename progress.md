@@ -124,6 +124,8 @@ The prototype includes a bilingual sample-story reader presented as a responsive
 - Refined the page-turn animation: the turning leaf now shows the outgoing page on its front and the incoming spread's facing page on its back, with a multi-stage arc, lift and curl shadow, and mobile vertical equivalent. `npm.cmd run build` passed; visual review on device remains.
 - Fixed the featured story shelf pause toggle so the carousel animation remains mounted while paused and resumes from its current position instead of restarting at the beginning. `npm.cmd run build` passed.
 - Pushed commit `6240c75` (`Streamline story choices and polish reading animations`) to `origin/idk`. Build passed; no type-check script is configured. Production deployment remains deferred under the MVP plan.
+- Set the page's light theme to `color-scheme: only light` to opt out of Chromium Auto Dark Theme recoloring while retaining the app-controlled dark theme. `npm.cmd run build` passed. The browser-specific appearance issue should be rechecked in the affected browser; extensions that force colors may ignore this opt-out.
+- Improved offline startup for mobile and desktop browsers: the service worker caches the small app shell first, then caches story artwork/audio individually so one failed large asset cannot block the shell from activating. Added an in-app status in the header, retries on reconnection, and guidance to wait for “Offline reading is ready” during the first online visit. `npm.cmd run build` passed; phone verification still needs to be done on the deployed HTTPS site.
 
 ## Next steps
 

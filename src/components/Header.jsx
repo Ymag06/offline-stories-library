@@ -4,13 +4,20 @@ const navItems = [
   { id: 'progress', label: 'readingNav', icon: '◷' },
 ]
 
-export default function Header({ text, section, isStoryOpen, onNavigate }) {
+export default function Header({ text, section, isStoryOpen, offlineStatus, onNavigate }) {
+  const offlineLabel = {
+    preparing: text.offlinePreparing,
+    ready: text.offlineSaved,
+    partial: text.offlinePartial,
+    unsupported: text.offlineUnsupported,
+  }[offlineStatus] || text.brandSub
+
   return (
     <header className="sticky top-0 z-10 border-b border-white/20 bg-[#56a4e8] transition-colors duration-700 ease-in-out dark:border-line dark:bg-[#142653]">
       <div className="mx-auto flex min-h-[78px] max-w-[1240px] items-center justify-between gap-8 px-8 max-wide:gap-5 max-wide:px-6 max-tablet:min-h-0 max-tablet:flex-wrap max-tablet:gap-x-3 max-tablet:gap-y-0 max-tablet:px-5 max-tablet:pt-3 max-tablet:pb-2 max-compact:px-4 max-compact:pt-3 max-compact:pb-2">
         <button className="mr-auto inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-3 rounded-xl border-0 bg-transparent p-0 text-left" type="button" onClick={() => onNavigate('home')} aria-label={`${text.home}: ${text.brand}`}>
           <span className="grid size-11 place-items-center overflow-hidden rounded-2xl bg-[#fff0b2] shadow-[0_5px_14px_rgba(45,74,139,0.14)] max-tablet:size-10" aria-hidden="true"><img className="block size-full" src="/storybook.svg" alt="" /></span>
-          <span className="grid leading-[1.15] text-white"><strong className="font-story text-[17px] tracking-[-0.025em] max-compact:text-[15px]">{text.brand}</strong><small className="mt-1 text-xs text-white/80 max-compact:text-[11px]">{text.brandSub}</small></span>
+          <span className="grid max-w-[230px] leading-[1.15] text-white"><strong className="font-story text-[17px] tracking-[-0.025em] max-compact:text-[15px]">{text.brand}</strong><small className="mt-1 text-xs text-white/80 max-compact:text-[11px]" role="status" aria-live="polite">{offlineLabel}</small></span>
         </button>
 
         <nav className="flex items-center justify-center gap-1 rounded-full bg-[#f1f4fa] p-1 dark:bg-[#252f47] max-tablet:order-3 max-tablet:grid max-tablet:w-full max-tablet:grid-cols-3 max-tablet:rounded-2xl max-tablet:p-1" aria-label={text.navLabel}>

@@ -35,7 +35,43 @@ export default function App() {
   const [selectedStory, setSelectedStory] = useState(null)
   const [pendingStory, setPendingStory] = useState(null)
   const [readerMode, setReaderMode] = useState('read')
+  const [offlineStatus, setOfflineStatus] = useState(null)
   const text = messages[language]
+
+  useEffect(() => {
+    if (!import.meta.env.PROD) return undefined
+    if (!('serviceWorker' in navigator)) {
+      setOfflineStatus('unsupported')
+      return undefined
+    }
+
+    let disposed = false
+    const onMessage = (event) => {
+      if (event.data?.type !== 'STORY_CONTENT_CACHE_STATUS' || disposed) return
+      setOfflineStatus(event.data.ready ? 'ready' : 'partial')
+    }
+    const prepareOfflineContent = async () => {
+      const currentController = navigator.serviceWorker.controller
+      currentController?.postMessage({ type: 'CACHE_STORY_CONTENT' })
+      try {
+        const registration = await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+        await navigator.serviceWorker.ready
+        const activeWorker = registration.active || navigator.serviceWorker.controller
+        if (!disposed && activeWorker && activeWorker !== currentController) activeWorker.postMessage({ type: 'CACHE_STORY_CONTENT' })
+      } catch {
+        if (!disposed && !currentController) setOfflineStatus('unsupported')
+      }
+    }
+
+    navigator.serviceWorker.addEventListener('message', onMessage)
+    window.addEventListener('online', prepareOfflineContent)
+    prepareOfflineContent()
+    return () => {
+      disposed = true
+      navigator.serviceWorker.removeEventListener('message', onMessage)
+      window.removeEventListener('online', prepareOfflineContent)
+    }
+  }, [])
 
   useEffect(() => {
     document.documentElement.lang = language === 'my' ? 'my' : 'en'
@@ -48,7 +84,8 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    document.documentElement.style.colorScheme = theme
+    // `only light` opts out of browser-forced darkening while preserving our own dark theme.
+    document.documentElement.style.colorScheme = theme === 'dark' ? 'dark' : 'only light'
     try {
       window.localStorage.setItem('story-library-theme', theme)
     } catch {
@@ -93,6 +130,7 @@ export default function App() {
       <div className="min-h-screen overflow-hidden bg-cream text-ink">
         <Header
           text={text}
+          offlineStatus={offlineStatus}
           section={section}
           isStoryOpen={section === 'settings' ? false : Boolean(selectedStory || pendingStory)}
           onNavigate={navigate}

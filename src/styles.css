@@ -27,6 +27,8 @@
 }
 
 :root {
+  /* Prevent Chromium's optional Auto Dark Theme from recoloring our authored light palette. */
+  color-scheme: only light;
   font-family:
     "Noto Sans Myanmar", "Myanmar Text", "Pyidaungsu", "Nirmala UI", system-ui,
     sans-serif;
