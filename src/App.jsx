@@ -7,6 +7,7 @@ import MyStoriesPage from './pages/MyStoriesPage.jsx'
 import ProgressPage from './pages/ProgressPage.jsx'
 import SettingsPage from './pages/SettingsPage.jsx'
 import ReaderPage from './pages/ReaderPage.jsx'
+import ChallengePage from './pages/ChallengePage.jsx'
 import StoryModeDialog from './components/StoryModeDialog.jsx'
 import { messages } from './i18n.js'
 
@@ -138,7 +139,11 @@ export default function App() {
 
         <main className={`${contentSection === 'home' && !selectedStory ? 'min-h-[calc(100vh-82px)] w-full bg-[#56a4e8] pb-10 transition-colors duration-700 ease-in-out dark:bg-[#142653]' : 'mx-auto min-h-[calc(100vh-82px)] w-full max-w-[1240px] px-8 pt-8 pb-10 max-wide:px-6 max-tablet:min-h-[calc(100vh-112px)] max-tablet:px-5 max-tablet:py-6 max-compact:px-4 max-compact:pt-5 max-compact:pb-8'}`}>
           {selectedStory ? (
-            <ReaderPage key={selectedStory.id} story={selectedStory} mode={readerMode} language={language} text={text} suspendAudio={section === 'settings'} onBack={() => { window.speechSynthesis?.cancel(); setSelectedStory(null) }} />
+            readerMode === 'challenge' ? (
+              <ChallengePage key={selectedStory.id} story={selectedStory} language={language} text={text} onBack={() => setSelectedStory(null)} />
+            ) : (
+              <ReaderPage key={selectedStory.id} story={selectedStory} mode={readerMode} language={language} text={text} suspendAudio={section === 'settings'} onBack={() => { window.speechSynthesis?.cancel(); setSelectedStory(null) }} />
+            )
           ) : contentSection === 'home' ? (
             <HomePage text={text} language={language} onNavigate={navigate} onChooseStory={openStoryChoice} onChooseCategory={chooseCategory} />
           ) : contentSection === 'library' ? (

@@ -328,7 +328,7 @@ The first version should focus on delivering the essential reading experience.
 - [ ] Add downloadable, offline narration voices if a safe, licensed, device-compatible approach is selected.
 - [ ] Multiple languages.
 - [ ] Interactive stories.
-- [ ] Reading comprehension quizzes.
+- [x] Story challenge prototype: bilingual comprehension quizzes for Hare and Tortoise and Ma Pu Kyewl and the Little Snail; other stories can add challenges later.
 - [ ] Educational games.
 - [ ] Reading recommendations.
 - [ ] More story-writing and creative tools.
