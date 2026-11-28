@@ -123,6 +123,7 @@ The prototype includes a bilingual sample-story reader presented as a responsive
 - Removed the separate Listen-only choice as requested. Story choice now offers Read and Read and listen along; the latter uses only the bundled recording and its exact timing data. Updated audio availability badges to report bundled recordings. `npm.cmd run build` passed.
 - Refined the page-turn animation: the turning leaf now shows the outgoing page on its front and the incoming spread's facing page on its back, with a multi-stage arc, lift and curl shadow, and mobile vertical equivalent. `npm.cmd run build` passed; visual review on device remains.
 - Fixed the featured story shelf pause toggle so the carousel animation remains mounted while paused and resumes from its current position instead of restarting at the beginning. `npm.cmd run build` passed.
+- Pushed commit `6240c75` (`Streamline story choices and polish reading animations`) to `origin/idk`. Build passed; no type-check script is configured. Production deployment remains deferred under the MVP plan.
 
 ## Next steps
 
