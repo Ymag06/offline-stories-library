@@ -14,6 +14,7 @@ function offlineAppShell() {
       const storyAssets = stories.flatMap((story) => [
         story.coverImage,
         ...(story.pageImages || []),
+        ...Object.values(story.pageImagesByLanguage || {}).flat(),
         ...Object.values(story.audioFiles || {}),
         ...Object.values(story.timingFiles || {}),
       ]).filter((asset) => typeof asset === 'string' && asset.startsWith('/'))

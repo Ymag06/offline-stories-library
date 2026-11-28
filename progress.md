@@ -1,6 +1,6 @@
 # Project progress
 
-Last updated: 2026-11-28
+Last updated: 2026-11-29
 
 ## Current status
 
@@ -29,7 +29,8 @@ The prototype includes a bilingual sample-story reader presented as a responsive
 - **Hare and Tortoise English timings:** use a word-level first pass aligned locally from the bundled English recording to the exact displayed story text; review the resulting times against the audio. Burmese timing data remains separate and is not prepared yet.
 - **Read Along highlight window:** while a timed word plays, highlight it and the next two words, then transition the three-word window forward as playback advances.
 - **Reader controls:** place text sizing, page navigation, and page/scroll layout selection in a collapsible reader sidebar on wide screens; adapt the toolbar above the reading area on small screens. Continuous-scroll mode uses one connected reading surface with internal page landmarks and saves the visible page.
-- **Reader presentation:** use a CSS 3D open-book spread containing story text only. Page mode shows two consecutive story pages and its arrows advance by one spread; continuous-scroll mode uses one connected surface across the spread. On wide screens, controls float at the right and expand to the right without reserving book width; on small screens, keep them above the book.
+- **Reader presentation:** use a CSS 3D open-book spread. Unless a story has a custom illustrated-spread layout, page mode shows two consecutive story pages and its arrows advance by one spread; continuous-scroll mode uses one connected surface. On wide screens, controls float at the right and expand to the right without reserving book width; on small screens, keep them above the book.
+- **Ma Pu Kyewl reader layout:** in page mode, show its scene image on the left page and vertically centered story text only on the right; leave the left page blank when no image is available. This layout is limited to this story for the first pass.
 - **Styling ownership:** migrate visual rules into Tailwind utilities in the owning page/component. Keep the global stylesheet for the Tailwind entry, reset, and shared theme tokens; remove old selectors incrementally after each migration step.
 - **UI direction:** keep screens calm and uncluttered, use clear child-friendly labels and generous touch targets, and reserve playful color/illustration for story artwork and key calls to action.
 - **Visual reference:** use StoryWeaver's clear reading/creating pathways, illustrated banners, and book-cover discovery as inspiration while keeping this product's own layout, offline behavior, and content.
@@ -127,6 +128,7 @@ The prototype includes a bilingual sample-story reader presented as a responsive
 - Set the page's light theme to `color-scheme: only light` to opt out of Chromium Auto Dark Theme recoloring while retaining the app-controlled dark theme. `npm.cmd run build` passed. The browser-specific appearance issue should be rechecked in the affected browser; extensions that force colors may ignore this opt-out.
 - Improved offline startup for mobile and desktop browsers: the service worker caches the small app shell first, then caches story artwork/audio individually so one failed large asset cannot block the shell from activating. Added an in-app status in the header, retries on reconnection, and guidance to wait for “Offline reading is ready” during the first online visit. `npm.cmd run build` passed; phone verification still needs to be done on the deployed HTTPS site.
 - Pushed commit `c609c41` (`Improve offline startup across browsers`) to `origin/idk`. Production deployment remains deferred; verify the updated site on the affected phone after the branch is deployed by its maintainer.
+- Added the supplied bilingual “Ma Pu Kyewl and the Little Snail” built-in learning story, linked its cover, scene illustrations, and English narration. Its page mode now uses eleven English spreads and eight Burmese spreads, with scene art on the left and centered story text on the right; spreads without art use a blank left page. Read Along timing data has not been added; Burmese narration is not yet available.
 
 ## Next steps
 

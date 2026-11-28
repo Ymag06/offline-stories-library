@@ -20,6 +20,8 @@ export function getStoryPages(story, language) {
   return pageSet?.[language] || pageSet?.en || []
 }
 
-export function getStoryPageImage(story, pageIndex) {
+export function getStoryPageImage(story, pageIndex, language) {
+  const languageImages = story.pageImagesByLanguage?.[language]
+  if (Array.isArray(languageImages)) return languageImages[pageIndex] || null
   return story.pageImages?.[pageIndex] || null
 }
