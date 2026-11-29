@@ -5,7 +5,7 @@
  */
 export function mapTimingSegmentsToText(storyText, timingData) {
   if (!Array.isArray(timingData)) {
-    throw new Error('Timing data must be an array of text/start/end segments.')
+    throw new Error('Timing data must be an array of text/start_time/end_time segments.')
   }
 
   let textCursor = 0
@@ -13,8 +13,8 @@ export function mapTimingSegmentsToText(storyText, timingData) {
   let previousEnd = 0
 
   return timingData.map((segment, index) => {
-    const start = segment?.start
-    const end = segment?.end
+    const start = segment?.start_time
+    const end = segment?.end_time
     const text = segment?.text
 
     if (typeof text !== 'string' || !text.length || typeof start !== 'number' || typeof end !== 'number' || !Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start) {
@@ -51,7 +51,7 @@ export function findTimingSegmentAtTime(segments, seconds) {
     else return middle
   }
 
-  // Keep the most recent segment active through timing gaps so the visible
-  // highlight window does not blink off between consecutive spoken words.
+  // Keep the most recent segment active through timing gaps so its highlight
+  // stays visible until the next spoken word begins.
   return Math.max(0, high)
 }

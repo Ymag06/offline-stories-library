@@ -82,9 +82,11 @@ Requirements:
 
 - Display available stories in a visual library.
 - Each story should have a title, cover image, description, and category.
-- Stories should be organised into categories.
+- Organize the built-in Library into three top-level groups: Stories, Knowledge Corner, and Poem. Stories has Life Lessons, Adventure, Nature & Environment, Jataka Tales, and Traditions & Customs. Knowledge Corner has Historical Journeys, World of Science, World of Space, and Natural World. Poem has Myanmar Poetry Corner and English Poetry Corner. Display these labels in English and Burmese.
+- Include the two supplied stories, The Hare and the Tortoise and Ma Pu Kyewl and the Little Snail, under Stories > Life Lessons. Do not include fictional placeholder stories; leave other categories empty until matching content is supplied.
+- Keep categories visible when they have no content and show an empty state. Do not add placeholder stories or poems to fill them.
 - Users should be able to search for stories.
-- Users should be able to filter stories by category.
+- Users should be able to browse and filter content by main group and subcategory.
 - Users should be able to open and read stories.
 - The Library should contain built-in stories; user-written stories belong in My Stories.
 - Story cards should show whether a bundled recording is available for the selected story language. Show plain “Audio available/unavailable” labels.
@@ -111,7 +113,7 @@ Requirements:
 - Read and listen along requires prerecorded narration bundled for the selected story language. Do not use browser text-to-speech for this mode. If no recording is available for that language, disable Read and listen along and keep normal reading available.
 - Read and listen along uses a bundled local recording for the selected story language. Do not send story text to a service or require a network connection.
 - Playback controls must support play/pause/resume, seeking, and playback speed, without a separate Stop button. Show actual current time and duration and save the playback position locally.
-- In Read and listen along mode, highlight manually timed word-level or phrase-level text segments from the matching recording. Keep separate timing data for English and Burmese. Burmese phrases must not rely on whitespace-based word segmentation. Seeking updates the active highlight; activating a segment seeks to its start and plays. If timings are missing or invalid, keep recorded playback available but clearly explain that text highlighting is not prepared, and never invent timestamps for a real story.
+- In Read and listen along mode, highlight only the currently timed word from the matching recording; do not highlight following words in advance. Use word-level segments for one-word highlighting, and preserve a phrase as one active segment when only phrase timing is available. Keep separate timing data for English and Burmese. Burmese phrases must not rely on whitespace-based word segmentation. Seeking updates the active highlight; activating a segment seeks to its start and plays. If timings are missing or invalid, keep recorded playback available but clearly explain that text highlighting is not prepared, and never invent timestamps for a real story.
 - Match timing segments against the exact displayed story text, preserving punctuation. Store timing JSON beside the local story assets and precache it with the matching recording.
 - Advance through story pages during listening and save page-level reading progress so the user can resume at the saved page.
 - Provide a simple interface suitable for children.

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import RecordedAudioControls from "../components/RecordedAudioControls.jsx";
 import {
   getReadingProgress,
@@ -39,6 +39,103 @@ const sidebarControlGroupClasses = "flex gap-[6px]";
 const sidebarButtonClasses =
   "min-w-0 min-h-11 flex-1 cursor-pointer rounded-[10px] border border-line bg-card px-2 py-2 text-[13px] font-bold text-green-dark transition-[transform,background,box-shadow] duration-150 hover:bg-soft-surface active:scale-[0.97] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default disabled:opacity-50 disabled:text-muted max-compact:min-h-11 max-compact:px-1";
 
+function createDisplayTimingSegments(storyText, timingSegments, isBurmese) {
+  const individualSegments = timingSegments.map((segment, index) => ({
+    ...segment,
+    seekSegment: segment,
+    firstTimingIndex: index,
+    lastTimingIndex: index,
+  }));
+
+  if (
+    !isBurmese ||
+    !timingSegments.length ||
+    typeof Intl.Segmenter !== "function"
+  ) {
+    return individualSegments;
+  }
+
+  const words = Array.from(
+    new Intl.Segmenter("my", { granularity: "word" }).segment(storyText),
+  ).filter((part) => part.isWordLike);
+  if (!words.length) return individualSegments;
+
+  let timingCursor = 0;
+  return words
+    .map((word) => {
+      const textStart = word.index;
+      const textEnd = textStart + word.segment.length;
+      while (
+        timingCursor < timingSegments.length &&
+        timingSegments[timingCursor].textEnd <= textStart
+      ) {
+        timingCursor += 1;
+      }
+
+      const firstTimingIndex = timingCursor;
+      let lastTimingIndex = firstTimingIndex - 1;
+      while (
+        lastTimingIndex + 1 < timingSegments.length &&
+        timingSegments[lastTimingIndex + 1].textStart < textEnd
+      ) {
+        lastTimingIndex += 1;
+      }
+      if (lastTimingIndex < firstTimingIndex) return null;
+
+      const firstTimingSegment = timingSegments[firstTimingIndex];
+      const lastTimingSegment = timingSegments[lastTimingIndex];
+      return {
+        text: word.segment,
+        textStart,
+        textEnd,
+        start: firstTimingSegment.start,
+        end: lastTimingSegment.end,
+        seekSegment: firstTimingSegment,
+        firstTimingIndex,
+        lastTimingIndex,
+      };
+    })
+    .filter(Boolean);
+}
+
+const TimedStorySegment = memo(function TimedStorySegment({
+  segment,
+  pageIndex,
+  text,
+  onSeek,
+  seekLabel,
+  isActive,
+  isBurmese,
+}) {
+  const seek = () => onSeek(segment, pageIndex);
+  const transitionDuration = isActive
+    ? "duration-[120ms]"
+    : "duration-0";
+  const wordSpacing = isBurmese ? "" : "-mx-[0.14em] px-[0.14em]";
+
+  return (
+    <span
+      className="cursor-pointer rounded-[0.15em] underline decoration-transparent underline-offset-2 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      role="button"
+      tabIndex={0}
+      aria-label={`${seekLabel}: ${text}`}
+      onClick={seek}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          seek();
+        }
+      }}
+    >
+      <mark
+        className={`${wordSpacing} [box-decoration-break:clone] [-webkit-box-decoration-break:clone] transition-colors ${transitionDuration} ease-out motion-reduce:transition-none rounded-[0.16em] ${isActive ? "bg-[#f4d574] text-[#27311f] dark:bg-[#f2cf5e] dark:text-[#202819]" : "bg-transparent text-inherit"}`}
+      >
+        {text}
+      </mark>
+    </span>
+  );
+});
+
 function renderTimedStoryPage(
   pageText,
   pageStart,
@@ -47,6 +144,7 @@ function renderTimedStoryPage(
   onSeek,
   seekLabel,
   pageIndex,
+  isBurmese,
 ) {
   const pageEnd = pageStart + pageText.length;
   const fragments = [];
@@ -61,47 +159,19 @@ function renderTimedStoryPage(
     if (localStart > cursor) fragments.push(pageText.slice(cursor, localStart));
 
     const text = pageText.slice(localStart, localEnd);
-    const seek = () => onSeek(segment, pageIndex);
-    const isInHighlightWindow =
-      activeSegmentIndex >= 0 &&
-      segmentIndex >= activeSegmentIndex &&
-      segmentIndex < activeSegmentIndex + 3;
-    const isWindowStart =
-      isInHighlightWindow && segmentIndex === activeSegmentIndex;
-    const isWindowEnd =
-      isInHighlightWindow &&
-      segmentIndex === Math.min(activeSegmentIndex + 2, segments.length - 1);
-    const highlightCorners = !isInHighlightWindow
-      ? "rounded-[0.16em]"
-      : isWindowStart && isWindowEnd
-        ? "rounded-[0.16em]"
-        : isWindowStart
-          ? "rounded-l-[0.16em] rounded-r-none"
-          : isWindowEnd
-            ? "rounded-l-none rounded-r-[0.16em]"
-            : "rounded-none";
+    const isActive = activeSegmentIndex >= 0 && segmentIndex === activeSegmentIndex;
 
     fragments.push(
-      <span
+      <TimedStorySegment
         key={`segment-${segmentIndex}-${pageIndex}`}
-        className="cursor-pointer rounded-[0.15em] underline decoration-transparent underline-offset-2 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-        role="button"
-        tabIndex={0}
-        aria-label={`${seekLabel}: ${text}`}
-        onClick={seek}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            seek();
-          }
-        }}
-      >
-        <mark
-          className={`-mx-[0.14em] px-[0.14em] [box-decoration-break:clone] [-webkit-box-decoration-break:clone] transition-colors duration-800 ease-in-out motion-reduce:transition-none ${highlightCorners} ${isInHighlightWindow ? "bg-[#f4d574] text-[#27311f] dark:bg-[#f2cf5e] dark:text-[#202819]" : "bg-transparent text-inherit"}`}
-        >
-          {text}
-        </mark>
-      </span>,
+        segment={segment.seekSegment || segment}
+        pageIndex={pageIndex}
+        text={text}
+        onSeek={onSeek}
+        seekLabel={seekLabel}
+        isActive={isActive}
+        isBurmese={isBurmese}
+      />,
     );
     cursor = localEnd;
   });
@@ -162,6 +232,24 @@ export default function ReaderPage({
   const [audioPosition, setAudioPosition] = useState(0);
   const [turningSheet, setTurningSheet] = useState(null);
   const pageElementsRef = useRef([]);
+  const lastSegmentRef = useRef(-1);
+  const displayTimingSegments = useMemo(
+    () =>
+      createDisplayTimingSegments(
+        fullStoryText,
+        timingSegments,
+        audioLanguage === "my",
+      ),
+    [audioLanguage, fullStoryText, timingSegments],
+  );
+  const activeDisplaySegmentIndex = useMemo(() => {
+    if (activeTimingSegmentIndex < 0) return -1;
+    return displayTimingSegments.findIndex(
+      (segment) =>
+        segment.firstTimingIndex <= activeTimingSegmentIndex &&
+        segment.lastTimingIndex >= activeTimingSegmentIndex,
+    );
+  }, [activeTimingSegmentIndex, displayTimingSegments]);
   const progressKey = `${story.id}:${audioLanguage}`;
   const pageBookLayoutClasses =
     layoutMode === "pages"
@@ -171,6 +259,7 @@ export default function ReaderPage({
   useEffect(() => {
     let active = true;
     const controller = new AbortController();
+    lastSegmentRef.current = -1;
     setTimingSegments([]);
     setActiveTimingSegmentIndex(-1);
     setSeekRequest(null);
@@ -382,6 +471,10 @@ export default function ReaderPage({
     );
   };
 
+  const spreadStartPage = isIllustratedSpread
+    ? currentPage
+    : Math.floor(currentPage / 2) * 2;
+
   const goToSpread = (direction) => {
     if (turningSheet) return;
     const spreadStart = isIllustratedSpread
@@ -439,14 +532,17 @@ export default function ReaderPage({
   const handleRecordedAudioTime = useCallback(
     (seconds) => {
       if (timingStatus !== "ready") {
-        setActiveTimingSegmentIndex(-1);
+        if (lastSegmentRef.current !== -1) {
+          lastSegmentRef.current = -1;
+          setActiveTimingSegmentIndex(-1);
+        }
         return;
       }
 
       const nextSegmentIndex = findTimingSegmentAtTime(timingSegments, seconds);
-      setActiveTimingSegmentIndex((index) =>
-        index === nextSegmentIndex ? index : nextSegmentIndex,
-      );
+      if (nextSegmentIndex === lastSegmentRef.current) return;
+      lastSegmentRef.current = nextSegmentIndex;
+      setActiveTimingSegmentIndex(nextSegmentIndex);
       const segment = timingSegments[nextSegmentIndex];
       if (!segment) return;
 
@@ -471,6 +567,7 @@ export default function ReaderPage({
 
   const seekToSegment = useCallback(
     (segment, pageIndex) => {
+      lastSegmentRef.current = -1;
       setCurrentPage(pageIndex);
       setActiveTimingSegmentIndex(timingSegments.indexOf(segment));
       setSeekRequest({ seconds: segment.start, requestedAt: Date.now() });
@@ -491,11 +588,12 @@ export default function ReaderPage({
       return renderTimedStoryPage(
         pageText,
         pageOffsets[pageIndex] || 0,
-        timingSegments,
-        activeTimingSegmentIndex,
+        displayTimingSegments,
+        activeDisplaySegmentIndex,
         seekToSegment,
         text.seekToSegment,
         pageIndex,
+        audioLanguage === "my",
       );
     }
     return pageText;
@@ -545,9 +643,6 @@ export default function ReaderPage({
   );
 
   const pageNumber = currentPage + 1;
-  const spreadStartPage = isIllustratedSpread
-    ? currentPage
-    : Math.floor(currentPage / 2) * 2;
   const spreadEndPage = isIllustratedSpread
     ? spreadStartPage
     : Math.min(spreadStartPage + 1, totalPages - 1);
@@ -608,9 +703,11 @@ export default function ReaderPage({
         <button className={backButtonClasses} type="button" onClick={onBack}>
           ← {text.backToStories}
         </button>
-        <span className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#577065] dark:text-[#b7cbbd]">
-          {story.userCreated ? text.writtenByYou : text.sample}
-        </span>
+        {story.userCreated && (
+          <span className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#577065] dark:text-[#b7cbbd]">
+            {text.writtenByYou}
+          </span>
+        )}
       </div>
       <h1 id="reader-title" className="sr-only">
         {getStoryTitle(story, language)}
@@ -760,7 +857,7 @@ export default function ReaderPage({
                 labels={text}
                 initialPosition={audioPosition}
                 onPositionChange={handleRecordedAudioPosition}
-                onTimeUpdate={handleRecordedAudioTime}
+                onPlaybackTime={handleRecordedAudioTime}
                 onComplete={handleRecordedAudioComplete}
                 onReadInstead={() => setActiveMode("read")}
                 suspendAudio={suspendAudio}

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import AudioAvailabilityBadge from '../components/AudioAvailabilityBadge.jsx'
 import { primaryButtonClasses, secondaryButtonClasses, textButtonClasses } from '../components/buttonClasses.js'
 import { getStoryArtClass } from '../components/storyArtClasses.js'
-import { categories } from '../data/stories.js'
+import { getStoryCategory, storySubcategories } from '../data/stories.js'
 import { getStoryDescription } from '../lib/storyContent.js'
 import { getAllUserStories, removeUserStory, saveUserStory } from '../lib/userStories.js'
 
@@ -55,6 +55,9 @@ export default function MyStoriesPage({ text, language, onChooseStory }) {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [deleteId, setDeleteId] = useState(null)
+  const legacyDraftCategory = draft.category && !storySubcategories.some((category) => category.id === draft.category)
+    ? getStoryCategory(draft.category)
+    : null
 
   useEffect(() => {
     let active = true
@@ -212,7 +215,8 @@ export default function MyStoriesPage({ text, language, onChooseStory }) {
                 onChange={(event) => setDraft((current) => ({ ...current, category: event.target.value }))}
               >
                 <option value="">{text.chooseCategory}</option>
-                {categories.filter((category) => category.id !== 'all').map((category) => (
+                {legacyDraftCategory && <option key={`legacy-${draft.category}`} value={draft.category}>{legacyDraftCategory.label[language]}</option>}
+                {storySubcategories.map((category) => (
                   <option key={category.id} value={category.id}>{category.label[language]}</option>
                 ))}
               </select>
@@ -266,7 +270,7 @@ export default function MyStoriesPage({ text, language, onChooseStory }) {
       ) : stories.length > 0 ? (
         <div className="mt-[21px] grid grid-cols-2 gap-4 max-tablet:grid-cols-1">
           {stories.map((story) => {
-            const category = categories.find((item) => item.id === story.category)
+            const category = getStoryCategory(story.category)
             const partCount = story.pages.length
             return (
               <article className="min-w-0 overflow-hidden rounded-[19px] border border-[rgba(28,48,43,0.09)] bg-card shadow-[0_5px_18px_rgba(44,57,47,0.035)] dark:border-line" key={story.id}>

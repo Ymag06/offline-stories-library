@@ -1,4 +1,4 @@
-export const categories = [
+const legacyCategories = [
   { id: 'all', label: { en: 'All stories', my: 'ပုံပြင်အားလုံး' } },
   { id: 'nature', label: { en: 'Nature', my: 'သဘာဝ' }, icon: '🌿', art: 'nature', hint: { en: 'Animals, plants, and outdoor wonders.', my: 'တိရစ္ဆာန်၊ အပင်နှင့် သဘာဝအံ့ဖွယ်များအကြောင်း။' } },
   { id: 'adventure', label: { en: 'Adventure', my: 'စွန့်စားခန်း' }, icon: '🧭', art: 'adventure', hint: { en: 'Set off on a small, exciting journey.', my: 'စိတ်လှုပ်ရှားဖွယ် ခရီးလေးတစ်ခုကို စတင်လိုက်ပါ။' } },
@@ -6,60 +6,42 @@ export const categories = [
   { id: 'learning', label: { en: 'Learning', my: 'လေ့လာသင်ယူခြင်း' }, icon: '✦', art: 'learning', hint: { en: 'Discover a new idea in every story.', my: 'ပုံပြင်တစ်ပုဒ်စီမှ စိတ်ကူးအသစ်များကို ရှာဖွေပါ။' } },
 ]
 
+export const mainCategories = [
+  { id: 'stories', label: { en: 'Stories', my: 'ပုံပြင်များ' }, icon: '📚' },
+  { id: 'knowledge-corner', label: { en: 'Knowledge Corner', my: 'ဗဟုသုတကဏ္ဍ' }, icon: '🔭' },
+  { id: 'poem', label: { en: 'Poem', my: 'ကဗျာများ' }, icon: '✍️' },
+]
+
+export const categories = [
+  { id: 'life-lessons', mainCategoryId: 'stories', label: { en: 'Life Lessons', my: 'ဘဝသင်ခန်းစာ' } },
+  { id: 'adventure', mainCategoryId: 'stories', label: { en: 'Adventure', my: 'စွန့်စားခန်း' } },
+  { id: 'nature-environment', mainCategoryId: 'stories', label: { en: 'Nature & Environment', my: 'သဘာဝနှင့် ပတ်ဝန်းကျင်' } },
+  { id: 'jataka-tales', mainCategoryId: 'stories', label: { en: 'Jataka Tales', my: 'ဇာတ်နိပါတ်' } },
+  { id: 'traditions-customs', mainCategoryId: 'stories', label: { en: 'Traditions & Customs', my: 'ရိုးရာဓလေ့များ' } },
+  { id: 'history-journeys', mainCategoryId: 'knowledge-corner', label: { en: 'Historical Journeys', my: 'သမိုင်းခရီးစဉ်' } },
+  { id: 'science-world', mainCategoryId: 'knowledge-corner', label: { en: 'World of Science', my: 'သိပ္ပံကမ္ဘာ' } },
+  { id: 'space-world', mainCategoryId: 'knowledge-corner', label: { en: 'World of Space', my: 'အာကာသကမ္ဘာ' } },
+  { id: 'natural-world', mainCategoryId: 'knowledge-corner', label: { en: 'Natural World', my: 'သဘာဝလောက' } },
+  { id: 'myanmar-poetry', mainCategoryId: 'poem', label: { en: 'Myanmar Poetry Corner', my: 'မြန်မာကဗျာရပ်ဝန်း' } },
+  { id: 'english-poetry', mainCategoryId: 'poem', label: { en: 'English Poetry Corner', my: 'အင်္ဂလိပ်ကဗျာရပ်ဝန်း' } },
+]
+
+export const storySubcategories = categories.filter((category) => category.mainCategoryId === 'stories')
+
+const legacyCategoryAliases = {
+  nature: 'nature-environment',
+  learning: 'life-lessons',
+}
+
+export function getStoryCategory(categoryId) {
+  const category = categories.find((item) => item.id === categoryId)
+  if (category) return category
+  const alias = legacyCategoryAliases[categoryId]
+  if (alias) return categories.find((item) => item.id === alias) || null
+  return legacyCategories.find((item) => item.id === categoryId) || null
+}
+
 export const stories = [
-  {
-    id: 'moon-garden',
-    title: { en: 'The Moon Garden', my: 'လရောင်ဥယျာဉ်' },
-    description: {
-      en: 'A curious fox discovers a tiny garden that glows after sunset.',
-      my: 'စူးစမ်းတတ်သော မြေခွေးလေးတစ်ကောင်က နေဝင်ပြီးနောက် လင်းလက်လာသော ဥယျာဉ်လေးကို တွေ့ရှိသည်။',
-    },
-    category: 'nature',
-    minutes: 5,
-    icon: '🌙',
-    art: 'moon',
-    featured: true,
-  },
-  {
-    id: 'paper-boat',
-    title: { en: 'Milo and the Paper Boat', my: 'မိုင်လိုနှင့် စက္ကူလှေလေး' },
-    description: {
-      en: 'One rainy afternoon, a paper boat carries Milo on a gentle adventure.',
-      my: 'မိုးရွာသောနေ့လယ်ခင်းတစ်ခုတွင် စက္ကူလှေလေးက မိုင်လိုကို ပျော်စရာစွန့်စားခန်းဆီ ခေါ်ဆောင်သွားသည်။',
-    },
-    category: 'adventure',
-    minutes: 7,
-    icon: '⛵',
-    art: 'boat',
-    featured: true,
-    audioEnabled: false,
-  },
-  {
-    id: 'bright-kite',
-    title: { en: "Nila's Bright Kite", my: 'နီလာ၏ ရောင်စုံစွန်လေး' },
-    description: {
-      en: 'Nila and her neighbors work together to bring a kite back from a tall tree.',
-      my: 'နီလာနှင့် အိမ်နီးချင်းများက သစ်ပင်မြင့်ပေါ်မှ စွန်လေးကို ပြန်ရရန် အတူတကွ ကြိုးစားကြသည်။',
-    },
-    category: 'friendship',
-    minutes: 6,
-    icon: '🪁',
-    art: 'kite',
-    featured: true,
-  },
-  {
-    id: 'little-seed',
-    title: { en: 'A Very Little Seed', my: 'မျိုးစေ့လေးတစ်စေ့' },
-    description: {
-      en: 'A small seed learns that growing takes patience, sunlight, and a little help.',
-      my: 'မျိုးစေ့သေးသေးလေးက ကြီးထွားရန် စိတ်ရှည်မှု၊ နေရောင်ခြည်နှင့် အကူအညီအနည်းငယ် လိုအပ်ကြောင်း သိလာသည်။',
-    },
-    category: 'learning',
-    minutes: 4,
-    icon: '🌱',
-    art: 'seed',
-    featured: false,
-  },
   {
     id: 'hare-and-tortoise',
     title: { en: 'The Hare and the Tortoise', my: 'ယုန်နှင့်လိပ်ပုံပြင်' },
@@ -67,7 +49,7 @@ export const stories = [
       en: 'A steady tortoise shows a boastful hare that patience can win the race.',
       my: 'ဇွဲရှိရှိ ဆက်လက်ကြိုးစားခြင်းက အရေးကြီးကြောင်း ယုန်နှင့်လိပ်တို့၏ ပြိုင်ပွဲက သင်ပြပေးသည်။',
     },
-    category: 'adventure',
+    category: 'life-lessons',
     minutes: 3,
     icon: '🐢',
     art: 'adventure',
@@ -79,8 +61,8 @@ export const stories = [
       my: '/stories/hare-and-tortoise/audio-my.mp3',
     },
     timingFiles: {
-      en: '/stories/hare-and-tortoise/timing-en.json',
-      my: null,
+      en: '/stories/hare-and-tortoise/hare-and-tortoise-timing-en.json',
+      my: '/stories/hare-and-tortoise/hareandtortoise_myaudio.mp3.json',
     },
   },
   {
@@ -90,11 +72,11 @@ export const stories = [
       en: 'A determined little snail inspires Ma Pu Kyewl to keep studying and reach her goal.',
       my: 'ခရုငယ်လေး၏ ဇွဲလုံ့လကို အတုယူကာ မပုကြွယ်သည် ကြိုးစားစာကျက်ပြီး မိမိရည်မှန်းချက်ကို အောင်မြင်ခဲ့သည်။',
     },
-    category: 'learning',
+    category: 'life-lessons',
     minutes: 7,
     icon: '🐌',
     art: 'learning',
-    featured: false,
+    featured: true,
     readerLayout: 'image-left-text-right',
     coverImage: '/stories/ma-pu-choi-and-the-little-snail/coverphoto.png',
     pageImagesByLanguage: {
@@ -124,6 +106,9 @@ export const stories = [
     },
     audioFiles: {
       en: '/stories/ma-pu-choi-and-the-little-snail/audio-en.mp3',
+    },
+    timingFiles: {
+      en: '/stories/ma-pu-choi-and-the-little-snail/ma-pu-choi-and-the-little-snail-timing-en.json',
     },
   },
 ]

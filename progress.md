@@ -1,18 +1,18 @@
 # Project progress
 
-Last updated: 2026-11-29
+Last updated: 2026-11-30
 
 ## Current status
 
-The prototype includes a bilingual sample-story reader presented as a responsive 3D open book, guided on-device story writing, recommended categories, recently opened stories, and bilingual prerecorded Hare and Tortoise audio. Read Along supports local language-specific timing files, clickable segments, and synchronized highlighting. Hare and Tortoise has a first-pass English word timing file mapped to all displayed story text; its moving three-word highlight has a short color transition and the timings need listening review. Burmese phrase timings remain to be prepared. Story choice now offers Read and Read and listen along only; there is no separate listen-only option. Responsive behavior and offline playback still need manual verification. The Home screen uses a blue-sky scrapbook layout with direct Read/Create actions, category tabs, and a featured book-cover shelf. Vercel is selected for production hosting, but deployment is deferred until the agreed MVP features are complete.
+The prototype includes a bilingual reader for the two supplied stories, presented as a responsive 3D open book, guided on-device story writing, recommended categories, recently opened stories, bilingual prerecorded Hare and Tortoise audio, and English narration for Ma Pu Kyewl and the Little Snail. Fictional placeholder stories have been removed. Read Along supports local language-specific timing files, clickable segments, and synchronized highlighting. Hare and Tortoise has supplied exact English word timings for all 169 displayed story words; its Burmese timing boundaries are provisional and need listening review. Ma Pu Kyewl has English word timings for its 709 displayed story words. Playback checks the active word on animation frames, with memoized word spans and smooth color transitions. Burmese highlight spans now follow Myanmar word boundaries and avoid horizontal padding that could overlap adjacent characters. Story choice now offers Read and Read and listen along only; there is no separate listen-only option. Responsive behavior and offline playback still need manual verification. The Home screen uses a blue-sky scrapbook layout with direct Read/Create actions, three main library sections, and a featured book-cover shelf. The Library displays all 11 subcategories, including empty categories waiting for content. Vercel is selected for production hosting, but deployment is deferred until the agreed MVP features are complete.
 
 ## Decisions
 
 - **Mobile version:** use the responsive, installable PWA at the same website URL on phones; no Play Store release is planned. A separate Android package remains optional and undecided.
 - **Languages:** English and Burmese UI; default to English with an instant switch. Save the selected language on this device.
-- **Sample reader content:** bilingual placeholder pages follow the selected app language.
+- **Reader content:** the two supplied stories are bilingual and follow the selected app language.
 - **Layout:** responsive across phone, tablet, and desktop.
-- **Initial content:** fictional placeholder stories for development, with English and Burmese sample titles/descriptions. Burmese copy is provisional and needs fluent review; replace placeholders with reviewed, appropriately licensed content before real-world distribution.
+- **Initial content:** use the two supplied stories, The Hare and the Tortoise and Ma Pu Kyewl and the Little Snail. Do not include fictional placeholder stories. Review supplied content rights and Burmese copy before public distribution.
 - **Skills:** keep the four project skills in `.agents/skills/`.
 - **GitHub:** `origin` points to `https://github.com/Ymag06/offline-stories-library.git`; local `main` tracks `origin/main`.
 - **Deployment:** Vercel for the static PWA; no backend is planned for the core product.
@@ -20,14 +20,15 @@ The prototype includes a bilingual sample-story reader presented as a responsive
 - **User-written stories:** story writing replaces arbitrary PDF imports in v1. Stories are saved locally and include guided beginning, middle, and ending sections. PDF layout choices and the 25 MB file limit are no longer applicable.
 - **User story placement:** user-written stories appear only in My Stories; they are not included in the built-in Library.
 - **Home recents:** show only unfinished built-in stories in the recently opened section.
+- **Built-in Library categories:** use Stories, Knowledge Corner, and Poem as the three main groups, with 5/4/2 bilingual subcategories. Keep empty categories visible with an empty state until content is supplied. Place Hare and Tortoise and Ma Pu Kyewl under Stories > Life Lessons; leave other categories empty until matching content is supplied.
 - **Story audio:** opening a story offers Read or Read and listen along, with Read recommended. Read and listen along requires a bundled recording in the selected story language. Save page and recording progress.
 - **Read Along timing:** use manually authored, language-specific JSON timestamps for word or phrase highlighting. Burmese phrases are mapped literally without whitespace segmentation. Missing or invalid timings keep recording playback available but show no guessed highlight. Missing selected-language narration disables Read and listen along.
 - **Audio controls:** recorded playback supports play/pause/resume, seeking, playback speed, current time, and total duration, with no separate Stop button.
 - **Audio availability labels:** story cards indicate whether a recording is bundled for the selected language.
-- **Audio fallback:** disable Read and listen along when a recording is unavailable; keep Read available. One sample is intentionally unavailable to exercise this state on every device.
+- **Audio fallback:** disable Read and listen along when a recording is unavailable; keep Read available. Determine availability from each story's bundled tracks; Ma Pu Kyewl currently has English narration only.
 - **Bundled narration:** keep recordings and linked timing files local and precache them for offline use. Read Along uses the selected language's recording and timing file.
-- **Hare and Tortoise English timings:** use a word-level first pass aligned locally from the bundled English recording to the exact displayed story text; review the resulting times against the audio. Burmese timing data remains separate and is not prepared yet.
-- **Read Along highlight window:** while a timed word plays, highlight it and the next two words, then transition the three-word window forward as playback advances.
+- **Hare and Tortoise timings:** keep separate English and Burmese timing files linked to their matching recordings. Use the supplied exact English word timings for the displayed story body. Burmese segments are pre-segmented and matched literally to the displayed Burmese story; review the provisional word boundaries against the audio.
+- **Read Along highlighting:** highlight only the current timed word in English and Burmese. Keep a phrase as one active segment when word-level timing is unavailable; never invent word timestamps.
 - **Reader controls:** place text sizing, page navigation, and page/scroll layout selection in a collapsible reader sidebar on wide screens; adapt the toolbar above the reading area on small screens. Continuous-scroll mode uses one connected reading surface with internal page landmarks and saves the visible page.
 - **Story challenges:** add comprehension challenges story by story. Launch them from the story-choice dialog, show English or Burmese questions based on the selected app language, and keep quiz results in the current session only. The first pilots are Hare and Tortoise and Ma Pu Kyewl and the Little Snail.
 - **Reader presentation:** use a CSS 3D open-book spread. Unless a story has a custom illustrated-spread layout, page mode shows two consecutive story pages and its arrows advance by one spread; continuous-scroll mode uses one connected surface. On wide screens, controls float at the right and expand to the right without reserving book width; on small screens, keep them above the book.
@@ -132,13 +133,23 @@ The prototype includes a bilingual sample-story reader presented as a responsive
 - Added the supplied bilingual “Ma Pu Kyewl and the Little Snail” built-in learning story, linked its cover, scene illustrations, and English narration. Its page mode now uses eleven English spreads and eight Burmese spreads, with scene art on the left and centered story text on the right; spreads without art use a blank left page. Read Along timing data has not been added; Burmese narration is not yet available.
 - Added a story-choice option and five-question comprehension challenge for Hare and Tortoise, using the supplied Burmese questions and English versions. The challenge follows the selected app language, gives answer feedback, and shows a final score.
 - Added a five-question bilingual comprehension challenge for Ma Pu Kyewl and the Little Snail, using the supplied Burmese questions and English versions. The shared challenge screen now selects question data by story ID; other stories remain without a challenge.
+- Connected Hare and Tortoise's renamed English timing file and the supplied Burmese timing file, fixed a split Burmese phrase so timing matches the displayed story, and documented the file format. Burmese copy and both timing tracks still need fluent and audio review.
+- Split Hare and Tortoise's Burmese timing JSON from 79 phrase chunks into 190 pre-segmented word entries, removed transcript-line and title data, and named the file `hareandtortoise_myaudio.mp3.json` to match the supplied English source naming style. The existing exact-text mapper handles the flat file directly. Within-phrase word boundaries are provisional estimates based on grapheme length; review them against the recording. Burmese copy and timings still need fluent and audio review.
+- Replaced Hare and Tortoise's English first-pass timing data with the supplied exact word timings. Imported 169 body-word timings, matched their text to the displayed story, and excluded the spoken title and `Lesson` label, which the reader does not display.
+- Changed Hare and Tortoise timing files to `start_time`/`end_time` fields and made the reader map those fields. Read Along polls playback with `requestAnimationFrame`, updates immediately after seeking, pausing, and ending, and only does page lookup when the active segment changes. Timed word spans are memoized; highlights now fade in over 120 ms and out over 280 ms. The spread-turn handler now uses its local spread index.
+- Restored the renamed Hare and Tortoise English timing asset at the path declared by the story data after the old filename was removed. Confirmed that all 169 English and 190 Burmese segments map to their displayed story text.
+- Updated Burmese Read Along rendering to group estimated timing chunks into whole Myanmar words and remove extra horizontal marker padding that could overlap nearby text. Underlying timestamps remain provisional and need listening review.
+- Connected Ma Pu Kyewl and the Little Snail's supplied English word timings to its English narration. Created a flat reader file for all 709 displayed body words, skipped the spoken title, and matched the supplied name and number pronunciations to the displayed spellings.
+- Reorganized the Library into Stories, Knowledge Corner, and Poem, added all 11 bilingual subcategories with empty states, and moved the six existing sample stories into the user-confirmed Stories subcategories. Kept legacy category labels readable for existing user-written stories.
+- Changed Read Along to highlight only the current timed word in English and Burmese, with the previous highlight clearing as the next word begins. Updated the product specification and timing documentation.
+- Removed the four fictional placeholder stories and their page text, keeping the two supplied stories in Life Lessons and preserving the empty category states.
 
 ## Next steps
 
 1. Manually verify light/dark contrast and responsive reader layouts, including Settings drawer fit, sidebar collapse, disabled Read and listen along states, and scroll-page progress.
-2. Review the Hare and Tortoise English timing JSON against its audio, then prepare separate Burmese phrase timings. Verify segment seeking, highlighting, recording controls, language changes, and saved-audio resume.
+2. Review the provisional Hare and Tortoise Burmese word boundaries against its recording. Verify English and Burmese segment seeking, highlighting, recording controls, language changes, and saved-audio resume.
 3. Check the production PWA offline after install and review the writing flow across phone/tablet/desktop layouts.
-4. Review bilingual copy and get Burmese placeholder copy checked by a fluent reader before distribution.
+4. Review the supplied bilingual story copy with a fluent Burmese reader before distribution.
 5. After the agreed MVP features are complete, connect the GitHub repository to Vercel and deploy the production PWA; after prototype feedback, decide Android packaging/distribution.
 
 ## Open decisions and manual follow-up
@@ -148,6 +159,6 @@ The prototype includes a bilingual sample-story reader presented as a responsive
 - Once the MVP is complete, import `Ymag06/offline-stories-library` into Vercel, use `main` as the production branch, confirm the Vite build command is `npm run build` with output directory `dist`, and create the first deployment.
 - Verify first-visit caching and offline relaunch in a browser after the site is live.
 - If a separate Android package is pursued later, choose a direct distribution route outside the Play Store. Set any required secrets through the provider or local secure storage; never place them in source control.
-- Review fictional placeholders before publishing; any future curated stories need appropriate distribution rights. Burmese copy should receive a fluent-language review before release.
+- Verify distribution rights for the supplied stories before publishing. Burmese copy should receive a fluent-language review before release.
 - Choose a Burmese-capable font strategy that works offline and confirm the font license before bundling a font file.
 
