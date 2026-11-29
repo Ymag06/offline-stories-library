@@ -79,8 +79,8 @@ export const stories = [
       my: '/stories/hare-and-tortoise/audio-my.mp3',
     },
     timingFiles: {
-      en: '/stories/hare-and-tortoise/timing-en.json',
-      my: null,
+      en: '/stories/hare-and-tortoise/hare-and-tortoise-timing-en.json',
+      my: '/stories/hare-and-tortoise/hareandtortoise_myaudio.mp3.json',
     },
   },
   {
@@ -124,6 +124,9 @@ export const stories = [
     },
     audioFiles: {
       en: '/stories/ma-pu-choi-and-the-little-snail/audio-en.mp3',
+    },
+    timingFiles: {
+      en: '/stories/ma-pu-choi-and-the-little-snail/ma-pu-choi-and-the-little-snail-timing-en.json',
     },
   },
 ]

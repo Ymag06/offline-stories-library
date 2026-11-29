@@ -1,0 +1,952 @@
+[
+  {
+    "text": "တစ်",
+    "start_time": 2.5,
+    "end_time": 2.77
+  },
+  {
+    "text": "နေ့",
+    "start_time": 2.77,
+    "end_time": 2.91
+  },
+  {
+    "text": "သော",
+    "start_time": 2.91,
+    "end_time": 3.19
+  },
+  {
+    "text": "အခါ",
+    "start_time": 3.19,
+    "end_time": 3.6
+  },
+  {
+    "text": "ယုန်",
+    "start_time": 3.6,
+    "end_time": 4
+  },
+  {
+    "text": "နှင့်",
+    "start_time": 4,
+    "end_time": 4.3
+  },
+  {
+    "text": "လိပ်",
+    "start_time": 4.3,
+    "end_time": 4.63
+  },
+  {
+    "text": "တို့",
+    "start_time": 4.63,
+    "end_time": 4.8
+  },
+  {
+    "text": "တွေ့ဆုံ",
+    "start_time": 4.8,
+    "end_time": 5.08
+  },
+  {
+    "text": "ကြ",
+    "start_time": 5.08,
+    "end_time": 5.22
+  },
+  {
+    "text": "ရာ",
+    "start_time": 5.22,
+    "end_time": 5.5
+  },
+  {
+    "text": "ယုန်",
+    "start_time": 5.8,
+    "end_time": 6.13
+  },
+  {
+    "text": "က",
+    "start_time": 6.13,
+    "end_time": 6.3
+  },
+  {
+    "text": "ဖိုး",
+    "start_time": 6.3,
+    "end_time": 6.66
+  },
+  {
+    "text": "ရွှေ",
+    "start_time": 6.66,
+    "end_time": 6.84
+  },
+  {
+    "text": "လိပ်",
+    "start_time": 6.84,
+    "end_time": 7.2
+  },
+  {
+    "text": "မင်း",
+    "start_time": 7.2,
+    "end_time": 7.5
+  },
+  {
+    "text": "သွား",
+    "start_time": 7.5,
+    "end_time": 7.8
+  },
+  {
+    "text": "တာ",
+    "start_time": 7.8,
+    "end_time": 8
+  },
+  {
+    "text": "သိပ်",
+    "start_time": 8,
+    "end_time": 8.3
+  },
+  {
+    "text": "နှေး",
+    "start_time": 8.3,
+    "end_time": 8.54
+  },
+  {
+    "text": "တာ",
+    "start_time": 8.54,
+    "end_time": 8.78
+  },
+  {
+    "text": "ပဲ",
+    "start_time": 8.78,
+    "end_time": 8.9
+  },
+  {
+    "text": "ဟု",
+    "start_time": 8.9,
+    "end_time": 9.1
+  },
+  {
+    "text": "ကဲ့ရဲ့",
+    "start_time": 9.1,
+    "end_time": 9.37
+  },
+  {
+    "text": "၏",
+    "start_time": 9.37,
+    "end_time": 9.5
+  },
+  {
+    "text": "ထို",
+    "start_time": 10,
+    "end_time": 10.13
+  },
+  {
+    "text": "အခါ",
+    "start_time": 10.13,
+    "end_time": 10.5
+  },
+  {
+    "text": "လိပ်",
+    "start_time": 10.5,
+    "end_time": 10.77
+  },
+  {
+    "text": "က",
+    "start_time": 10.77,
+    "end_time": 10.9
+  },
+  {
+    "text": "ဖိုး",
+    "start_time": 10.9,
+    "end_time": 11.26
+  },
+  {
+    "text": "ရွှေ",
+    "start_time": 11.26,
+    "end_time": 11.44
+  },
+  {
+    "text": "ယုန်",
+    "start_time": 11.44,
+    "end_time": 11.8
+  },
+  {
+    "text": "မင်း",
+    "start_time": 11.8,
+    "end_time": 12.1
+  },
+  {
+    "text": "နဲ့",
+    "start_time": 12.1,
+    "end_time": 12.2
+  },
+  {
+    "text": "ငါ",
+    "start_time": 12.2,
+    "end_time": 12.4
+  },
+  {
+    "text": "အပြေး",
+    "start_time": 12.4,
+    "end_time": 12.77
+  },
+  {
+    "text": "ပြိုင်",
+    "start_time": 12.77,
+    "end_time": 13.01
+  },
+  {
+    "text": "မ",
+    "start_time": 13.01,
+    "end_time": 13.13
+  },
+  {
+    "text": "လား",
+    "start_time": 13.13,
+    "end_time": 13.5
+  },
+  {
+    "text": "မင်း",
+    "start_time": 13.8,
+    "end_time": 14.18
+  },
+  {
+    "text": "ကို",
+    "start_time": 14.18,
+    "end_time": 14.3
+  },
+  {
+    "text": "ငါ",
+    "start_time": 14.3,
+    "end_time": 14.7
+  },
+  {
+    "text": "မ",
+    "start_time": 14.7,
+    "end_time": 14.85
+  },
+  {
+    "text": "ကြောက်",
+    "start_time": 14.85,
+    "end_time": 15.3
+  },
+  {
+    "text": "ဘူး",
+    "start_time": 15.3,
+    "end_time": 15.6
+  },
+  {
+    "text": "ဟု",
+    "start_time": 15.6,
+    "end_time": 15.9
+  },
+  {
+    "text": "ပြော",
+    "start_time": 15.9,
+    "end_time": 16.27
+  },
+  {
+    "text": "လိုက်",
+    "start_time": 16.27,
+    "end_time": 16.63
+  },
+  {
+    "text": "လေ",
+    "start_time": 16.63,
+    "end_time": 16.82
+  },
+  {
+    "text": "၏",
+    "start_time": 16.82,
+    "end_time": 17
+  },
+  {
+    "text": "နောက်",
+    "start_time": 17.5,
+    "end_time": 17.95
+  },
+  {
+    "text": "တစ်",
+    "start_time": 17.95,
+    "end_time": 18.25
+  },
+  {
+    "text": "နေ့",
+    "start_time": 18.25,
+    "end_time": 18.4
+  },
+  {
+    "text": "နံနက်",
+    "start_time": 18.4,
+    "end_time": 18.93
+  },
+  {
+    "text": "၌",
+    "start_time": 18.93,
+    "end_time": 19.1
+  },
+  {
+    "text": "ယုန်",
+    "start_time": 19.1,
+    "end_time": 19.5
+  },
+  {
+    "text": "နှင့်",
+    "start_time": 19.5,
+    "end_time": 19.8
+  },
+  {
+    "text": "လိပ်",
+    "start_time": 19.8,
+    "end_time": 20.16
+  },
+  {
+    "text": "တို့",
+    "start_time": 20.16,
+    "end_time": 20.34
+  },
+  {
+    "text": "သည်",
+    "start_time": 20.34,
+    "end_time": 20.7
+  },
+  {
+    "text": "အပြေး",
+    "start_time": 20.7,
+    "end_time": 21.11
+  },
+  {
+    "text": "ပြိုင်",
+    "start_time": 21.11,
+    "end_time": 21.39
+  },
+  {
+    "text": "ကြ",
+    "start_time": 21.39,
+    "end_time": 21.52
+  },
+  {
+    "text": "လေ",
+    "start_time": 21.52,
+    "end_time": 21.66
+  },
+  {
+    "text": "၏",
+    "start_time": 21.66,
+    "end_time": 21.8
+  },
+  {
+    "text": "ယုန်",
+    "start_time": 22.2,
+    "end_time": 22.5
+  },
+  {
+    "text": "သည်",
+    "start_time": 22.5,
+    "end_time": 22.8
+  },
+  {
+    "text": "လျင်မြန်",
+    "start_time": 22.8,
+    "end_time": 23.47
+  },
+  {
+    "text": "စွာ",
+    "start_time": 23.47,
+    "end_time": 23.8
+  },
+  {
+    "text": "ပြေး",
+    "start_time": 23.8,
+    "end_time": 24.47
+  },
+  {
+    "text": "၏",
+    "start_time": 24.47,
+    "end_time": 24.8
+  },
+  {
+    "text": "လိပ်",
+    "start_time": 25,
+    "end_time": 25.3
+  },
+  {
+    "text": "က",
+    "start_time": 25.3,
+    "end_time": 25.45
+  },
+  {
+    "text": "လည်း",
+    "start_time": 25.45,
+    "end_time": 25.9
+  },
+  {
+    "text": "မရပ်",
+    "start_time": 25.9,
+    "end_time": 26.35
+  },
+  {
+    "text": "မနား",
+    "start_time": 26.35,
+    "end_time": 26.95
+  },
+  {
+    "text": "ဘဲ",
+    "start_time": 26.95,
+    "end_time": 27.1
+  },
+  {
+    "text": "တ",
+    "start_time": 27.1,
+    "end_time": 27.37
+  },
+  {
+    "text": "ရွေ့",
+    "start_time": 27.37,
+    "end_time": 27.63
+  },
+  {
+    "text": "ရွေ့",
+    "start_time": 27.63,
+    "end_time": 27.9
+  },
+  {
+    "text": "သွား",
+    "start_time": 27.9,
+    "end_time": 28.35
+  },
+  {
+    "text": "၏",
+    "start_time": 28.35,
+    "end_time": 28.5
+  },
+  {
+    "text": "ယုန်",
+    "start_time": 29.92,
+    "end_time": 30.35
+  },
+  {
+    "text": "သည်",
+    "start_time": 30.35,
+    "end_time": 30.78
+  },
+  {
+    "text": "အရိပ်",
+    "start_time": 31.24,
+    "end_time": 31.47
+  },
+  {
+    "text": "ကောင်း",
+    "start_time": 31.47,
+    "end_time": 31.77
+  },
+  {
+    "text": "သော",
+    "start_time": 31.77,
+    "end_time": 31.92
+  },
+  {
+    "text": "နေရာ",
+    "start_time": 31.92,
+    "end_time": 32.25
+  },
+  {
+    "text": "တစ်",
+    "start_time": 32.25,
+    "end_time": 32.46
+  },
+  {
+    "text": "ခု",
+    "start_time": 32.46,
+    "end_time": 32.57
+  },
+  {
+    "text": "သို့",
+    "start_time": 32.57,
+    "end_time": 32.68
+  },
+  {
+    "text": "ရောက်",
+    "start_time": 32.68,
+    "end_time": 33.05
+  },
+  {
+    "text": "သော",
+    "start_time": 33.05,
+    "end_time": 33.29
+  },
+  {
+    "text": "အခါ",
+    "start_time": 33.29,
+    "end_time": 33.66
+  },
+  {
+    "text": "ငါ",
+    "start_time": 34.24,
+    "end_time": 34.34
+  },
+  {
+    "text": "ပန်းတိုင်",
+    "start_time": 34.34,
+    "end_time": 34.87
+  },
+  {
+    "text": "နဲ့",
+    "start_time": 34.87,
+    "end_time": 34.98
+  },
+  {
+    "text": "နီး",
+    "start_time": 34.98,
+    "end_time": 35.27
+  },
+  {
+    "text": "လာ",
+    "start_time": 35.27,
+    "end_time": 35.56
+  },
+  {
+    "text": "ပြီ",
+    "start_time": 35.56,
+    "end_time": 35.7
+  },
+  {
+    "text": "လိပ်",
+    "start_time": 36.2,
+    "end_time": 36.39
+  },
+  {
+    "text": "ကို",
+    "start_time": 36.39,
+    "end_time": 36.48
+  },
+  {
+    "text": "စောင့်",
+    "start_time": 36.48,
+    "end_time": 36.73
+  },
+  {
+    "text": "ရင်း",
+    "start_time": 36.73,
+    "end_time": 36.98
+  },
+  {
+    "text": "နား",
+    "start_time": 36.98,
+    "end_time": 37.24
+  },
+  {
+    "text": "လိုက်",
+    "start_time": 37.24,
+    "end_time": 37.41
+  },
+  {
+    "text": "အုံး",
+    "start_time": 37.41,
+    "end_time": 37.59
+  },
+  {
+    "text": "မယ်",
+    "start_time": 37.59,
+    "end_time": 37.76
+  },
+  {
+    "text": "ဟု",
+    "start_time": 37.76,
+    "end_time": 38.42
+  },
+  {
+    "text": "ဆို",
+    "start_time": 38.42,
+    "end_time": 38.5
+  },
+  {
+    "text": "ကာ",
+    "start_time": 38.5,
+    "end_time": 38.66
+  },
+  {
+    "text": "တစ်",
+    "start_time": 38.66,
+    "end_time": 39.04
+  },
+  {
+    "text": "ရေး",
+    "start_time": 39.04,
+    "end_time": 39.42
+  },
+  {
+    "text": "အိပ်",
+    "start_time": 39.42,
+    "end_time": 39.58
+  },
+  {
+    "text": "လေ",
+    "start_time": 39.58,
+    "end_time": 39.66
+  },
+  {
+    "text": "သည်",
+    "start_time": 39.66,
+    "end_time": 39.82
+  },
+  {
+    "text": "ယုန်",
+    "start_time": 40.6,
+    "end_time": 40.84
+  },
+  {
+    "text": "သည်",
+    "start_time": 40.84,
+    "end_time": 41.08
+  },
+  {
+    "text": "အိပ်ယာ",
+    "start_time": 41.56,
+    "end_time": 41.93
+  },
+  {
+    "text": "မှ",
+    "start_time": 41.93,
+    "end_time": 42.02
+  },
+  {
+    "text": "နိုး",
+    "start_time": 42.02,
+    "end_time": 42.28
+  },
+  {
+    "text": "လာ",
+    "start_time": 42.28,
+    "end_time": 42.54
+  },
+  {
+    "text": "သော်",
+    "start_time": 42.54,
+    "end_time": 42.8
+  },
+  {
+    "text": "ချက်ချင်း",
+    "start_time": 43.22,
+    "end_time": 43.62
+  },
+  {
+    "text": "ထ",
+    "start_time": 43.62,
+    "end_time": 43.7
+  },
+  {
+    "text": "၍",
+    "start_time": 43.7,
+    "end_time": 43.78
+  },
+  {
+    "text": "ပြေး",
+    "start_time": 43.78,
+    "end_time": 44.1
+  },
+  {
+    "text": "လေ",
+    "start_time": 44.1,
+    "end_time": 44.26
+  },
+  {
+    "text": "ရာ",
+    "start_time": 44.26,
+    "end_time": 44.58
+  },
+  {
+    "text": "လိပ်",
+    "start_time": 44.58,
+    "end_time": 44.67
+  },
+  {
+    "text": "သည်",
+    "start_time": 44.67,
+    "end_time": 44.76
+  },
+  {
+    "text": "ပန်းတိုင်",
+    "start_time": 44.76,
+    "end_time": 45.16
+  },
+  {
+    "text": "သို့",
+    "start_time": 45.16,
+    "end_time": 45.24
+  },
+  {
+    "text": "ဦးစွာ",
+    "start_time": 45.24,
+    "end_time": 45.46
+  },
+  {
+    "text": "ရောက်",
+    "start_time": 45.46,
+    "end_time": 45.62
+  },
+  {
+    "text": "နှင့်",
+    "start_time": 45.62,
+    "end_time": 45.73
+  },
+  {
+    "text": "ပြီး",
+    "start_time": 45.73,
+    "end_time": 45.84
+  },
+  {
+    "text": "ဖြစ်",
+    "start_time": 45.84,
+    "end_time": 45.98
+  },
+  {
+    "text": "လေ",
+    "start_time": 45.98,
+    "end_time": 46.04
+  },
+  {
+    "text": "သည်",
+    "start_time": 46.04,
+    "end_time": 46.18
+  },
+  {
+    "text": "ယုန်",
+    "start_time": 46.9,
+    "end_time": 47.27
+  },
+  {
+    "text": "က",
+    "start_time": 47.27,
+    "end_time": 47.46
+  },
+  {
+    "text": "လိပ်",
+    "start_time": 48.04,
+    "end_time": 48.33
+  },
+  {
+    "text": "ကို",
+    "start_time": 48.33,
+    "end_time": 48.48
+  },
+  {
+    "text": "ငါ",
+    "start_time": 48.48,
+    "end_time": 48.8
+  },
+  {
+    "text": "အထင်",
+    "start_time": 48.8,
+    "end_time": 48.97
+  },
+  {
+    "text": "သေး",
+    "start_time": 48.97,
+    "end_time": 49.09
+  },
+  {
+    "text": "မိ",
+    "start_time": 49.09,
+    "end_time": 49.14
+  },
+  {
+    "text": "ပြီ",
+    "start_time": 49.14,
+    "end_time": 49.2
+  },
+  {
+    "text": "လိပ်",
+    "start_time": 49.8,
+    "end_time": 50.01
+  },
+  {
+    "text": "လို",
+    "start_time": 50.01,
+    "end_time": 50.12
+  },
+  {
+    "text": "ဇွဲ",
+    "start_time": 50.12,
+    "end_time": 50.3
+  },
+  {
+    "text": "ရှိ",
+    "start_time": 50.3,
+    "end_time": 50.48
+  },
+  {
+    "text": "ရှိ",
+    "start_time": 50.48,
+    "end_time": 50.66
+  },
+  {
+    "text": "နဲ့",
+    "start_time": 50.66,
+    "end_time": 50.84
+  },
+  {
+    "text": "ကြိုးစား",
+    "start_time": 50.84,
+    "end_time": 51.25
+  },
+  {
+    "text": "ခဲ့",
+    "start_time": 51.25,
+    "end_time": 51.34
+  },
+  {
+    "text": "ရင်",
+    "start_time": 51.34,
+    "end_time": 51.5
+  },
+  {
+    "text": "ပန်းတိုင်",
+    "start_time": 51.74,
+    "end_time": 52.36
+  },
+  {
+    "text": "ကို",
+    "start_time": 52.36,
+    "end_time": 52.48
+  },
+  {
+    "text": "ငါ",
+    "start_time": 52.48,
+    "end_time": 52.73
+  },
+  {
+    "text": "က",
+    "start_time": 52.73,
+    "end_time": 52.86
+  },
+  {
+    "text": "အရင်",
+    "start_time": 52.86,
+    "end_time": 53.1
+  },
+  {
+    "text": "ရောက်",
+    "start_time": 53.1,
+    "end_time": 53.21
+  },
+  {
+    "text": "မှာ",
+    "start_time": 53.21,
+    "end_time": 53.28
+  },
+  {
+    "text": "ဟု",
+    "start_time": 53.28,
+    "end_time": 53.41
+  },
+  {
+    "text": "တွေး",
+    "start_time": 53.41,
+    "end_time": 53.67
+  },
+  {
+    "text": "ရင်း",
+    "start_time": 53.67,
+    "end_time": 54.06
+  },
+  {
+    "text": "နောင်တ",
+    "start_time": 54.06,
+    "end_time": 54.53
+  },
+  {
+    "text": "ရ",
+    "start_time": 54.53,
+    "end_time": 54.64
+  },
+  {
+    "text": "မိ",
+    "start_time": 54.64,
+    "end_time": 54.76
+  },
+  {
+    "text": "လေ",
+    "start_time": 54.76,
+    "end_time": 54.87
+  },
+  {
+    "text": "တော့",
+    "start_time": 54.87,
+    "end_time": 55.11
+  },
+  {
+    "text": "သည်",
+    "start_time": 55.11,
+    "end_time": 55.34
+  },
+  {
+    "text": "သင်ခန်းစာ",
+    "start_time": 56,
+    "end_time": 57
+  },
+  {
+    "text": "ဇွဲ",
+    "start_time": 57.2,
+    "end_time": 57.45
+  },
+  {
+    "text": "ရှိ",
+    "start_time": 57.45,
+    "end_time": 57.7
+  },
+  {
+    "text": "ရှိ",
+    "start_time": 57.7,
+    "end_time": 57.95
+  },
+  {
+    "text": "နဲ့",
+    "start_time": 57.95,
+    "end_time": 58.2
+  },
+  {
+    "text": "မရပ်",
+    "start_time": 58.2,
+    "end_time": 58.54
+  },
+  {
+    "text": "မနား",
+    "start_time": 58.54,
+    "end_time": 59
+  },
+  {
+    "text": "ကြိုးစား",
+    "start_time": 59,
+    "end_time": 59.71
+  },
+  {
+    "text": "ရင်",
+    "start_time": 59.71,
+    "end_time": 60
+  },
+  {
+    "text": "အောင်မြင်",
+    "start_time": 60,
+    "end_time": 60.57
+  },
+  {
+    "text": "မှု",
+    "start_time": 60.57,
+    "end_time": 60.69
+  },
+  {
+    "text": "ကို",
+    "start_time": 60.69,
+    "end_time": 60.8
+  },
+  {
+    "text": "ရရှိ",
+    "start_time": 60.8,
+    "end_time": 61.13
+  },
+  {
+    "text": "နိုင်",
+    "start_time": 61.13,
+    "end_time": 61.47
+  },
+  {
+    "text": "တယ်",
+    "start_time": 61.47,
+    "end_time": 61.8
+  }
+]
