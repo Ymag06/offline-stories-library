@@ -10,9 +10,10 @@ The initial app shell is scaffolded and implementation is proceeding in small st
 
 - The responsive, installable PWA at the same website URL is the mobile version. Play Store distribution is not planned; a separate Android package is optional and undecided.
 - Support English and Burmese, with layouts responsive across phone, tablet, and desktop screen sizes. Default to English and provide an immediate language switch; keep the choice in small local settings.
-- Use clearly identified fictional placeholder stories for the initial implementation. The prototype may include Burmese placeholder copy, but it needs fluent review before distribution. Do not imply that placeholder stories are published or licensed reading material.
+- Include the two supplied built-in stories, The Hare and the Tortoise and Ma Pu Kyewl and the Little Snail. Do not add fictional placeholder stories to fill empty categories. Burmese copy needs fluent review before distribution.
 - A story and narration package explicitly supplied by the user may be added as bundled local content. Preserve its source files and verify redistribution rights before public release.
-- Sample reader pages should be bilingual and follow the selected app language.
+- Built-in story pages should be bilingual and follow the selected app language.
+- Organize the built-in Library into three main sections: Stories, Knowledge Corner, and Poem, with 5, 4, and 2 bilingual subcategories respectively. Keep empty subcategories visible until matching content is supplied. Place The Hare and the Tortoise and Ma Pu Kyewl and the Little Snail under Stories > Life Lessons; leave the other subcategories empty until matching content is supplied.
 - Keep project skills in `.agents/skills/` so they can be shared with collaborators.
 - GitHub origin is `https://github.com/Ymag06/offline-stories-library.git`, with `main` as the collaboration branch. Vercel is the selected production host for the static PWA, but deployment is deferred until the agreed MVP features are complete. Do not change the remote or deployment provider without the user's direction.
 
@@ -30,7 +31,7 @@ The initial app shell is scaffolded and implementation is proceeding in small st
 - Read and listen along uses language-specific manual timing data to highlight exact word or phrase segments. Burmese phrases must not rely on whitespace segmentation. Clicking a timed segment seeks to its start and plays. Missing or invalid timings keep recording playback available but show no guessed highlight. If the selected language has no recording, disable Read and listen along and keep normal reading available.
 - Show simple Audio available/unavailable status on story cards based on whether a bundled narration is available for the selected language.
 - When a bundled recording is unavailable, disable Read and listen along and keep Read available. If playback fails after it starts, offer a direct switch to reading.
-- Keep one fictional sample story intentionally unavailable for audio as a prototype state, even when the device supports narration.
+- Determine audio availability from each story's bundled recordings. Do not add placeholder stories just to demonstrate unavailable audio; Ma Pu Kyewl and the Little Snail currently has English narration only.
 - Recorded audio supports play/pause/resume, seeking, playback speed, and its actual duration; save its position locally. Keep the playback panel focused on the play/pause control without a separate Stop button.
 - Keep recordings and linked timing JSON files bundled locally and precached by the service worker for offline use. Maintain separate English and Burmese audio and timing paths for each story.
 - Save page-level reading progress and resume at the saved page. User-written stories without bundled recordings remain Read-only.

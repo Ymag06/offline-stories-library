@@ -1,10 +1,10 @@
-import { categories } from '../data/stories.js'
+import { getStoryCategory } from '../data/stories.js'
 import { getStoryDescription, getStoryTitle } from '../lib/storyContent.js'
 import AudioAvailabilityBadge from './AudioAvailabilityBadge.jsx'
 import { getStoryArtClass } from './storyArtClasses.js'
 
 export default function StoryCard({ story, language, text, onChoose, className = '' }) {
-  const category = categories.find((item) => item.id === story.category)
+  const category = getStoryCategory(story.category)
   const title = getStoryTitle(story, language)
   const description = getStoryDescription(story, language)
 

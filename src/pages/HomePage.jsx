@@ -3,14 +3,14 @@ import StoryCard from '../components/StoryCard.jsx'
 import ReadingProgressCard from '../components/ReadingProgressCard.jsx'
 import HomeHero from '../components/HomeHero.jsx'
 import ScrollReveal from '../components/ScrollReveal.jsx'
-import { categories, stories } from '../data/stories.js'
+import { categories, mainCategories, stories } from '../data/stories.js'
 import { getAllReadingProgress } from '../lib/readingProgress.js'
 
-export default function HomePage({ text, language, onNavigate, onChooseStory, onChooseCategory }) {
+export default function HomePage({ text, language, onNavigate, onChooseStory, onChooseMainCategory }) {
   const [recentStories, setRecentStories] = useState([])
   const [shelfPaused, setShelfPaused] = useState(false)
   const featuredStories = stories.filter((story) => story.featured)
-  const recommendedCategories = categories.filter((category) => category.id !== 'all')
+  const recommendedCategories = mainCategories
 
   useEffect(() => {
     let active = true
@@ -45,17 +45,23 @@ export default function HomePage({ text, language, onNavigate, onChooseStory, on
             </div>
             <button className="min-h-11 cursor-pointer rounded-xl border-0 bg-transparent px-3 text-sm font-extrabold text-[#315fce] hover:bg-[#e8efff] dark:text-green-dark" type="button" onClick={() => onNavigate('library')}>{text.seeAll} →</button>
           </div>
-          <div className="flex flex-wrap gap-2.5">
+          <div className="grid grid-cols-3 gap-3 max-tablet:grid-cols-2 max-compact:grid-cols-1">
             {recommendedCategories.map((category, index) => {
-              const colors = ['bg-[#dbf1d6]', 'bg-[#dcecff]', 'bg-[#ffe1d5]', 'bg-[#eee3ff]']
+              const colors = ['bg-[#dcecff]', 'bg-[#dbf1d6]', 'bg-[#ffe1d5]']
+              const subcategoryCount = categories.filter((item) => item.mainCategoryId === category.id).length
               return (
                 <button
-                  className={`inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border-2 border-white px-4 py-2 text-sm font-extrabold text-[#17233b] shadow-[0_3px_0_rgba(61,75,97,0.1)] transition-transform hover:-translate-y-0.5 dark:border-line ${colors[index % colors.length]}`}
+                  className={`flex min-h-[104px] cursor-pointer items-center gap-4 rounded-[20px] border-2 border-white px-5 py-4 text-left text-[#17233b] shadow-[0_4px_0_rgba(61,75,97,0.1)] transition-transform hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus dark:border-line ${colors[index % colors.length]}`}
                   key={category.id}
                   type="button"
-                  onClick={() => onChooseCategory(category.id)}
+                  onClick={() => onChooseMainCategory(category.id)}
                 >
-                  <span aria-hidden="true">{category.icon}</span>{category.label[language]}
+                  <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-white/75 text-[25px]" aria-hidden="true">{category.icon}</span>
+                  <span className="grid gap-1">
+                    <strong className="font-story text-[19px] leading-[1.25]">{category.label[language]}</strong>
+                    <span className="text-xs font-semibold opacity-75">{text.subcategoryCount.replace('{count}', String(subcategoryCount))}</span>
+                  </span>
+                  <span className="ml-auto text-lg font-bold opacity-60" aria-hidden="true">→</span>
                 </button>
               )
             })}

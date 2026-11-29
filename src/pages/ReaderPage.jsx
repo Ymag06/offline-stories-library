@@ -703,9 +703,11 @@ export default function ReaderPage({
         <button className={backButtonClasses} type="button" onClick={onBack}>
           ← {text.backToStories}
         </button>
-        <span className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#577065] dark:text-[#b7cbbd]">
-          {story.userCreated ? text.writtenByYou : text.sample}
-        </span>
+        {story.userCreated && (
+          <span className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#577065] dark:text-[#b7cbbd]">
+            {text.writtenByYou}
+          </span>
+        )}
       </div>
       <h1 id="reader-title" className="sr-only">
         {getStoryTitle(story, language)}

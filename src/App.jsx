@@ -32,7 +32,7 @@ export default function App() {
   const [theme, setTheme] = useState(readSavedTheme)
   const [section, setSection] = useState('home')
   const [settingsReturnSection, setSettingsReturnSection] = useState('home')
-  const [libraryCategory, setLibraryCategory] = useState('all')
+  const [libraryMainCategory, setLibraryMainCategory] = useState('stories')
   const [selectedStory, setSelectedStory] = useState(null)
   const [pendingStory, setPendingStory] = useState(null)
   const [readerMode, setReaderMode] = useState('read')
@@ -118,8 +118,8 @@ export default function App() {
     setPendingStory(null)
   }
 
-  const chooseCategory = (categoryId) => {
-    setLibraryCategory(categoryId)
+  const chooseMainCategory = (categoryId) => {
+    setLibraryMainCategory(categoryId)
     navigate('library')
   }
 
@@ -145,9 +145,9 @@ export default function App() {
               <ReaderPage key={selectedStory.id} story={selectedStory} mode={readerMode} language={language} text={text} suspendAudio={section === 'settings'} onBack={() => { window.speechSynthesis?.cancel(); setSelectedStory(null) }} />
             )
           ) : contentSection === 'home' ? (
-            <HomePage text={text} language={language} onNavigate={navigate} onChooseStory={openStoryChoice} onChooseCategory={chooseCategory} />
+            <HomePage text={text} language={language} onNavigate={navigate} onChooseStory={openStoryChoice} onChooseMainCategory={chooseMainCategory} />
           ) : contentSection === 'library' ? (
-            <LibraryPage text={text} language={language} initialCategory={libraryCategory} onChooseStory={openStoryChoice} />
+            <LibraryPage text={text} language={language} initialMainCategory={libraryMainCategory} onChooseStory={openStoryChoice} />
           ) : contentSection === 'myStories' ? (
             <MyStoriesPage text={text} language={language} onChooseStory={openStoryChoice} />
           ) : contentSection === 'progress' ? (

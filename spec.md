@@ -82,9 +82,11 @@ Requirements:
 
 - Display available stories in a visual library.
 - Each story should have a title, cover image, description, and category.
-- Stories should be organised into categories.
+- Organize the built-in Library into three top-level groups: Stories, Knowledge Corner, and Poem. Stories has Life Lessons, Adventure, Nature & Environment, Jataka Tales, and Traditions & Customs. Knowledge Corner has Historical Journeys, World of Science, World of Space, and Natural World. Poem has Myanmar Poetry Corner and English Poetry Corner. Display these labels in English and Burmese.
+- Include the two supplied stories, The Hare and the Tortoise and Ma Pu Kyewl and the Little Snail, under Stories > Life Lessons. Do not include fictional placeholder stories; leave other categories empty until matching content is supplied.
+- Keep categories visible when they have no content and show an empty state. Do not add placeholder stories or poems to fill them.
 - Users should be able to search for stories.
-- Users should be able to filter stories by category.
+- Users should be able to browse and filter content by main group and subcategory.
 - Users should be able to open and read stories.
 - The Library should contain built-in stories; user-written stories belong in My Stories.
 - Story cards should show whether a bundled recording is available for the selected story language. Show plain “Audio available/unavailable” labels.
