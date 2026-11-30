@@ -142,7 +142,7 @@ export default function App() {
             readerMode === 'challenge' ? (
               <ChallengePage key={selectedStory.id} story={selectedStory} language={language} text={text} onBack={() => setSelectedStory(null)} />
             ) : (
-              <ReaderPage key={selectedStory.id} story={selectedStory} mode={readerMode} language={language} text={text} suspendAudio={section === 'settings'} onBack={() => { window.speechSynthesis?.cancel(); setSelectedStory(null) }} />
+              <ReaderPage key={selectedStory.id} story={selectedStory} mode={readerMode} language={language} text={text} theme={theme} onLanguageChange={setLanguage} onThemeChange={setTheme} suspendAudio={section === 'settings'} onBack={() => { window.speechSynthesis?.cancel(); setSelectedStory(null) }} />
             )
           ) : contentSection === 'home' ? (
             <HomePage text={text} language={language} onNavigate={navigate} onChooseStory={openStoryChoice} onChooseMainCategory={chooseMainCategory} />

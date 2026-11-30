@@ -101,11 +101,15 @@ Provide a simple and comfortable reading experience.
 Requirements:
 
 - Display story content clearly.
-- Support readable font sizes.
+- In reading mode, use a compact open-book spread with a local illustration in the top half of every page and no more than four text lines below it at the largest reader font size. Split longer passages into additional pages so every font size fits; reuse the nearest scene illustration when a page has no assigned image, and use the story cover or local storybook art when no scene image exists.
+- Use the supplied open-book image as the reader design reference on every screen: warm paper pages, a pale binding with a narrow center crease, sans-serif story text, and a centered page-number badge between fine rules. Keep the book style on phones and adapt it to one page.
+- In page mode, show one page at a time on phones, portrait tablets, and short landscape touch screens; advance one page per arrow. Show a two-page spread on landscape tablets such as iPad and on laptop screens; advance one spread per arrow.
+- At every viewport size and in both page and continuous-scroll layouts, fill the upper page half with the illustration; on single-page phone/tablet layouts, fit the entire image inside that area, and on wider spreads crop to fill. Keep the image/text frame and page height the same in page and continuous-scroll layouts; make the continuous surface one page wide on wide screens while keeping its page sections connected. Inset the text below it and give it extra top spacing.
+- Provide four reader text sizes in every layout: two below the default size and one above it. Paginate for the largest available size so the page text still fits.
 - Provide basic reading controls.
 - Allow users to navigate between pages.
 - Let readers switch between page-by-page and continuous-scroll layouts.
-- Put text-size controls and the layout switch beside the reading area in a collapsible toolbar. In page layout, place previous/next buttons on the book's left and right edges; keep the page count below the book. In scroll layout, keep compact page navigation controls below the reading surface.
+- Show a compact collapsible in-reader control menu, opened by one small round settings icon anchored to the book's right edge in page and scroll layouts, with language, text size, theme, and layout choices in every reading mode. In page layout, keep previous/next arrows on the book's left and right edges, keep the page count below the book, and add a numeric page jump there. In scroll layout, keep compact page navigation below the reading surface without the numeric jump.
 - In continuous-scroll mode, show the story in one connected reading surface, not separate page cards. Preserve internal page landmarks for progress tracking.
 - Remember the last reading position.
 - Allow users to resume reading.
