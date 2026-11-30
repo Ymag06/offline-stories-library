@@ -22,6 +22,21 @@ export function getStoryPages(story, language) {
 
 export function getStoryPageImage(story, pageIndex, language) {
   const languageImages = story.pageImagesByLanguage?.[language]
-  if (Array.isArray(languageImages)) return languageImages[pageIndex] || null
-  return story.pageImages?.[pageIndex] || null
+  const images = Array.isArray(languageImages) && languageImages.length > 0
+    ? languageImages
+    : story.pageImages
+
+  if (!Array.isArray(images) || images.length === 0) {
+    return story.coverImage || '/storybook.svg'
+  }
+
+  if (images[pageIndex]) return images[pageIndex]
+  for (let distance = 1; distance < images.length; distance += 1) {
+    const earlierImage = images[pageIndex - distance]
+    if (earlierImage) return earlierImage
+    const laterImage = images[pageIndex + distance]
+    if (laterImage) return laterImage
+  }
+
+  return story.coverImage || '/storybook.svg'
 }

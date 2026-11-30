@@ -77,7 +77,6 @@ export const stories = [
     icon: '🐌',
     art: 'learning',
     featured: true,
-    readerLayout: 'image-left-text-right',
     coverImage: '/stories/ma-pu-choi-and-the-little-snail/coverphoto.png',
     pageImagesByLanguage: {
       en: [
