@@ -43,6 +43,7 @@ The prototype includes a bilingual reader for the two supplied stories, presente
 
 ## Completed
 
+- Pushed commit `8f4ec42` (`Improve story shelf and page turning`) to `origin/idk`; `npm.cmd run build` and `git diff --check` passed. Production deployment remains deferred until MVP review.
 - Made each story card a single accessible click target so clicking anywhere in the card opens the story; Enter and Space activate it for keyboard users.
 - Fixed Home's repeated featured-shelf cards so both copies in the continuous loop remain clickable; the duplicate cards were inert, which made the later copies appear broken. `npm.cmd run build` passed.
 - Integrated the StPageFlip-based `react-pageflip` reader into page mode with swipe/corner turning, landscape spreads, single-page portrait mode, and existing arrow/page-jump/audio progress synchronization. Continuous-scroll mode remains unchanged. Timed read-along segments remain keyboard- and pointer-accessible while preventing a click from also turning the page. Pinned the MIT-licensed wrapper locally so the effect remains offline-capable. `npm.cmd run build` passed; visual and device interaction review remains.
