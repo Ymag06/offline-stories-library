@@ -41,6 +41,13 @@ export function getStoryCategory(categoryId) {
   return legacyCategories.find((item) => item.id === categoryId) || null
 }
 
+function storyImages(storyId, firstNumber, lastNumber) {
+  return Array.from(
+    { length: lastNumber - firstNumber + 1 },
+    (_, index) => `/stories/${storyId}/page-${firstNumber + index}.jpg`,
+  )
+}
+
 export const stories = [
   {
     id: 'hare-and-tortoise',
@@ -109,6 +116,81 @@ export const stories = [
     timingFiles: {
       en: '/stories/ma-pu-choi-and-the-little-snail/ma-pu-choi-and-the-little-snail-timing-en.json',
     },
+  },
+  {
+    id: 'lion-and-mouse',
+    title: { en: 'The Lion and the Mouse', my: 'ခြင်္သေ့နှင့် ကြွက်' },
+    description: {
+      en: 'A tiny mouse repays a mighty lion’s kindness by freeing him from a hunter’s net.',
+      my: 'ကြွက်ကလေးက မုဆိုးပိုက်ကွန်ထဲ မိနေသော ခြင်္သေ့ကြီးကို ကယ်တင်ပြီး ကျေးဇူးပြန်ဆပ်ခဲ့သည်။',
+    },
+    category: 'life-lessons',
+    minutes: 3,
+    icon: '🦁',
+    art: 'friendship',
+    featured: true,
+    coverImage: '/stories/lion-and-mouse/cover.jpg',
+    pageImages: storyImages('lion-and-mouse', 2, 7),
+  },
+  {
+    id: 'grasshopper-and-ant',
+    title: { en: 'The Grasshopper and the Ant', my: 'နှံကောင်နှင့် ပုရွက်ဆိတ်' },
+    description: {
+      en: 'A hardworking ant saves food for winter while a playful grasshopper learns why it matters.',
+      my: 'ဆောင်းရာသီအတွက် အစာစုသော ပုရွက်ဆိတ်လေးထံမှ နှံကောင်လေး သင်ခန်းစာ ရခဲ့သည်။',
+    },
+    category: 'life-lessons',
+    minutes: 4,
+    icon: '🦗',
+    art: 'nature',
+    featured: true,
+    coverImage: '/stories/grasshopper-and-ant/cover.jpg',
+    pageImages: storyImages('grasshopper-and-ant', 2, 8),
+  },
+  {
+    id: 'golden-goose',
+    title: { en: 'The Goose That Laid Golden Eggs', my: 'ရွှေဥဥသော ငန်း' },
+    description: {
+      en: 'A farmer couple’s greed costs them the goose that laid a golden egg every day.',
+      my: 'လောဘကြီးသော လယ်သမား လင်မယားသည် နေ့တိုင်း ရွှေဥဥပေးသော ငန်းလေးကို ဆုံးရှုံးခဲ့ရသည်။',
+    },
+    category: 'life-lessons',
+    minutes: 3,
+    icon: '🥚',
+    art: 'learning',
+    featured: true,
+    coverImage: '/stories/golden-goose/page-2.jpg',
+    pageImages: storyImages('golden-goose', 2, 6),
+  },
+  {
+    id: 'golden-rabbit-and-golden-tiger',
+    title: { en: 'The Golden Rabbit and the Golden Tiger', my: 'ရွှေယုန်နှင့် ရွှေကျား' },
+    description: {
+      en: 'Two best friends combine strength and cleverness on a journey to a new forest.',
+      my: 'သူငယ်ချင်းနှစ်ကောင်သည် ခွန်အားနှင့် ဉာဏ်ပညာကို ပေါင်းစပ်ကာ တောအုပ်သစ်ဆီသို့ ခရီးနှင်ခဲ့ကြသည်။',
+    },
+    category: 'adventure',
+    minutes: 3,
+    icon: '🐇',
+    art: 'adventure',
+    featured: true,
+    coverImage: '/stories/golden-rabbit-and-golden-tiger/page-2.jpg',
+    pageImages: storyImages('golden-rabbit-and-golden-tiger', 2, 7),
+  },
+  {
+    id: 'suvanna-sama',
+    title: { en: 'The Story of Suvaṇṇa Sāma', my: 'သုဝဏ္ဏသာမ ဇာတ်တော်' },
+    description: {
+      en: 'A young man’s loving care for his blind parents brings about a wonderful recovery.',
+      my: 'မျက်မမြင် မိဘနှစ်ပါးကို ချစ်ခင်ပြုစုသော သုဝဏ္ဏသာမ၏ မိဘကျေးဇူးသိတတ်မှု ဇာတ်တော်။',
+    },
+    category: 'jataka-tales',
+    minutes: 5,
+    icon: '🦌',
+    art: 'nature',
+    featured: true,
+    coverImage: '/stories/suvanna-sama/page-2.jpg',
+    pageImages: storyImages('suvanna-sama', 2, 7),
   },
 ]
 

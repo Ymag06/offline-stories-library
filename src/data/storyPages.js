@@ -2,6 +2,54 @@ import hareTortoiseEnglish from "./storySources/hare-and-tortoise/hare-and-torto
 import hareTortoiseBurmese from "./storySources/hare-and-tortoise/hare-and-tortoise-my.txt?raw";
 import maPuKyewlEnglish from "./storySources/ma-pu-choi-and-the-little-snail/ma-pu-choi-and-the-little-snail-en.txt?raw";
 import maPuKyewlBurmese from "./storySources/ma-pu-choi-and-the-little-snail/ma-pu-choi-and-the-little-snail-my.txt?raw";
+import lionMouseEnglish from "./storySources/lion-and-mouse/lion-and-mouse-en.txt?raw";
+import lionMouseBurmese from "./storySources/lion-and-mouse/lion-and-mouse-my.txt?raw";
+import grasshopperAntEnglish from "./storySources/grasshopper-and-ant/grasshopper-and-ant-en.txt?raw";
+import grasshopperAntBurmese from "./storySources/grasshopper-and-ant/grasshopper-and-ant-my.txt?raw";
+import goldenGooseEnglish from "./storySources/golden-goose/golden-goose-en.txt?raw";
+import goldenGooseBurmese from "./storySources/golden-goose/golden-goose-my.txt?raw";
+import goldenRabbitTigerEnglish from "./storySources/golden-rabbit-and-golden-tiger/golden-rabbit-and-golden-tiger-en.txt?raw";
+import goldenRabbitTigerBurmese from "./storySources/golden-rabbit-and-golden-tiger/golden-rabbit-and-golden-tiger-my.txt?raw";
+import suvannaSamaEnglish from "./storySources/suvanna-sama/suvanna-sama-en.txt?raw";
+import suvannaSamaBurmese from "./storySources/suvanna-sama/suvanna-sama-my.txt?raw";
+
+const LESSON_LABEL = /^(?:Moral for Children:?|ကလေးတို့အတွက် သင်ခန်းစာ)$/u;
+// Burmese-only section headings are omitted so both languages read the same way.
+const SECTION_HEADING = /^(?:[၀-၉]+။.*|နောင်တရခြင်း)$/u;
+const PARAGRAPH_END = /[.!?:။"”’—)]$/u;
+
+// Rejoins hard-wrapped source lines into paragraphs, dropping the title line,
+// the moral label, and section headings.
+function suppliedParagraphs(source, hasTitle) {
+  const lines = source
+    .replace(/^\uFEFF/u, "")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .slice(hasTitle ? 1 : 0);
+  const paragraphs = [];
+  let current = "";
+  const flush = () => {
+    if (current) paragraphs.push(current);
+    current = "";
+  };
+
+  lines.forEach((line) => {
+    if (LESSON_LABEL.test(line) || SECTION_HEADING.test(line)) {
+      flush();
+      return;
+    }
+    current = current ? `${current} ${line}` : line;
+    if (PARAGRAPH_END.test(line)) flush();
+  });
+  flush();
+  return paragraphs;
+}
+
+// Each page group lines up with one illustration in the story's pageImages.
+function suppliedStoryPages(source, pageGroups, { hasTitle = true } = {}) {
+  return makePages(suppliedParagraphs(source, hasTitle), pageGroups);
+}
 
 function storyParagraphs(source) {
   return source
@@ -94,5 +142,25 @@ export const storyPages = {
       [34, 35, 36, 37],
     ], " "),
   },
-
+  "lion-and-mouse": {
+    en: suppliedStoryPages(lionMouseEnglish, [[0], [1], [2, 3, 4, 5], [6], [7], [8, 9, 10]]),
+    my: suppliedStoryPages(lionMouseBurmese, [[0], [1], [2, 3, 4, 5, 6, 7, 8], [9], [10], [11, 12]]),
+  },
+  "grasshopper-and-ant": {
+    en: suppliedStoryPages(grasshopperAntEnglish, [[0], [1], [2], [3, 4, 5, 6], [7], [8, 9], [10, 11, 12, 13]]),
+    my: suppliedStoryPages(grasshopperAntBurmese, [[0], [1], [2], [3, 4, 5, 6, 7], [8], [9, 10, 11, 12], [13, 14, 15, 16]]),
+  },
+  "golden-goose": {
+    en: suppliedStoryPages(goldenGooseEnglish, [[0], [1], [2], [3, 4, 5], [6, 7]]),
+    // The supplied Burmese file has no title line.
+    my: suppliedStoryPages(goldenGooseBurmese, [[0], [1], [2], [3, 4, 5, 6], [7, 8]], { hasTitle: false }),
+  },
+  "golden-rabbit-and-golden-tiger": {
+    en: suppliedStoryPages(goldenRabbitTigerEnglish, [[0], [1], [2, 3, 4], [5], [6], [7, 8]]),
+    my: suppliedStoryPages(goldenRabbitTigerBurmese, [[0], [1], [2, 3, 4, 5], [6, 7], [8], [9, 10]]),
+  },
+  "suvanna-sama": {
+    en: suppliedStoryPages(suvannaSamaEnglish, [[0], [1], [2], [3], [4, 5, 6], [7, 8, 9, 10, 11]]),
+    my: suppliedStoryPages(suvannaSamaBurmese, [[0], [1], [2], [3], [4, 5, 6], [7, 8, 9, 10, 11]]),
+  },
 };
