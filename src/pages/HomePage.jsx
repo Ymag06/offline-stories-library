@@ -100,7 +100,7 @@ export default function HomePage({ text, language, onNavigate, onChooseStory, on
           <div className="overflow-hidden" aria-label={text.featured}>
             <div className={`flex w-max animate-[story-shelf-scroll_42s_linear_infinite] ${shelfPaused ? '[animation-play-state:paused]' : '[animation-play-state:running]'} hover:[animation-play-state:paused] focus-within:[animation-play-state:paused] motion-reduce:animate-none`}>
               {[0, 1].map((copy) => (
-                <div className="flex w-max gap-5 pr-5 max-compact:gap-4 max-compact:pr-4" key={copy}>
+                <div className="flex w-max gap-5 pr-5 max-compact:gap-4 max-compact:pr-4" key={copy} aria-hidden={copy === 1 ? 'true' : undefined} inert={copy === 1 ? true : undefined}>
                   {featuredStories.map((story) => <StoryCard key={`${copy}-${story.id}`} className="w-[min(31vw,350px)] shrink-0 max-tablet:w-[min(45vw,350px)] max-compact:w-[min(82vw,350px)]" story={story} language={language} text={text} onChoose={onChooseStory} />)}
                 </div>
               ))}

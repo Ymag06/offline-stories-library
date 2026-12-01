@@ -119,7 +119,7 @@ export default function LibraryPage({ text, language, initialMainCategory = 'sto
       {visibleStories.length ? (
         <div className="grid grid-cols-3 gap-[17px] max-tablet:grid-cols-2 max-compact:grid-cols-1 max-compact:gap-[13px]">
           {visibleStories.map((story, index) => (
-            <ScrollReveal key={story.id} className="h-full" delay={Math.min(index * 70, 350)}>
+            <ScrollReveal key={story.id} delay={Math.min(index * 70, 350)}>
               <StoryCard story={story} language={language} text={text} onChoose={onChooseStory} />
             </ScrollReveal>
           ))}
