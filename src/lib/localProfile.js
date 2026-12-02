@@ -1,4 +1,7 @@
+import { DEFAULT_AVATAR_ID, normalizeAvatarId } from '../components/AnimalAvatars.jsx'
+
 const NICKNAME_KEY = 'story-library-profile-nickname'
+const AVATAR_KEY = 'story-library-profile-avatar'
 
 export function readProfileNickname() {
   try {
@@ -16,5 +19,23 @@ export function saveProfileNickname(value) {
     return { nickname, saved: true }
   } catch {
     return { nickname, saved: false }
+  }
+}
+
+export function readProfileAvatar() {
+  try {
+    return normalizeAvatarId(window.localStorage.getItem(AVATAR_KEY) || DEFAULT_AVATAR_ID)
+  } catch {
+    return DEFAULT_AVATAR_ID
+  }
+}
+
+export function saveProfileAvatar(value) {
+  const avatarId = normalizeAvatarId(value)
+  try {
+    window.localStorage.setItem(AVATAR_KEY, avatarId)
+    return { avatarId, saved: true }
+  } catch {
+    return { avatarId, saved: false }
   }
 }

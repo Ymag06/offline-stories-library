@@ -1,21 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
+import { AnimalAvatar, DEFAULT_AVATAR_ID } from './AnimalAvatars.jsx'
+import { SearchResultsDropdown, useStorySearch } from './HeaderSearch.jsx'
 import ProfileMenu from './ProfileMenu.jsx'
 import {
+  BookmarkIcon,
   BookOpenIcon,
   ChevronDownIcon,
-  ClockBookIcon,
+  CloseIcon,
+  CoinIcon,
   FeatherPenIcon,
   HelpCircleIcon,
-  SparklesIcon,
+  SearchIcon,
   UserIcon,
 } from './Icons.jsx'
 import { getTotalPoints, POINTS_UPDATED_EVENT } from '../lib/points.js'
+import { getStoryTitle } from '../lib/storyContent.js'
 
 const navItems = [
   { id: 'library', label: 'readNav', Icon: BookOpenIcon },
   { id: 'quiz', label: 'quizNav', Icon: HelpCircleIcon },
   { id: 'myStories', label: 'createNav', Icon: FeatherPenIcon },
-  { id: 'progress', label: 'readingNav', Icon: ClockBookIcon },
+  { id: 'progress', label: 'readingNav', Icon: BookmarkIcon },
 ]
 
 export default function Header({
@@ -25,26 +30,98 @@ export default function Header({
   offlineStatus,
   profileOpen,
   profileName = '',
+  profileAvatar = DEFAULT_AVATAR_ID,
   language,
   onLanguageChange,
   theme,
   onThemeChange,
   onSaveNickname,
+  onSelectAvatar,
   onCloseProfile,
   onToggleProfile,
+  onSearchInLibrary,
+  onChooseStory,
+  onOpenAccount,
   onNavigate,
 }) {
   const profileControlRef = useRef(null)
   const profileButtonRef = useRef(null)
+  const desktopSearchRef = useRef(null)
+  const compactSearchRef = useRef(null)
+  const compactSearchToggleRef = useRef(null)
+  const compactSearchInputRef = useRef(null)
   const [totalPoints, setTotalPoints] = useState(0)
   const [pointsUnavailable, setPointsUnavailable] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [desktopSearchOpen, setDesktopSearchOpen] = useState(false)
+  const [compactSearchOpen, setCompactSearchOpen] = useState(false)
   const trimmedName = profileName.trim()
+  const isSearchActive = desktopSearchOpen || compactSearchOpen
+  const { matches: searchMatches, totalCount: searchTotalCount } = useStorySearch(searchQuery, language, isSearchActive)
+
   const offlineLabel = {
     preparing: text.offlinePreparing,
     ready: text.offlineSaved,
     partial: text.offlinePartial,
     unsupported: text.offlineUnsupported,
   }[offlineStatus] || text.brandSub
+
+  const closeSearch = () => {
+    setDesktopSearchOpen(false)
+    setCompactSearchOpen(false)
+  }
+
+  const submitSearchToLibrary = (queryText = searchQuery) => {
+    const trimmed = queryText.trim()
+    closeSearch()
+    onSearchInLibrary?.(trimmed)
+  }
+
+  const handleSelectSearchStory = (story) => {
+    closeSearch()
+    if (story.canRead !== false && typeof onChooseStory === 'function') {
+      onChooseStory(story)
+      return
+    }
+    onSearchInLibrary?.(getStoryTitle(story, language))
+  }
+
+  const handleSearchKeyDown = (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      closeSearch()
+      event.currentTarget.blur()
+      if (compactSearchOpen) compactSearchToggleRef.current?.focus()
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      submitSearchToLibrary(searchQuery)
+      event.currentTarget.blur()
+    }
+  }
+
+  useEffect(() => {
+    if (compactSearchOpen) {
+      compactSearchInputRef.current?.focus()
+    }
+  }, [compactSearchOpen])
+
+  useEffect(() => {
+    if (!isSearchActive) return undefined
+    const closeOnOutsidePress = (event) => {
+      const target = event.target
+      if (
+        desktopSearchRef.current?.contains(target) ||
+        compactSearchRef.current?.contains(target) ||
+        compactSearchToggleRef.current?.contains(target)
+      ) {
+        return
+      }
+      setDesktopSearchOpen(false)
+      setCompactSearchOpen(false)
+    }
+    document.addEventListener('pointerdown', closeOnOutsidePress)
+    return () => document.removeEventListener('pointerdown', closeOnOutsidePress)
+  }, [isSearchActive])
 
   useEffect(() => {
     let active = true
@@ -96,86 +173,247 @@ export default function Header({
   }, [onCloseProfile, profileOpen])
 
   return (
-    <header className="sticky top-0 z-30 border-b border-white/20 bg-[#56a4e8] transition-colors duration-700 ease-in-out warm:border-[#D9BC83] warm:bg-[#FFF8E9] dark:border-line dark:bg-[#142653]">
-      <div className="grid min-h-[78px] w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-5 px-7 max-wide:gap-3 max-wide:px-5 max-tablet:flex max-tablet:min-h-0 max-tablet:flex-wrap max-tablet:items-center max-tablet:justify-between max-tablet:gap-x-3 max-tablet:gap-y-2 max-tablet:px-4 max-tablet:pt-3 max-tablet:pb-2">
-        <button className="inline-flex min-h-12 min-w-0 justify-self-start cursor-pointer items-center gap-3 rounded-xl border-0 bg-transparent p-0 text-left" type="button" onClick={() => onNavigate('home')} aria-label={`${text.home}: ${text.brand}`}>
-          <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-2xl bg-[#fff0b2] shadow-[0_5px_14px_rgba(45,74,139,0.14)] warm:border warm:border-[#D9BC83] warm:bg-[#F0DFAE] warm:shadow-[0_4px_10px_rgba(133,116,95,0.14)] max-tablet:size-10" aria-hidden="true"><img className="block size-full" src="/storybook.svg" alt="" /></span>
-          <span className="grid min-w-0 leading-[1.15] text-white warm:text-[#3E3226]"><strong className="truncate font-story text-[17px] tracking-[-0.025em] max-compact:text-[15px]">{text.brand}</strong><small className="mt-1 truncate text-xs text-white/85 warm:text-[#85745F] max-compact:text-[11px]" role="status" aria-live="polite">{offlineLabel}</small></span>
+    <header className="sticky top-0 z-40 w-full border-b border-[#dde8f5] bg-white/95 shadow-[0_4px_16px_rgba(24,52,92,0.06)] backdrop-blur-md transition-colors duration-500 ease-in-out warm:border-[#C6A76E] warm:bg-[#F2E6CE]/95 warm:shadow-[0_4px_14px_rgba(115,98,78,0.12)] dark:border-[#f5e5c8]/12 dark:bg-[#151311]/95 dark:shadow-[0_6px_18px_rgba(0,0,0,0.42)]">
+      <div className="grid min-h-[68px] w-full grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 px-5 py-2 max-wide:gap-2.5 max-wide:px-4 max-tablet:flex max-tablet:min-h-0 max-tablet:flex-wrap max-tablet:items-center max-tablet:justify-between max-tablet:gap-x-2 max-tablet:gap-y-2 max-tablet:px-3.5 max-tablet:py-2 max-compact:px-2.5 max-compact:py-1.5">
+        <button
+          className="inline-flex min-w-0 justify-self-start cursor-pointer items-center gap-[clamp(8px,0.95vw,12px)] rounded-xl border-0 bg-transparent p-0 text-left focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          type="button"
+          onClick={() => {
+            closeSearch()
+            onNavigate('home')
+          }}
+          aria-label={`${text.home}: ${text.brand}`}
+        >
+          <span
+            className="grid size-[clamp(34px,3.2vw,42px)] shrink-0 place-items-center overflow-hidden rounded-[clamp(10px,1.2vw,14px)] border border-[#e8d9a3] bg-[#fff3c4] shadow-[0_4px_10px_rgba(30,53,94,0.1)] warm:border-[#C6A76E] warm:bg-[#DFCA9E] warm:shadow-[0_3px_8px_rgba(115,98,78,0.14)] dark:border-[#EAB952]/30 dark:bg-[#2B251C]"
+            aria-hidden="true"
+          >
+            <img className="block size-full" src="/storybook.svg" alt="" />
+          </span>
+          <span className="grid min-w-0 leading-[1.12] text-[#1c355e] warm:text-[#3E3226] dark:text-[#F7EFE2]">
+            <strong className="truncate font-story text-[clamp(14px,1.45vw,18px)] tracking-[-0.025em]">{text.brand}</strong>
+            <small className="mt-0.5 truncate text-[clamp(10px,0.95vw,12px)] font-semibold text-[#5b7192] warm:text-[#73624E] dark:text-[#B9AEA0]" role="status" aria-live="polite">{offlineLabel}</small>
+          </span>
         </button>
 
-        <nav className="flex items-center justify-center justify-self-center gap-1 rounded-full bg-[#f1f4fa] p-1 warm:border warm:border-[#D9BC83]/70 warm:bg-[#F5E6C8] dark:bg-[#252f47] max-tablet:order-3 max-tablet:grid max-tablet:w-full max-tablet:grid-cols-4 max-tablet:rounded-2xl max-tablet:p-1" aria-label={text.navLabel}>
+        <nav
+          className="flex items-center justify-center justify-self-center gap-[clamp(2px,0.35vw,4px)] rounded-full border border-[#e3ecf7] bg-[#f3f7fc] p-1 warm:border-[#C6A76E]/75 warm:bg-[#E7D5B4] dark:border-[#f5e5c8]/10 dark:bg-[#24201C] max-tablet:order-3 max-tablet:grid max-tablet:w-full max-tablet:grid-cols-4 max-tablet:gap-1 max-tablet:rounded-2xl max-compact:rounded-[14px] max-compact:p-1"
+          aria-label={text.navLabel}
+        >
           {navItems.map((item) => {
             const isActive = section === item.id && !isStoryOpen
             const navStateClasses = isActive
-              ? 'bg-[#ffdc62] text-[#253b69] shadow-[0_3px_0_#e9a942] warm:bg-[#D4E4C8] warm:text-[#3E3226] warm:shadow-[0_3px_0_#A5C096] dark:bg-[#ffdc62] dark:text-[#253b69]'
-              : 'bg-transparent text-[#405575] hover:bg-white/75 hover:text-[#243d78] warm:text-[#3E3226] warm:hover:bg-[#FFF8E9] warm:hover:text-[#2B2623] dark:text-[#dce6ff] dark:hover:bg-white/15'
+              ? 'bg-[#ffdc62] text-[#1e355e] shadow-[0_3px_0_#e2a832] warm:bg-[#C6D8B9] warm:text-[#3E3226] warm:shadow-[0_3px_0_#95B185] dark:bg-[#EAB952] dark:text-[#1D1710] dark:shadow-[0_3px_0_#A87B22] max-compact:shadow-[0_2px_0_#e2a832] max-compact:warm:shadow-[0_2px_0_#95B185] max-compact:dark:shadow-[0_2px_0_#A87B22]'
+              : 'bg-transparent text-[#3d5478] hover:bg-[#fff0b3] hover:text-[#1e355e] warm:text-[#3E3226] warm:hover:bg-[#D4E3C8] warm:hover:text-[#2B2623] dark:text-[#E5DAC9] dark:hover:bg-[#EAB952]/20 dark:hover:text-[#F5D284]'
 
             return (
               <button
-                className={`inline-flex min-h-12 shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full border-0 px-5 py-2.5 text-[14px] font-bold transition-[transform,background,color] duration-150 active:scale-[0.97] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus max-wide:px-4 max-tablet:rounded-xl max-tablet:px-2 max-tablet:py-2 max-tablet:text-[13px] max-compact:min-h-[54px] max-compact:flex-col max-compact:gap-0.5 max-compact:whitespace-normal max-compact:text-[11px] ${navStateClasses}`}
+                className={`inline-flex min-h-[clamp(34px,3.3vw,44px)] shrink-0 cursor-pointer items-center justify-center gap-[clamp(4px,0.6vw,8px)] whitespace-nowrap rounded-full border-0 px-[clamp(8px,1.35vw,18px)] py-[clamp(5px,0.65vw,9px)] text-[clamp(11px,1.1vw,14px)] font-bold transition-[transform,background,color] duration-150 active:scale-[0.97] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus max-tablet:rounded-xl max-tablet:px-2 max-compact:min-h-[42px] max-compact:flex-col max-compact:gap-0.5 max-compact:rounded-[10px] max-compact:px-1 max-compact:py-1.5 max-compact:whitespace-normal max-compact:text-[10px] ${navStateClasses}`}
                 key={item.id}
                 type="button"
-                onClick={() => onNavigate(item.id)}
+                onClick={() => {
+                  closeSearch()
+                  onNavigate(item.id)
+                }}
                 aria-current={isActive ? 'page' : undefined}
               >
-                <item.Icon className="size-[18px] max-compact:size-[17px]" />
+                <item.Icon className="size-[clamp(14px,1.4vw,18px)] shrink-0" />
                 <span className="leading-none max-compact:leading-tight">{text[item.label]}</span>
               </button>
             )
           })}
         </nav>
 
-        <div className="relative z-20 shrink-0 justify-self-end max-tablet:ml-auto" ref={profileControlRef}>
-          <button
-            ref={profileButtonRef}
-            className={`inline-flex min-h-12 cursor-pointer items-center gap-2.5 rounded-full border py-1.5 pr-3.5 pl-1.5 text-sm font-bold transition-[transform,background,border-color,color] duration-150 active:scale-95 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus max-tablet:grid max-tablet:size-11 max-tablet:min-h-0 max-tablet:place-items-center max-tablet:p-0 ${profileOpen ? 'border-[#ffdc62] bg-[#ffdc62] text-[#253b69] shadow-[0_3px_0_#e9a942] warm:border-[#A5C096] warm:bg-[#D4E4C8] warm:text-[#3E3226] warm:shadow-[0_3px_0_#A5C096] dark:border-[#ffdc62] dark:bg-[#ffdc62] dark:text-[#253b69]' : 'border-white/45 bg-white/15 text-white hover:bg-white/25 warm:border-[#D9BC83] warm:bg-[#F5E6C8] warm:text-[#3E3226] warm:hover:bg-[#F0DFAE] dark:border-white/25 dark:bg-white/10 dark:hover:bg-white/20'}`}
-            type="button"
-            onClick={onToggleProfile}
-            aria-label={profileOpen ? text.closeProfile : text.openProfile}
-            aria-expanded={profileOpen}
-            aria-controls="navigation-profile-menu"
-          >
-            <span
-              className={`grid size-9 shrink-0 place-items-center rounded-full text-sm font-extrabold max-tablet:size-full ${profileOpen ? 'bg-[#253b69] text-[#ffdc62] warm:bg-[#3E3226] warm:text-[#FFF8E9]' : 'bg-white/25 text-white warm:bg-[#E8D39A] warm:text-[#3E3226] dark:bg-white/15'}`}
-              aria-hidden="true"
-            >
-              {trimmedName
-                ? trimmedName.slice(0, 1).toLocaleUpperCase()
-                : <UserIcon className="size-5" />}
-            </span>
-            <span className="max-w-[116px] truncate leading-none max-tablet:hidden">
-              {trimmedName || text.profileShort}
-            </span>
-            {!pointsUnavailable && (
-              <span
-                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-extrabold leading-none max-wide:hidden ${profileOpen ? 'bg-[#253b69]/12 text-[#253b69] warm:bg-[#3E3226]/12 warm:text-[#3E3226]' : 'bg-[#ffdc62] text-[#253b69] warm:bg-[#E8D39A] warm:text-[#3E3226]'}`}
-                aria-hidden="true"
-              >
-                <SparklesIcon className="size-3.5" />
-                <span>{totalPoints}</span>
-              </span>
+        <div className="flex shrink-0 items-center justify-end gap-2 justify-self-end max-tablet:ml-auto max-compact:gap-1.5">
+          {/* Always-visible compact search bar on wide desktop */}
+          <div ref={desktopSearchRef} className="relative hidden min-[1260px]:block">
+            <label className="flex h-10 w-[196px] items-center gap-2 rounded-full border border-[#dce6f5] bg-[#f6f9ff] px-3 text-[#5b7192] transition-[width,border-color,background,box-shadow] duration-150 focus-within:w-[232px] focus-within:border-[#315fce] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#315fce]/18 warm:border-[#C6A76E] warm:bg-[#E7D5B4] warm:text-[#73624E] warm:focus-within:border-[#B3934E] warm:focus-within:bg-[#F2E6CE] warm:focus-within:ring-[#DBC282]/45 dark:border-[#f5e5c8]/15 dark:bg-[#24201C] dark:text-[#B9AEA0] dark:focus-within:border-[#EAB952] dark:focus-within:bg-[#1E1B18] dark:focus-within:ring-[#EAB952]/20 min-[1440px]:w-[224px] min-[1440px]:focus-within:w-[260px]">
+              <SearchIcon className="size-4 shrink-0" />
+              <span className="sr-only">{text.openSearch}</span>
+              <input
+                type="text"
+                value={searchQuery}
+                onFocus={() => {
+                  onCloseProfile()
+                  setDesktopSearchOpen(true)
+                }}
+                onChange={(event) => {
+                  setSearchQuery(event.target.value)
+                  setDesktopSearchOpen(true)
+                }}
+                onKeyDown={handleSearchKeyDown}
+                placeholder={text.navSearchPlaceholder}
+                className="w-full min-w-0 border-0 bg-transparent text-xs font-semibold text-ink outline-none placeholder:text-[#6f82a0] focus:outline-none focus-visible:outline-none warm:text-[#3E3226] warm:placeholder:text-[#73624E]/80 dark:text-[#F3ECE1] dark:placeholder:text-[#9E9284]"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label={text.clearSearch}
+                  className="grid size-5 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-[#dfe8f6] text-[#354c73] transition-colors hover:bg-[#cddbf2] warm:bg-[#DFCA9E] warm:text-[#3E3226] dark:bg-[#332E28] dark:text-[#E7DDD0]"
+                >
+                  <CloseIcon className="size-3" />
+                </button>
+              )}
+            </label>
+
+            {desktopSearchOpen && searchQuery.trim() && (
+              <SearchResultsDropdown
+                className="absolute top-[calc(100%+10px)] right-0 w-[min(390px,calc(100vw-24px))]"
+                query={searchQuery}
+                matches={searchMatches}
+                totalCount={searchTotalCount}
+                language={language}
+                text={text}
+                onSelectStory={handleSelectSearchStory}
+                onViewAllInLibrary={() => submitSearchToLibrary(searchQuery)}
+              />
             )}
-            <ChevronDownIcon className={`size-4 transition-transform duration-150 max-tablet:hidden ${profileOpen ? 'rotate-180' : ''}`} />
+          </div>
+
+          {/* Click-to-expand search icon button on smaller desktop, tablet, and phone */}
+          <button
+            ref={compactSearchToggleRef}
+            type="button"
+            onClick={() => {
+              onCloseProfile()
+              setCompactSearchOpen((open) => !open)
+            }}
+            aria-label={text.openSearch}
+            aria-expanded={compactSearchOpen}
+            title={text.openSearch}
+            className={`grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border transition-[transform,background,border-color,color] duration-150 active:scale-95 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus min-[1260px]:hidden max-compact:size-9 ${
+              compactSearchOpen
+                ? 'border-[#315fce] bg-[#e6eeff] text-[#22459c] warm:border-[#95B185] warm:bg-[#C6D8B9] warm:text-[#3E3226] dark:border-[#EAB952] dark:bg-[#332A1B] dark:text-[#F6D78F]'
+                : 'border-[#dce6f5] bg-[#f6f9ff] text-[#354c73] hover:border-[#315fce]/45 hover:bg-[#e8f0ff] hover:text-[#1e355e] warm:border-[#C6A76E] warm:bg-[#E7D5B4] warm:text-[#3E3226] warm:hover:border-[#A7C098] warm:hover:bg-[#D4E3C8] dark:border-[#f5e5c8]/15 dark:bg-[#24201C] dark:text-[#E5DAC9] dark:hover:border-[#EAB952]/50 dark:hover:bg-[#EAB952]/20 dark:hover:text-[#F5D284]'
+            }`}
+          >
+            {compactSearchOpen ? (
+              <CloseIcon className="size-4" />
+            ) : (
+              <SearchIcon className="size-[18px] max-compact:size-4" />
+            )}
           </button>
 
-          {profileOpen && (
-            <div id="navigation-profile-menu">
-              <ProfileMenu
-                text={text}
-                language={language}
-                onLanguageChange={onLanguageChange}
-                theme={theme}
-                onThemeChange={onThemeChange}
-                nickname={profileName}
-                totalPoints={totalPoints}
-                pointsUnavailable={pointsUnavailable}
-                onSaveNickname={onSaveNickname}
-                onClose={onCloseProfile}
-              />
-            </div>
+          {typeof onOpenAccount === 'function' && (
+            <button
+              type="button"
+              onClick={() => {
+                closeSearch()
+                onOpenAccount()
+              }}
+              className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[#cfe0fa] bg-[#eef4ff] px-3.5 py-1.5 text-[13px] font-extrabold leading-none text-[#244ba6] shadow-[0_2px_0_rgba(49,95,206,0.12)] transition-[transform,background,border-color,color] duration-150 hover:-translate-y-px hover:border-[#315fce]/55 hover:bg-[#e1ecff] active:translate-y-px active:shadow-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus warm:border-[#B3934E] warm:bg-[#DBC282] warm:text-[#3E3226] warm:shadow-[0_2px_0_#B3934E] warm:hover:bg-[#D1B46D] dark:border-[#EAB952]/45 dark:bg-[#332A1B] dark:text-[#F6D78F] dark:shadow-[0_2px_0_rgba(0,0,0,0.35)] dark:hover:border-[#EAB952] dark:hover:bg-[#3E321F] max-wide:px-3 max-compact:min-h-9 max-compact:px-2.5 max-compact:text-[11px]"
+            >
+              <UserIcon className="size-4 shrink-0 max-compact:size-3.5" />
+              <span>{text.accountSignInPill}</span>
+            </button>
           )}
+
+          <div className="relative z-20 shrink-0" ref={profileControlRef}>
+            <button
+              ref={profileButtonRef}
+              className={`inline-flex min-h-[clamp(36px,3.4vw,44px)] cursor-pointer items-center gap-[clamp(6px,0.65vw,8px)] rounded-full border py-1 pr-[clamp(8px,0.9vw,10px)] pl-1 text-sm font-bold transition-[transform,background,border-color,color,box-shadow] duration-150 active:scale-95 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus max-tablet:grid max-tablet:size-10 max-tablet:min-h-0 max-tablet:place-items-center max-tablet:p-0.5 max-compact:size-9 ${profileOpen ? 'border-[#ffdc62] bg-[#ffdc62] text-[#1e355e] shadow-[0_3px_0_#e2a832] warm:border-[#95B185] warm:bg-[#C6D8B9] warm:text-[#3E3226] warm:shadow-[0_3px_0_#95B185] dark:border-[#EAB952] dark:bg-[#EAB952] dark:text-[#1D1710] dark:shadow-[0_3px_0_#A87B22]' : 'border-[#dce6f5] bg-[#f6f9ff] text-[#1e355e] hover:border-[#f0cb54] hover:bg-[#fff0b3] hover:text-[#1e355e] warm:border-[#C6A76E] warm:bg-[#E7D5B4] warm:text-[#3E3226] warm:hover:border-[#A7C098] warm:hover:bg-[#D4E3C8] warm:hover:text-[#2B2623] dark:border-[#f5e5c8]/15 dark:bg-[#24201C] dark:text-[#F3ECE1] dark:hover:border-[#EAB952]/55 dark:hover:bg-[#EAB952]/20 dark:hover:text-[#F5D284]'}`}
+              type="button"
+              onClick={() => {
+                closeSearch()
+                onToggleProfile()
+              }}
+              aria-label={profileOpen ? text.closeProfile : text.openProfile}
+              aria-expanded={profileOpen}
+              aria-controls="navigation-profile-menu"
+            >
+              <span
+                className="grid size-[clamp(30px,2.8vw,36px)] shrink-0 place-items-center overflow-hidden rounded-full ring-2 ring-white/80 dark:ring-[#1D1710]/60 max-tablet:size-full max-tablet:ring-0"
+                aria-hidden="true"
+              >
+                <AnimalAvatar avatarId={profileAvatar} className="size-full" />
+              </span>
+              <span className="flex min-w-0 flex-col items-start justify-center gap-0.5 text-left max-tablet:hidden">
+                <span className="max-w-[clamp(64px,7vw,92px)] truncate text-[clamp(11.5px,1.05vw,13px)] font-extrabold leading-none">
+                  {trimmedName || text.profileShort}
+                </span>
+                {!pointsUnavailable && (
+                  <span
+                    className={`inline-flex items-center gap-1 text-[clamp(10px,0.9vw,11px)] font-extrabold leading-none ${profileOpen ? 'text-[#1e355e]/85 warm:text-[#3E3226]/85 dark:text-[#1D1710]/85' : 'text-[#a86a07] warm:text-[#7c5318] dark:text-[#F6D78F]'}`}
+                    aria-hidden="true"
+                  >
+                    <CoinIcon className="size-[clamp(12px,1.1vw,14px)] shrink-0" />
+                    <span>{totalPoints}</span>
+                  </span>
+                )}
+              </span>
+              <ChevronDownIcon className={`size-3.5 transition-transform duration-150 max-tablet:hidden ${profileOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {profileOpen && (
+              <div id="navigation-profile-menu">
+                <ProfileMenu
+                  text={text}
+                  language={language}
+                  onLanguageChange={onLanguageChange}
+                  theme={theme}
+                  onThemeChange={onThemeChange}
+                  nickname={profileName}
+                  avatarId={profileAvatar}
+                  totalPoints={totalPoints}
+                  pointsUnavailable={pointsUnavailable}
+                  onSaveNickname={onSaveNickname}
+                  onSelectAvatar={onSelectAvatar}
+                  onOpenAbout={() => onNavigate('about')}
+                  onClose={onCloseProfile}
+                />
+              </div>
+            )}
+          </div>
         </div>
       </div>
+
+      {/* Expandable search strip for smaller desktop, tablet, and mobile */}
+      {compactSearchOpen && (
+        <div
+          ref={compactSearchRef}
+          className="border-t border-[#e3ecf7] bg-white/98 px-4 py-2.5 min-[1260px]:hidden warm:border-[#C6A76E] warm:bg-[#F2E6CE]/98 dark:border-[#f5e5c8]/12 dark:bg-[#151311]/98 max-compact:px-2.5 max-compact:py-2"
+        >
+          <div className="mx-auto max-w-[680px]">
+            <label className="flex h-11 w-full items-center gap-2.5 rounded-full border border-[#cddaf0] bg-[#f6f9ff] px-3.5 text-[#5b7192] focus-within:border-[#315fce] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#315fce]/18 warm:border-[#C6A76E] warm:bg-[#E7D5B4] warm:text-[#73624E] warm:focus-within:border-[#B3934E] warm:focus-within:bg-[#F2E6CE] dark:border-line dark:bg-[#24201C] dark:text-[#B9AEA0] dark:focus-within:border-[#EAB952] max-compact:h-10 max-compact:px-3">
+              <SearchIcon className="size-4 shrink-0" />
+              <span className="sr-only">{text.openSearch}</span>
+              <input
+                ref={compactSearchInputRef}
+                type="text"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                onKeyDown={handleSearchKeyDown}
+                placeholder={text.searchPlaceholder}
+                className="w-full min-w-0 border-0 bg-transparent text-sm font-semibold text-ink outline-none placeholder:text-[#6f82a0] focus:outline-none focus-visible:outline-none warm:text-[#3E3226] warm:placeholder:text-[#73624E]/80 dark:text-[#F3ECE1] dark:placeholder:text-[#9E9284] max-compact:text-xs"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label={text.clearSearch}
+                  className="grid size-6 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-[#dfe8f6] text-[#354c73] transition-colors hover:bg-[#cddbf2] warm:bg-[#DFCA9E] warm:text-[#3E3226] dark:bg-[#332E28] dark:text-[#E7DDD0]"
+                >
+                  <CloseIcon className="size-3.5" />
+                </button>
+              )}
+            </label>
+
+            {searchQuery.trim() && (
+              <SearchResultsDropdown
+                className="mt-2 w-full"
+                query={searchQuery}
+                matches={searchMatches}
+                totalCount={searchTotalCount}
+                language={language}
+                text={text}
+                onSelectStory={handleSelectSearchStory}
+                onViewAllInLibrary={() => submitSearchToLibrary(searchQuery)}
+              />
+            )}
+          </div>
+        </div>
+      )}
     </header>
   )
 }

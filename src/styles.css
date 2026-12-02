@@ -109,44 +109,46 @@ button:active:not(:disabled) {
   100% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
 }
 
-/* Warm storybook theme (Ivory, Champagne, Soft Gold, Soft Sage, Dark Espresso). */
+/* Warm storybook theme (Soft dimmed parchment, toasted cream, muted gold, soft sage, dark espresso). */
 :root[data-theme="warm"] {
   color-scheme: only light;
   color: #3e3226;
-  background: #f5e6c8;
+  background: #e7d5b4;
   --ink: #3e3226;
-  --muted: #85745f;
+  --muted: #73624e;
   --green: #6b4e24;
   --green-dark: #3e3226;
-  --cream: #f5e6c8;
-  --card: #fff8e9;
-  --soft-surface: #f0dfae;
-  --reader-paper: #fff8e9;
+  --cream: #e7d5b4;
+  --card: #f2e6ce;
+  --soft-surface: #dfca9e;
+  --reader-paper: #f2e6ce;
   --reader-ink: #2b2623;
-  --line: #d9bc83;
-  --selected-bg: #d4e4c8;
+  --line: #c6a76e;
+  --selected-bg: #c6d8b9;
   --selected-ink: #3e3226;
   --coral: #b35c44;
-  --yellow: #e8d39a;
+  --yellow: #dbc282;
 }
 
-/* High contrast dark palette. Covers, illustrations, and other decorative artwork retain their colors. */
+/* Warm Charcoal & Soft Amber dark palette. Covers, illustrations, and other decorative artwork retain their colors. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  color: #edf4ef;
-  background: #151b2b;
-  --ink: #eff3ff;
-  --muted: #b0bad0;
-  --green: #83a9ff;
-  --green-dark: #dce6ff;
-  --cream: #151b2b;
-  --card: #202941;
-  --soft-surface: #2a3550;
-  --reader-paper: #1c263a;
-  --reader-ink: #edf2ff;
-  --line: rgba(225, 233, 255, 0.16);
-  --selected-bg: #416fda;
-  --selected-ink: #ffffff;
+  color: #f3ece1;
+  background: #171513;
+  --ink: #f3ece1;
+  --muted: #b9aea0;
+  --green: #eab952;
+  --green-dark: #f7efe2;
+  --cream: #171513;
+  --card: #221f1c;
+  --soft-surface: #2b2723;
+  --reader-paper: #201d1a;
+  --reader-ink: #f3ece1;
+  --line: rgba(245, 229, 200, 0.15);
+  --selected-bg: #d8a43e;
+  --selected-ink: #1c160f;
+  --coral: #e58d74;
+  --yellow: #eab952;
 }
 
 .reader-book-frame[data-reader-single-page="true"] [data-reader-page-illustration] {
@@ -155,4 +157,12 @@ button:active:not(:disabled) {
 
 .reader-book-frame[data-reader-single-page="true"] [data-reader-page] {
   border-radius: 18px;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

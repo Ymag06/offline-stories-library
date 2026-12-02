@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="sunsetSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#89c4de"/>
+      <stop offset="48%" stop-color="#f7d7b7"/>
+      <stop offset="85%" stop-color="#f8bf99"/>
+      <stop offset="100%" stop-color="#7ec3c9"/>
+    </linearGradient>
+    <radialGradient id="sunsetSun" cx="50%" cy="62%" r="36%">
+      <stop offset="0%" stop-color="#fff9db"/>
+      <stop offset="45%" stop-color="#ffe19e" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#ffe19e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="seaBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#53a7be"/>
+      <stop offset="100%" stop-color="#2f7e9c"/>
+    </linearGradient>
+    <linearGradient id="seaFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3e95b2"/>
+      <stop offset="100%" stop-color="#226382"/>
+    </linearGradient>
+    <linearGradient id="dolphinBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#75b7d9"/>
+      <stop offset="55%" stop-color="#4f8fb9"/>
+      <stop offset="100%" stop-color="#3d739e"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#sunsetSky)"/>
+  <rect width="800" height="600" fill="url(#sunsetSun)"/>
+
+  <!-- Warm setting sun -->
+  <circle cx="400" cy="348" r="78" fill="#fff1bd" opacity="0.92"/>
+
+  <!-- Fluffy pastel clouds -->
+  <g fill="#fff5e8" opacity="0.82">
+    <ellipse cx="155" cy="130" rx="88" ry="30"/>
+    <ellipse cx="215" cy="118" rx="64" ry="28"/>
+    <ellipse cx="640" cy="148" rx="95" ry="32"/>
+    <ellipse cx="580" cy="136" rx="58" ry="26"/>
+  </g>
+
+  <!-- Ocean horizon & distant waves -->
+  <path d="M0 375 Q140 356 280 376 T560 372 T800 378 L800 600 L0 600 Z" fill="url(#seaBack)"/>
+  <!-- Sun shimmer on water -->
+  <g fill="#fff0be" opacity="0.45">
+    <rect x="342" y="394" width="116" height="8" rx="4"/>
+    <rect x="360" y="416" width="82" height="7" rx="3.5"/>
+    <rect x="374" y="438" width="54" height="6" rx="3"/>
+  </g>
+
+  <!-- Joyful leaping dolphin -->
+  <g transform="translate(396 276) rotate(-14)">
+    <!-- Dorsal fin -->
+    <path d="M-24 -68 C-4 -116 32 -118 38 -64 Z" fill="#4683ae"/>
+    <!-- Tail fluke -->
+    <path d="M-162 46 C-212 30 -232 52 -218 76 C-194 72 -176 66 -156 64 C-170 84 -168 108 -144 114 C-124 98 -124 72 -136 52 Z" fill="#4683ae"/>
+    <!-- Main arched dolphin body -->
+    <path d="M-156 54 C-112 -46 -12 -96 92 -56 C142 -36 178 4 198 30 C220 32 232 42 222 52 C202 62 174 56 150 48 C102 22 44 2 -14 14 C-68 24 -112 58 -144 68 Z" fill="url(#dolphinBody)"/>
+    <!-- Pale cream belly -->
+    <path d="M-112 46 C-62 4 16 -12 88 8 C126 18 158 36 182 46 C158 54 128 46 98 36 C32 14 -42 20 -112 46 Z" fill="#e8f4fa"/>
+    <!-- Flipper -->
+    <path d="M22 14 C32 56 64 78 86 68 C74 44 64 24 54 10 Z" fill="#4987b3"/>
+    <!-- Friendly eye & smile -->
+    <circle cx="144" cy="4" r="9" fill="#1e2d3b"/>
+    <circle cx="142" cy="1" r="3.2" fill="#ffffff"/>
+    <ellipse cx="132" cy="20" rx="10" ry="6" fill="#f3a8a8" opacity="0.45"/>
+    <path d="M168 34 Q188 44 206 38" fill="none" stroke="#2c5373" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <!-- Sparkling water splashes -->
+  <g fill="#eef9fc" opacity="0.9">
+    <circle cx="255" cy="410" r="9"/>
+    <circle cx="232" cy="390" r="6"/>
+    <circle cx="285" cy="392" r="5"/>
+    <circle cx="535" cy="398" r="8"/>
+    <circle cx="562" cy="378" r="5.5"/>
+    <circle cx="515" cy="382" r="4.5"/>
+  </g>
+
+  <!-- Foreground turquoise waves -->
+  <path d="M0 448 Q125 412 260 448 T540 446 T800 442 L800 600 L0 600 Z" fill="url(#seaFront)"/>
+  <path d="M0 492 Q150 456 300 494 T600 488 T800 496 L800 600 L0 600 Z" fill="#205f7e" opacity="0.72"/>
+  <path d="M60 462 Q150 446 235 462" fill="none" stroke="#c9eef5" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
+  <path d="M475 466 Q565 448 665 466" fill="none" stroke="#c9eef5" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
+</svg>

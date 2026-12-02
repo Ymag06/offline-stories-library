@@ -1,4 +1,5 @@
-import { openLocalDatabase, PROGRESS_STORE, USER_STORIES_STORE } from './localDatabase.js'
+import { FAVORITES_STORE, openLocalDatabase, PROGRESS_STORE, USER_STORIES_STORE } from './localDatabase.js'
+import { dispatchFavoritesUpdated, removeCachedFavorite } from './favorites.js'
 
 export async function getAllUserStories() {
   const database = await openLocalDatabase()
@@ -30,12 +31,17 @@ export async function saveUserStory(story) {
 
 export async function removeUserStory(storyId) {
   const database = await openLocalDatabase()
+  const nextFavorites = removeCachedFavorite(storyId)
 
   return new Promise((resolve, reject) => {
-    const transaction = database.transaction([USER_STORIES_STORE, PROGRESS_STORE], 'readwrite')
+    const transaction = database.transaction([USER_STORIES_STORE, PROGRESS_STORE, FAVORITES_STORE], 'readwrite')
     transaction.objectStore(USER_STORIES_STORE).delete(storyId)
     transaction.objectStore(PROGRESS_STORE).delete(storyId)
-    transaction.oncomplete = () => resolve()
+    transaction.objectStore(FAVORITES_STORE).delete(storyId)
+    transaction.oncomplete = () => {
+      dispatchFavoritesUpdated({ storyId, favorited: false, entries: nextFavorites })
+      resolve()
+    }
     transaction.onerror = () => reject(transaction.error || new Error('Could not remove your story.'))
     transaction.onabort = () => reject(transaction.error || new Error('Removing your story was interrupted.'))
   })

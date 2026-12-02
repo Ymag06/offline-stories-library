@@ -29,7 +29,7 @@ export default function StoryModeDialog({ story, language, text, onChoose, onCan
   return (
     <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[rgba(17,31,58,0.55)] p-5 backdrop-blur-[5px]" onMouseDown={(event) => { if (event.target === event.currentTarget) onCancel() }}>
       <section
-        className="w-full max-w-[490px] rounded-[24px] border border-[#d6e0f0] bg-card p-[clamp(22px,5vw,32px)] text-ink shadow-[0_24px_70px_rgba(17,31,58,0.28)] warm:border-[#D9BC83] warm:bg-[#FFF8E9] warm:text-[#3E3226] dark:border-line"
+        className="w-full max-w-[490px] rounded-[24px] border border-[#d6e0f0] bg-card p-[clamp(22px,5vw,32px)] text-ink shadow-[0_24px_70px_rgba(17,31,58,0.28)] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] dark:border-line dark:shadow-[0_26px_72px_rgba(0,0,0,0.55)]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="story-mode-title"
@@ -38,11 +38,11 @@ export default function StoryModeDialog({ story, language, text, onChoose, onCan
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <span className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#315fce] warm:text-[#85745F] dark:text-[#9cbaff]">{text.brand}</span>
+            <span className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#315fce] warm:text-[#73624E] dark:text-[#EAB952]">{text.brand}</span>
             <h2 className="mt-[6px] mb-1.5 font-story text-[clamp(22px,5vw,28px)] leading-[1.25] text-green-dark" id="story-mode-title">{text.storyModeTitle}</h2>
           </div>
           <button
-            className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-[#d6e0f0] bg-white text-[#4a5a75] shadow-[0_2px_0_rgba(35,51,77,0.08)] transition-[transform,background] hover:bg-[#edf2fb] active:translate-y-px active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#315fce] warm:border-[#D9BC83] warm:bg-[#F5E6C8] warm:text-[#3E3226] warm:hover:bg-[#F0DFAE] dark:border-line dark:bg-[#29334a] dark:text-white dark:hover:bg-[#35425f]"
+            className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-[#d6e0f0] bg-white text-[#4a5a75] shadow-[0_2px_0_rgba(35,51,77,0.08)] transition-[transform,background] hover:bg-[#edf2fb] active:translate-y-px active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#315fce] warm:border-[#C6A76E] warm:bg-[#E7D5B4] warm:text-[#3E3226] warm:hover:bg-[#DFCA9E] dark:border-line dark:bg-[#2B2723] dark:text-[#F3ECE1] dark:hover:bg-[#38322C]"
             type="button"
             onClick={onCancel}
             aria-label={text.cancel}
@@ -61,10 +61,10 @@ export default function StoryModeDialog({ story, language, text, onChoose, onCan
                 ref={index === 0 ? readButtonRef : undefined}
                 className={`grid min-h-[76px] cursor-pointer grid-cols-[44px_minmax(0,1fr)_18px] items-center gap-3 rounded-[16px] border px-[15px] py-3 text-left text-ink transition-[border-color,background,transform,box-shadow] duration-150 hover:-translate-y-px disabled:cursor-not-allowed disabled:hover:transform-none max-compact:grid-cols-[38px_minmax(0,1fr)_14px] max-compact:gap-[9px] max-compact:p-[11px] ${
                   unavailable
-                    ? 'border-[rgba(180,55,49,0.25)] bg-[#fff4f1] dark:border-[rgba(255,151,145,0.4)] dark:bg-[#3b2827]'
+                    ? 'border-[rgba(180,55,49,0.25)] bg-[#fff4f1] warm:border-[#c99584] warm:bg-[#ecd8cb] dark:border-[rgba(229,141,116,0.35)] dark:bg-[#322220]'
                     : option.recommended
-                      ? 'border-[#315fce]/35 bg-[#f4f8ff] hover:border-[#315fce] hover:shadow-[0_6px_16px_rgba(49,95,206,0.12)] warm:border-[#D9BC83] warm:bg-[#F5E6C8] warm:hover:border-[#C7AA63] dark:border-[#83a9ff]/40 dark:bg-[#233252] dark:hover:border-[#83a9ff]'
-                      : 'border-[#d6e0f0] bg-white hover:border-[#315fce] hover:bg-[#f8faff] warm:border-[#D9BC83] warm:bg-[#FFF8E9] warm:hover:bg-[#F0DFAE] dark:border-line dark:bg-[#1a2236] dark:hover:border-[#83a9ff]'
+                      ? 'border-[#315fce]/35 bg-[#f4f8ff] hover:border-[#315fce] hover:shadow-[0_6px_16px_rgba(49,95,206,0.12)] warm:border-[#C6A76E] warm:bg-[#E7D5B4] warm:hover:border-[#B3934E] dark:border-[#EAB952]/40 dark:bg-[#2D261B] dark:hover:border-[#EAB952]'
+                      : 'border-[#d6e0f0] bg-white hover:border-[#315fce] hover:bg-[#f8faff] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:hover:bg-[#DFCA9E] dark:border-line dark:bg-[#1B1917] dark:hover:border-[#EAB952]/65 dark:hover:bg-[#26221E]'
                 }`}
                 type="button"
                 onClick={() => onChoose(option.mode)}
@@ -73,10 +73,10 @@ export default function StoryModeDialog({ story, language, text, onChoose, onCan
                 <span
                   className={`grid size-11 place-items-center rounded-[13px] max-compact:size-9 ${
                     unavailable
-                      ? 'bg-[#f9dfdb] text-[#a33e38] dark:bg-[#593331] dark:text-[#ffd0cc]'
+                      ? 'bg-[#f9dfdb] text-[#a33e38] dark:bg-[#4D2E2A] dark:text-[#ffd0cc]'
                       : option.recommended
-                        ? 'bg-[#ffdc62] text-[#253b69] warm:bg-[#E8D39A] warm:text-[#3E3226]'
-                        : 'bg-[#e8efff] text-[#315fce] warm:bg-[#D4E4C8] warm:text-[#3E3226] dark:bg-[#2d3d61] dark:text-[#a8c3ff]'
+                        ? 'bg-[#ffdc62] text-[#253b69] warm:bg-[#DBC282] warm:text-[#3E3226] dark:bg-[#EAB952] dark:text-[#1D1710]'
+                        : 'bg-[#e8efff] text-[#315fce] warm:bg-[#C6D8B9] warm:text-[#3E3226] dark:bg-[#2A3A30] dark:text-[#BFE3CA]'
                   }`}
                   aria-hidden="true"
                 >
@@ -86,14 +86,14 @@ export default function StoryModeDialog({ story, language, text, onChoose, onCan
                   <span className="flex flex-wrap items-center gap-2">
                     <strong className="text-sm text-green-dark">{unavailable ? text.storyModeReadAlongUnavailable : option.title}</strong>
                     {option.recommended && (
-                      <span className="rounded-full bg-[#ffdc62] px-2 py-0.5 text-[10px] font-extrabold text-[#253b69] warm:bg-[#D4E4C8] warm:text-[#3E3226]">
+                      <span className="rounded-full bg-[#ffdc62] px-2 py-0.5 text-[10px] font-extrabold text-[#253b69] warm:bg-[#C6D8B9] warm:text-[#3E3226] dark:bg-[#EAB952] dark:text-[#1D1710]">
                         {text.recommendedBadge}
                       </span>
                     )}
                   </span>
                   <small className="text-[11px] leading-[1.45] text-muted">{unavailable ? text.storyReadAlongUnavailableHelp : option.help}</small>
                 </span>
-                <span className={`${unavailable ? 'text-[#ad4942] dark:text-[#ffc3bc]' : 'text-[#315fce] warm:text-[#3E3226] dark:text-[#9cbaff]'}`} aria-hidden="true">
+                <span className={`${unavailable ? 'text-[#ad4942] dark:text-[#ffc3bc]' : 'text-[#315fce] warm:text-[#3E3226] dark:text-[#EAB952]'}`} aria-hidden="true">
                   {unavailable ? <CloseIcon className="size-4" /> : <ArrowRightIcon className="size-4" />}
                 </span>
               </button>

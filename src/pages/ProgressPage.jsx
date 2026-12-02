@@ -1,23 +1,43 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import BackButton from '../components/BackButton.jsx'
 import EmptyPage from '../components/EmptyPage.jsx'
-import { ClockBookIcon } from '../components/Icons.jsx'
+import { ClockBookIcon, HeartIcon } from '../components/Icons.jsx'
 import ReadingProgressCard from '../components/ReadingProgressCard.jsx'
 import ScrollReveal from '../components/ScrollReveal.jsx'
+import StoryCard from '../components/StoryCard.jsx'
 import { stories } from '../data/stories.js'
+import { suppliedStoryCards, toSuppliedStoryCard } from '../data/suppliedStoryCards.js'
 import { getAllReadingProgress } from '../lib/readingProgress.js'
 import { getAllUserStories } from '../lib/userStories.js'
 
-export default function ProgressPage({ text, language, onContinueStory, onExplore }) {
+export default function ProgressPage({
+  text,
+  language,
+  onContinueStory,
+  onExplore,
+  favoriteEntries = [],
+  favoriteIds,
+  onToggleFavorite,
+  onBack,
+}) {
+  const [activeTab, setActiveTab] = useState('continue')
   const [records, setRecords] = useState([])
+  const [userStories, setUserStories] = useState([])
   const [status, setStatus] = useState('loading')
+
+  const allLibraryStories = useMemo(
+    () => [...stories, ...suppliedStoryCards.map(toSuppliedStoryCard)],
+    [],
+  )
 
   useEffect(() => {
     let active = true
 
     Promise.all([getAllReadingProgress(), getAllUserStories()])
-      .then(([items, userStories]) => {
+      .then(([items, writtenStories]) => {
         if (!active) return
-        const knownStories = new Map([...stories, ...userStories].map((story) => [story.id, story]))
+        setUserStories(writtenStories)
+        const knownStories = new Map([...stories, ...writtenStories].map((story) => [story.id, story]))
         setRecords(items
           .map((record) => ({ record, story: knownStories.get(record.storyId) }))
           .filter((item) => item.story)
@@ -31,47 +51,137 @@ export default function ProgressPage({ text, language, onContinueStory, onExplor
     return () => { active = false }
   }, [])
 
-  if (status === 'loading') {
-    return <p className="grid min-h-[350px] place-content-center text-center text-muted" role="status">{text.progressLoading}</p>
-  }
+  const favoriteStories = useMemo(() => {
+    const knownStories = new Map([...allLibraryStories, ...userStories].map((story) => [story.id, story]))
+    return favoriteEntries
+      .map((entry) => knownStories.get(entry.storyId))
+      .filter(Boolean)
+  }, [allLibraryStories, favoriteEntries, userStories])
 
-  if (status === 'error') {
-    return <EmptyPage icon={<ClockBookIcon className="size-7" />} brand={text.brand} title={text.progressTitle} body={text.progressStorageError} note={text.startReading} />
-  }
+  const tabClasses = (selected) =>
+    `inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 px-5 py-2.5 text-sm font-extrabold transition-[transform,background,border-color,color,box-shadow] duration-150 active:scale-[0.98] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus max-compact:px-3 max-compact:text-[13px] ${
+      selected
+        ? 'border-[#315fce] bg-[#315fce] text-white shadow-[0_3px_0_#224499] warm:border-[#95B185] warm:bg-[#C6D8B9] warm:text-[#3E3226] warm:shadow-[0_3px_0_#95B185] dark:border-[#EAB952] dark:bg-[#EAB952] dark:text-[#1D1710] dark:shadow-[0_3px_0_#A87B22]'
+        : 'border-[#d6e0f0] bg-white text-[#354c73] hover:border-[#315fce]/45 hover:bg-[#f4f8ff] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] warm:hover:bg-[#DFCA9E] dark:border-line dark:bg-[#24201C] dark:text-[#E5DAC9] dark:hover:border-[#EAB952]/45 dark:hover:bg-[#2E2924]'
+    }`
 
-  if (records.length === 0) {
-    return (
-      <EmptyPage
-        icon={<ClockBookIcon className="size-7" />}
-        brand={text.brand}
-        title={text.progressTitle}
-        body={text.progressText}
-        note={text.startReading}
-        actionLabel={text.explore}
-        onAction={onExplore}
-      />
-    )
-  }
+  const countClasses = (selected) =>
+    `inline-flex min-w-6 items-center justify-center rounded-full px-2 py-0.5 text-xs font-extrabold leading-none ${
+      selected
+        ? 'bg-white/22 text-white warm:bg-[#3E3226]/14 warm:text-[#3E3226] dark:bg-[#1D1710]/16 dark:text-[#1D1710]'
+        : 'bg-[#edf2fa] text-[#475d7c] warm:bg-[#DFCA9E] warm:text-[#3E3226] dark:bg-[#332E28] dark:text-[#D9CEBE]'
+    }`
 
   return (
     <section className="pt-2">
-      <div className="mb-5 flex items-end justify-between gap-5 max-compact:items-start max-compact:flex-col max-compact:gap-3">
-        <div><span className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#577065] dark:text-[#b7cbbd]">{text.brand}</span><h1 className="mt-[6px] mb-1 font-story text-[clamp(26px,3vw,36px)] font-medium leading-[1.2] tracking-[-0.035em] text-green-dark max-compact:text-[28px]">{text.progressTitle}</h1><p className="m-0 text-[13px] text-muted max-compact:text-xs">{text.progressText}</p></div>
+      {onBack && <BackButton label={text.back} onClick={onBack} className="mb-4" />}
+
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-4 max-compact:flex-col max-compact:items-stretch">
+        <div>
+          <span className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#577065] warm:text-[#73624E] dark:text-[#EAB952]">
+            {text.brand}
+          </span>
+          <h1 className="mt-[6px] mb-1 font-story text-[clamp(26px,3vw,36px)] font-medium leading-[1.2] tracking-[-0.035em] text-green-dark max-compact:text-[28px]">
+            {text.progressTitle}
+          </h1>
+          <p className="m-0 text-[13px] text-muted max-compact:text-xs">{text.progressText}</p>
+        </div>
+
+        <div
+          className="inline-flex flex-wrap items-center gap-2.5 max-compact:grid max-compact:w-full max-compact:grid-cols-2"
+          role="tablist"
+          aria-label={text.shelfTabsLabel}
+        >
+          <button
+            className={tabClasses(activeTab === 'continue')}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'continue'}
+            onClick={() => setActiveTab('continue')}
+          >
+            <ClockBookIcon className="size-[18px] shrink-0" />
+            <span className="truncate">{text.shelfContinueTab}</span>
+            <span className={countClasses(activeTab === 'continue')}>{records.length}</span>
+          </button>
+
+          <button
+            className={tabClasses(activeTab === 'favorites')}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'favorites'}
+            onClick={() => setActiveTab('favorites')}
+          >
+            <HeartIcon className="size-[18px] shrink-0" filled={activeTab === 'favorites'} />
+            <span className="truncate">{text.shelfFavoritesTab}</span>
+            <span className={countClasses(activeTab === 'favorites')}>{favoriteStories.length}</span>
+          </button>
+        </div>
       </div>
-      <div className="grid gap-[13px]">
-        {records.map(({ record, story }, index) => (
-          <ScrollReveal key={record.storyId} pop delay={Math.min(index * 120, 360)}>
-            <ReadingProgressCard
-            story={story}
-            record={record}
-            language={language}
-            text={text}
-            onContinue={onContinueStory}
-            />
-          </ScrollReveal>
-        ))}
-      </div>
+
+      {status === 'loading' ? (
+        <p className="grid min-h-[350px] place-content-center text-center text-muted" role="status">
+          {text.progressLoading}
+        </p>
+      ) : activeTab === 'continue' ? (
+        status === 'error' ? (
+          <EmptyPage
+            icon={<ClockBookIcon className="size-7" />}
+            brand={text.brand}
+            title={text.continueEmptyTitle}
+            body={text.progressStorageError}
+            note={text.startReading}
+          />
+        ) : records.length === 0 ? (
+          <EmptyPage
+            icon={<ClockBookIcon className="size-7" />}
+            brand={text.brand}
+            title={text.continueEmptyTitle}
+            body={text.continueEmptyText}
+            note={text.startReading}
+            actionLabel={text.explore}
+            onAction={onExplore}
+          />
+        ) : (
+          <div className="grid gap-[13px]">
+            {records.map(({ record, story }, index) => (
+              <ScrollReveal key={record.storyId} pop delay={Math.min(index * 120, 360)}>
+                <ReadingProgressCard
+                  story={story}
+                  record={record}
+                  language={language}
+                  text={text}
+                  onContinue={onContinueStory}
+                />
+              </ScrollReveal>
+            ))}
+          </div>
+        )
+      ) : favoriteStories.length === 0 ? (
+        <EmptyPage
+          icon={<HeartIcon className="size-7" filled />}
+          brand={text.brand}
+          title={text.favoritesEmptyTitle}
+          body={text.favoritesEmptyText}
+          note={text.favoritesEmptyNote}
+          actionLabel={text.explore}
+          onAction={onExplore}
+        />
+      ) : (
+        <div className="grid grid-cols-4 gap-4 max-wide:grid-cols-3 max-tablet:grid-cols-2 max-compact:gap-3">
+          {favoriteStories.map((story, index) => (
+            <ScrollReveal key={story.id} className="h-full" delay={Math.min(index * 70, 350)}>
+              <StoryCard
+                story={story}
+                language={language}
+                text={text}
+                onChoose={onContinueStory}
+                isFavorite={favoriteIds ? favoriteIds.has(story.id) : true}
+                onToggleFavorite={onToggleFavorite}
+              />
+            </ScrollReveal>
+          ))}
+        </div>
+      )}
     </section>
   )
 }
-

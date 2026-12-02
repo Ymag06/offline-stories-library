@@ -101,7 +101,7 @@ Provide a simple and comfortable reading experience.
 Requirements:
 
 - Display story content clearly.
-- In reading mode, use a compact open-book spread with a local illustration in the top half of every page and no more than four text lines below it at the largest reader font size. Split longer passages into additional pages so every font size fits; reuse the nearest scene illustration when a page has no assigned image, and use the story cover or local storybook art when no scene image exists.
+- In reading mode, use a compact open-book spread with a local illustration in the top half of every page and story text below it paginated dynamically to fill the measured lower text frame at the largest reader font size without overflowing. Split longer passages into additional pages so every font size fits; reuse the nearest scene illustration when a page has no assigned image, and use the story cover or local storybook art when no scene image exists.
 - Use the supplied open-book image as the reader design reference on every screen: warm paper pages, a pale binding with a narrow center crease, sans-serif story text, and a centered page-number badge between fine rules. Keep the book style on phones and adapt it to one page.
 - In page mode, show one page at a time on phones, portrait tablets, and short landscape touch screens; advance one page per arrow. Show a two-page spread on landscape tablets such as iPad and on laptop screens; advance one spread per arrow.
 - At every viewport size and in both page and continuous-scroll layouts, fill the upper page half with the illustration; on single-page phone/tablet layouts, fit the entire image inside that area, and on wider spreads crop to fill. Keep the image/text frame and page height the same in page and continuous-scroll layouts; make the continuous surface one page wide on wide screens while keeping its page sections connected. Inset the text below it and give it extra top spacing.
@@ -131,13 +131,13 @@ Users should be able to create and manage their own stories in the app.
 Requirements:
 
 - Provide a guided writing form with prompts for the beginning, middle, and ending.
-- Allow the author to set a title, choose English or Burmese for the story, and optionally select a category.
-- Store story text and metadata locally in IndexedDB.
+- Allow the author to set a title, follow the active app language (English or Burmese from the Profile menu) for writing prompts and newly saved stories, optionally select a category, and optionally choose a cover image from a bundled offline gallery or a locally resized image from the device.
+- Store story text, optional compressed cover image, and metadata locally in IndexedDB.
 - User-written stories must remain available after restarting the application and must work offline.
 - Display user-written stories in My Stories.
 - Allow users to read, edit, and remove their own stories.
 - Treat story text as plain text when displaying it.
-- Do not accept arbitrary file uploads in the v1 prototype.
+- Do not accept arbitrary document/PDF file imports in the v1 prototype; optional local cover image uploads must be validated raster images resized and stored only on this device.
 
 ### 3.5 Reading Progress
 

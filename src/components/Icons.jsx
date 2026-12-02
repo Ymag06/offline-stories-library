@@ -103,6 +103,24 @@ export function ArrowRightIcon({ className = 'size-4' }) {
   )
 }
 
+export function ArrowUpIcon({ className = 'size-5' }) {
+  return (
+    <SvgIcon className={className}>
+      <path d="M12 19V5" />
+      <path d="m6 11 6-6 6 6" />
+    </SvgIcon>
+  )
+}
+
+export function CoinIcon({ className = 'size-3.5' }) {
+  return (
+    <SvgIcon className={className}>
+      <circle cx="12" cy="12" r="9" fill="currentColor" fillOpacity="0.28" />
+      <path d="M12 7.5l1.15 2.65 2.85.35-2.15 1.9.62 2.85L12 13.75 9.53 15.25l.62-2.85L8 10.5l2.85-.35L12 7.5Z" fill="currentColor" stroke="none" />
+    </SvgIcon>
+  )
+}
+
 export function SearchIcon({ className = 'size-5' }) {
   return (
     <SvgIcon className={className}>
@@ -262,6 +280,94 @@ export function SlidersIcon({ className = 'size-5' }) {
       <circle cx="10" cy="7" r="2" fill="currentColor" fillOpacity="0.22" />
       <circle cx="16" cy="12" r="2" fill="currentColor" fillOpacity="0.22" />
       <circle cx="12" cy="17" r="2" fill="currentColor" fillOpacity="0.22" />
+    </SvgIcon>
+  )
+}
+
+export function ImageIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <rect x="3" y="4.5" width="18" height="15" rx="2.5" fill="currentColor" fillOpacity="0.16" />
+      <circle cx="8.5" cy="9.5" r="1.5" fill="currentColor" fillOpacity="0.35" />
+      <path d="m21 15.5-4.8-4.8a1.5 1.5 0 0 0-2.1 0L7 17.8" />
+    </SvgIcon>
+  )
+}
+
+export function UploadIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <path d="M12 15.5V5.5" />
+      <path d="m8 9.5 4-4 4 4" />
+      <path d="M4 15.5v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+    </SvgIcon>
+  )
+}
+
+export function HeartIcon({ className = 'size-5', filled = false }) {
+  return (
+    <SvgIcon className={className}>
+      <path
+        d="M12 20.4s-7.5-4.7-9.3-9C1.3 8.1 3.4 4.5 7 4.5c2 0 3.7 1.1 5 2.7 1.3-1.6 3-2.7 5-2.7 3.6 0 5.7 3.6 4.3 6.9-1.8 4.3-9.3 9-9.3 9Z"
+        fill={filled ? 'currentColor' : 'none'}
+      />
+    </SvgIcon>
+  )
+}
+
+export function BookmarkIcon({ className = 'size-5' }) {
+  return (
+    <SvgIcon className={className}>
+      <path
+        d="M6.5 4.5h11a1.5 1.5 0 0 1 1.5 1.5v14.2a.3.3 0 0 1-.48.24L12 15.8l-6.52 4.64a.3.3 0 0 1-.48-.24V6a1.5 1.5 0 0 1 1.5-1.5Z"
+        fill="currentColor"
+        fillOpacity="0.16"
+      />
+    </SvgIcon>
+  )
+}
+
+export function InfoIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <circle cx="12" cy="12" r="9" fill="currentColor" fillOpacity="0.16" />
+      <path d="M12 16v-4" />
+      <path d="M12 8h.01" />
+    </SvgIcon>
+  )
+}
+
+export function ShieldCheckIcon({ className = 'size-5' }) {
+  return (
+    <SvgIcon className={className}>
+      <path
+        d="M12 3.5 5 6.3v5.4c0 4.3 3 7.7 7 8.8 4-1.1 7-4.5 7-8.8V6.3L12 3.5Z"
+        fill="currentColor"
+        fillOpacity="0.18"
+      />
+      <path d="m9 12.2 2 2 4.2-4.4" />
+    </SvgIcon>
+  )
+}
+
+export function WifiOffIcon({ className = 'size-5' }) {
+  return (
+    <SvgIcon className={className}>
+      <path d="M4.5 9.2a11.5 11.5 0 0 1 15 0" />
+      <path d="M7.8 12.8a6.8 6.8 0 0 1 8.4 0" />
+      <circle cx="12" cy="16.8" r="1.2" fill="currentColor" />
+      <path d="M4 4l16 16" />
+    </SvgIcon>
+  )
+}
+
+export function UsersIcon({ className = 'size-5' }) {
+  return (
+    <SvgIcon className={className}>
+      <circle cx="9" cy="8.5" r="3" fill="currentColor" fillOpacity="0.18" />
+      <path d="M3.5 19c.7-3 2.8-4.5 5.5-4.5s4.8 1.5 5.5 4.5" fill="currentColor" fillOpacity="0.12" />
+      <circle cx="16.2" cy="9.5" r="2.3" fill="currentColor" fillOpacity="0.16" />
+      <path d="M15.8 14.8c2 .3 3.7 1.5 4.4 4.2" />
     </SvgIcon>
   )
 }
