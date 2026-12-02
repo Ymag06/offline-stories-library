@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
+import HTMLFlipBook from "react-pageflip";
 import RecordedAudioControls from "../components/RecordedAudioControls.jsx";
 import LanguageSwitcher from "../components/LanguageSwitcher.jsx";
 import {
@@ -46,8 +47,6 @@ const bookClasses = [
 const bookPaperClasses =
   "relative min-w-0 border border-[rgba(130,100,75,0.2)] bg-[#fffaf2] dark:border-line dark:bg-reader-paper";
 const bookPageClasses = "min-h-0";
-const bookSpineClasses =
-  "relative z-[1] bg-[linear-gradient(90deg,_rgba(154,126,97,0.08),_#e7d9c8_28%,_#b09b86_50%,_#fffaf2_74%,_rgba(154,126,97,0.08))] shadow-[inset_1px_0_rgba(255,255,255,0.55),inset_-1px_0_rgba(97,73,51,0.18)] dark:bg-[linear-gradient(90deg,_#26313b,_#34404c_35%,_#141d27_50%,_#34404c_70%,_#26313b)] max-compact:h-3 max-compact:bg-[linear-gradient(180deg,_rgba(154,126,97,0.08),_#e7d9c8_28%,_#b09b86_50%,_#fffaf2_74%,_rgba(154,126,97,0.08))] dark:max-compact:bg-[linear-gradient(180deg,_#26313b,_#34404c_35%,_#141d27_50%,_#34404c_70%,_#26313b)]";
 const sidebarGroupClasses =
   "grid gap-2 border-t border-[#e5d9ca] px-1 py-3 first:border-t-0 first:pt-0 dark:border-line max-compact:px-0.5 max-compact:py-[10px]";
 const sidebarLabelClasses = "text-[11px] font-extrabold text-muted";
@@ -280,18 +279,11 @@ const TimedStorySegment = memo(function TimedStorySegment({
   const wordSpacing = isBurmese ? "" : "-mx-[0.14em] px-[0.14em]";
 
   return (
-    <span
-      className="cursor-pointer rounded-[0.15em] underline decoration-transparent underline-offset-2 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-      role="button"
-      tabIndex={0}
+    <button
+      className="inline cursor-pointer appearance-none rounded-[0.15em] border-0 bg-transparent p-0 font-[inherit] leading-[inherit] text-left text-inherit underline decoration-transparent underline-offset-2 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      type="button"
       aria-label={`${seekLabel}: ${text}`}
       onClick={seek}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          seek();
-        }
-      }}
     >
       <mark
         className={`${wordSpacing} [box-decoration-break:clone] [-webkit-box-decoration-break:clone] transition-colors ${transitionDuration} ease-out motion-reduce:transition-none rounded-[0.16em] ${isActive ? "text-[#27311f] dark:text-[#202819]" : "bg-transparent text-inherit"}`}
@@ -308,7 +300,7 @@ const TimedStorySegment = memo(function TimedStorySegment({
       >
         {text}
       </mark>
-    </span>
+    </button>
   );
 });
 
@@ -408,8 +400,11 @@ export default function ReaderPage({
   const [activeTimingSegmentIndex, setActiveTimingSegmentIndex] = useState(-1);
   const [seekRequest, setSeekRequest] = useState(null);
   const [audioPosition, setAudioPosition] = useState(0);
-  const [turningSheet, setTurningSheet] = useState(null);
+  const [bookWidth, setBookWidth] = useState(() =>
+    typeof window === "undefined" ? 360 : Math.max(280, window.innerWidth - 32),
+  );
   const bookRef = useRef(null);
+  const flipBookRef = useRef(null);
   const pageElementsRef = useRef([]);
   const lastSegmentRef = useRef(-1);
   const paginationAnchorRef = useRef(null);
@@ -437,6 +432,9 @@ export default function ReaderPage({
         ? "h-[min(70vh,540px)] min-h-[420px] grid-rows-1"
         : "h-[min(70vh,610px)] min-h-[420px]"
       : "";
+  const flipBookMinWidth = isSinglePageLayout
+    ? Math.max(150, Math.floor((bookWidth || 360) / 2) + 1)
+    : 360;
   const scrollPageHeightClasses = isSinglePageLayout
     ? "h-[min(70vh,540px)] min-h-[420px]"
     : "h-[min(70vh,610px)] min-h-[420px]";
@@ -455,6 +453,18 @@ export default function ReaderPage({
       );
       const book = bookRef.current;
       if (!book) return;
+      const measuredBookWidth = book.clientWidth;
+      setBookWidth((width) =>
+        width === measuredBookWidth ? width : measuredBookWidth,
+      );
+      const pageFlip = flipBookRef.current?.pageFlip?.();
+      const desiredMinWidth = singlePageLayout
+        ? Math.max(150, Math.floor(measuredBookWidth / 2) + 1)
+        : 360;
+      if (pageFlip && pageFlip.getSettings().minWidth !== desiredMinWidth) {
+        pageFlip.getSettings().minWidth = desiredMinWidth;
+        pageFlip.update();
+      }
       const textElement = book.querySelector("[data-reader-text-measure]");
       if (!textElement) return;
       const textStyle = window.getComputedStyle(textElement);
@@ -526,10 +536,16 @@ export default function ReaderPage({
   }, [currentPage, language, pageOffsets, pageTextWidth, pages, story.id]);
 
   useEffect(() => {
-    if (!isSinglePageLayout || !turningSheet) return;
-    setCurrentPage(turningSheet.targetPage);
-    setTurningSheet(null);
-  }, [isSinglePageLayout, turningSheet]);
+    if (layoutMode !== "pages") return;
+    const pageFlip = flipBookRef.current?.pageFlip?.();
+    if (!pageFlip) return;
+    const targetPage = isSinglePageLayout
+      ? currentPage
+      : Math.floor(currentPage / 2) * 2;
+    if (pageFlip.getCurrentPageIndex() !== targetPage) {
+      pageFlip.turnToPage(targetPage);
+    }
+  }, [currentPage, isSinglePageLayout, layoutMode, pages.length]);
 
   useEffect(() => {
     let active = true;
@@ -747,7 +763,6 @@ export default function ReaderPage({
   ]);
 
   const goToPage = (nextPage) => {
-    if (turningSheet) return;
     const boundedPage = Math.min(
       Math.max(nextPage, 0),
       Math.max(totalPages - 1, 0),
@@ -777,51 +792,54 @@ export default function ReaderPage({
     goToPage(requestedPage - 1);
   };
 
-  const renderSheetFace = (pageIndex) => {
-    return (
-      <div
-        className={`${bookPageClasses} h-full overflow-hidden`}
-        style={{ padding: 0 }}
-      >
-        {renderPageContent(pages[pageIndex] || "", pageIndex)}
-      </div>
-    );
-  };
-
   const spreadStartPage = isSinglePageLayout
     ? currentPage
     : Math.floor(currentPage / 2) * 2;
 
   const goToSpread = (direction) => {
-    if (turningSheet) return;
-    const spreadStart = spreadStartPage;
-    const lastSpreadStart = isSinglePageLayout
-      ? totalPages - 1
-      : Math.floor((totalPages - 1) / 2) * 2;
-    const pageStep = isSinglePageLayout ? 1 : 2;
-    const nextSpreadStart = Math.min(
-      Math.max(spreadStart + direction * pageStep, 0),
-      lastSpreadStart,
-    );
-    if (nextSpreadStart === spreadStart) return;
-    if (isSinglePageLayout) {
-      setCurrentPage(nextSpreadStart);
+    const pageFlip = flipBookRef.current?.pageFlip?.();
+    if (pageFlip) {
+      if (direction > 0) pageFlip.flipNext("bottom");
+      else pageFlip.flipPrev("bottom");
       return;
     }
-    const isForward = direction > 0;
-    setTurningSheet({
-      direction: isForward ? "next" : "previous",
-      frontPage: isForward ? spreadStartPage + 1 : spreadStartPage,
-      backPage: isForward ? nextSpreadStart : nextSpreadStart + 1,
-      targetPage: nextSpreadStart,
-    });
+    const pageStep = isSinglePageLayout ? 1 : 2;
+    setCurrentPage((page) =>
+      Math.min(
+        Math.max(page + direction * pageStep, 0),
+        Math.max(totalPages - 1, 0),
+      ),
+    );
   };
 
-  const finishPageTurn = () => {
-    if (!turningSheet) return;
-    setCurrentPage(turningSheet.targetPage);
-    setTurningSheet(null);
-  };
+  const handlePageFlip = useCallback(
+    (event) => {
+      const pageIndex = Number(event?.data);
+      if (Number.isInteger(pageIndex)) {
+        setCurrentPage(Math.min(Math.max(pageIndex, 0), totalPages - 1));
+      }
+    },
+    [totalPages],
+  );
+
+  const handleBookInit = useCallback(
+    (event) => {
+      const pageIndex = Number(event?.data?.page);
+      if (Number.isInteger(pageIndex)) {
+        setCurrentPage(Math.min(Math.max(pageIndex, 0), totalPages - 1));
+      }
+    },
+    [totalPages],
+  );
+
+  const handleBookOrientation = useCallback(() => {
+    window.requestAnimationFrame(() => {
+      const pageIndex = flipBookRef.current?.pageFlip?.()?.getCurrentPageIndex();
+      if (Number.isInteger(pageIndex)) {
+        setCurrentPage(Math.min(Math.max(pageIndex, 0), totalPages - 1));
+      }
+    });
+  }, [totalPages]);
 
   const handleRecordedAudioComplete = useCallback(() => {
     setAudioPosition(0);
@@ -1036,10 +1054,7 @@ export default function ReaderPage({
               ref={bookRef}
               className={`${bookClasses} ${pageBookLayoutClasses}`}
               style={{
-                gridTemplateColumns:
-                  layoutMode === "scroll" || isSinglePageLayout
-                    ? "minmax(0, 1fr)"
-                    : "minmax(0, 1fr) 12px minmax(0, 1fr)",
+                gridTemplateColumns: "minmax(0, 1fr)",
                 width:
                   layoutMode === "scroll" && !isSinglePageLayout
                     ? "calc((100% - 12px) / 2)"
@@ -1051,77 +1066,41 @@ export default function ReaderPage({
               }}
             >
               {layoutMode === "pages" ? (
-                isSinglePageLayout ? (
-                  <article
-                    className={`${bookPaperClasses} ${bookPageClasses} min-h-0 rounded-[18px] shadow-[inset_0_0_0_4px_rgba(195,169,140,0.12)]`}
-                    style={{
-                      height: "100%",
-                      minHeight: 0,
-                      padding: 0,
-                      overflow: "hidden",
-                    }}
-                    aria-label={`${text.page} ${currentPage + 1} ${text.of} ${totalPages}`}
-                  >
-                    {renderPageContent(pages[currentPage], currentPage)}
-                  </article>
-                ) : (
-                  <>
-                  <article
-                    className={`${bookPaperClasses} ${bookPageClasses} min-h-0 border-r-0 rounded-[18px_2px_2px_16px] shadow-[inset_-10px_0_18px_rgba(154,126,97,0.11),inset_0_0_0_4px_rgba(195,169,140,0.1)] max-compact:border-r max-compact:border-b-0 max-compact:rounded-[15px_15px_2px_2px] max-compact:shadow-[inset_0_-8px_14px_rgba(154,126,97,0.1),inset_0_0_0_4px_rgba(195,169,140,0.1)]`}
-                    style={{
-                      height: "100%",
-                      minHeight: 0,
-                      padding: 0,
-                      overflow: "hidden",
-                    }}
-                    aria-label={`${text.page} ${spreadStartPage + 1} ${text.of} ${totalPages}`}
-                  >
-                    {renderPageContent(pages[spreadStartPage], spreadStartPage)}
-                  </article>
-                  <div
-                    className={bookSpineClasses}
-                    aria-hidden="true"
-                  />
-                  <article
-                    className={`${bookPaperClasses} ${bookPageClasses} min-h-0 border-l-0 rounded-[2px_18px_16px_2px] shadow-[inset_10px_0_18px_rgba(154,126,97,0.1),inset_0_0_0_4px_rgba(195,169,140,0.1)] max-compact:border-t-0 max-compact:border-l max-compact:rounded-[2px_2px_15px_15px] max-compact:shadow-[inset_0_8px_14px_rgba(154,126,97,0.1),inset_0_0_0_4px_rgba(195,169,140,0.1)]`}
-                    style={{
-                      height: "100%",
-                      minHeight: 0,
-                      padding: 0,
-                      overflow: "hidden",
-                    }}
-                    aria-label={
-                      spreadStartPage + 1 < totalPages
-                        ? `${text.page} ${spreadStartPage + 2} ${text.of} ${totalPages}`
-                        : undefined
-                    }
-                    aria-hidden={
-                      spreadStartPage + 1 >= totalPages
-                    }
-                  >
-                    {spreadStartPage + 1 < totalPages
-                      ? renderPageContent(
-                          pages[spreadStartPage + 1],
-                          spreadStartPage + 1,
-                        )
-                      : null}
-                  </article>
-                  {turningSheet && !isSinglePageLayout && (
-                    <div
-                      className={`absolute bottom-0 top-0 z-10 w-[calc((100%-12px)/2)] [transform-style:preserve-3d] will-change-transform ${turningSheet.direction === "next" ? "right-0 origin-left animate-[real-page-turn-forward_1100ms_cubic-bezier(.42,0,.25,1)_forwards] max-compact:top-1/2 max-compact:w-full max-compact:origin-top" : "left-0 origin-right animate-[real-page-turn-backward_1100ms_cubic-bezier(.42,0,.25,1)_forwards] max-compact:bottom-1/2 max-compact:top-0 max-compact:origin-bottom"}`}
-                      onAnimationEnd={finishPageTurn}
-                      aria-hidden="true"
+                <HTMLFlipBook
+                  ref={flipBookRef}
+                  className="h-full w-full"
+                  style={{ height: "100%", width: "100%" }}
+                  width={isSinglePageLayout ? 430 : 620}
+                  height={isSinglePageLayout ? 540 : 610}
+                  size="stretch"
+                  minWidth={flipBookMinWidth}
+                  maxWidth={isSinglePageLayout ? 600 : 650}
+                  minHeight={420}
+                  maxHeight={610}
+                  drawShadow
+                  flippingTime={950}
+                  usePortrait
+                  startPage={spreadStartPage}
+                  autoSize
+                  maxShadowOpacity={0.28}
+                  showCover={false}
+                  mobileScrollSupport={false}
+                  swipeDistance={24}
+                  onFlip={handlePageFlip}
+                  onInit={handleBookInit}
+                  onChangeOrientation={handleBookOrientation}
+                >
+                  {pages.map((pageText, index) => (
+                    <article
+                      key={`${story.id}-flip-page-${index}`}
+                      className={`${bookPaperClasses} ${bookPageClasses} min-h-0 overflow-hidden shadow-[inset_0_0_0_4px_rgba(195,169,140,0.12)] ${isSinglePageLayout ? "rounded-[18px]" : index % 2 === 0 ? "rounded-l-[18px]" : "rounded-r-[18px]"}`}
+                      data-density="soft"
+                      aria-label={`${text.page} ${index + 1} ${text.of} ${totalPages}`}
                     >
-                      <div className="absolute inset-0 overflow-hidden rounded-[inherit] shadow-[0_8px_18px_rgba(52,43,31,0.28)] [backface-visibility:hidden]">
-                        {renderSheetFace(turningSheet.frontPage)}
-                      </div>
-                      <div className="absolute inset-0 overflow-hidden rounded-[inherit] shadow-[0_8px_18px_rgba(52,43,31,0.28)] [transform:rotateY(180deg)] [backface-visibility:hidden] max-compact:[transform:rotateX(180deg)]">
-                        {renderSheetFace(turningSheet.backPage)}
-                      </div>
-                    </div>
-                  )}
-                  </>
-                )
+                      {renderPageContent(pageText, index)}
+                    </article>
+                  ))}
+                </HTMLFlipBook>
               ) : (
                 <article
                   className={`${bookPaperClasses} ${bookPageClasses} col-span-full row-start-1 min-h-0 rounded-[18px] shadow-[inset_0_0_0_4px_rgba(195,169,140,0.12)] max-compact:rounded-[14px]`}
