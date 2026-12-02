@@ -1,16 +1,54 @@
+import { useEffect, useRef } from 'react'
+import ProfileMenu from './ProfileMenu.jsx'
+
 const navItems = [
   { id: 'library', label: 'readNav', icon: '▤' },
   { id: 'myStories', label: 'createNav', icon: '✎' },
   { id: 'progress', label: 'readingNav', icon: '◷' },
 ]
 
-export default function Header({ text, section, isStoryOpen, offlineStatus, onNavigate }) {
+export default function Header({
+  text,
+  section,
+  isStoryOpen,
+  offlineStatus,
+  profileOpen,
+  profileName = '',
+  language,
+  onLanguageChange,
+  theme,
+  onThemeChange,
+  onSaveNickname,
+  onCloseProfile,
+  onToggleProfile,
+  onNavigate,
+}) {
+  const profileControlRef = useRef(null)
+  const profileButtonRef = useRef(null)
   const offlineLabel = {
     preparing: text.offlinePreparing,
     ready: text.offlineSaved,
     partial: text.offlinePartial,
     unsupported: text.offlineUnsupported,
   }[offlineStatus] || text.brandSub
+
+  useEffect(() => {
+    if (!profileOpen) return undefined
+    const closeOnOutsidePress = (event) => {
+      if (!profileControlRef.current?.contains(event.target)) onCloseProfile()
+    }
+    const closeOnEscape = (event) => {
+      if (event.key !== 'Escape') return
+      onCloseProfile()
+      profileButtonRef.current?.focus()
+    }
+    document.addEventListener('pointerdown', closeOnOutsidePress)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsidePress)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [onCloseProfile, profileOpen])
 
   return (
     <header className="sticky top-0 z-10 border-b border-white/20 bg-[#56a4e8] transition-colors duration-700 ease-in-out dark:border-line dark:bg-[#142653]">
@@ -41,13 +79,35 @@ export default function Header({ text, section, isStoryOpen, offlineStatus, onNa
             )
           })}
         </nav>
-        <button
-          className={`grid size-12 shrink-0 cursor-pointer place-items-center rounded-full border border-white/50 bg-white/15 text-xl text-white transition-[transform,background] duration-150 hover:bg-white/25 active:scale-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus dark:border-white/25 dark:bg-white/10 dark:text-white max-tablet:ml-auto max-tablet:size-11 ${section === 'settings' ? 'bg-[#ffdc62] text-[#253b69]' : ''}`}
-          type="button"
-          onClick={() => onNavigate('settings')}
-          aria-label={text.settings}
-          aria-current={section === 'settings' ? 'page' : undefined}
-        >⚙</button>
+        <div className="relative z-20 shrink-0 max-tablet:ml-auto" ref={profileControlRef}>
+          <button
+            ref={profileButtonRef}
+            className={`grid size-12 cursor-pointer place-items-center rounded-full border border-white/50 bg-white/15 text-base font-extrabold text-white transition-[transform,background] duration-150 hover:bg-white/25 active:scale-90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus dark:border-white/25 dark:bg-white/10 dark:text-white max-tablet:size-11 ${profileOpen ? 'bg-[#ffdc62] text-[#253b69] dark:bg-[#ffdc62] dark:text-[#253b69]' : ''}`}
+            type="button"
+            onClick={onToggleProfile}
+            aria-label={profileOpen ? text.closeProfile : text.openProfile}
+            aria-expanded={profileOpen}
+            aria-controls="navigation-profile-menu"
+          >
+            {profileName.trim()
+              ? profileName.trim().slice(0, 1).toLocaleUpperCase()
+              : <svg className="size-[23px]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.8" /><path d="M5 20c.5-3.5 3.2-5.5 7-5.5s6.5 2 7 5.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>}
+          </button>
+          {profileOpen && (
+            <div id="navigation-profile-menu">
+              <ProfileMenu
+                text={text}
+                language={language}
+                onLanguageChange={onLanguageChange}
+                theme={theme}
+                onThemeChange={onThemeChange}
+                nickname={profileName}
+                onSaveNickname={onSaveNickname}
+                onClose={onCloseProfile}
+              />
+            </div>
+          )}
+        </div>
       </div>
     </header>
   )

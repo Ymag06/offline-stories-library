@@ -154,6 +154,18 @@ Requirements:
 - Store progress locally.
 - Save the current visible page when reading in continuous-scroll mode.
 
+### Points and Challenges
+
+Points are a small, device-local reward for reading and answering comprehension questions.
+
+Requirements:
+
+- Award 10 points the first time a story is completed on this device.
+- Award 2 points the first time each challenge question is answered correctly. A question answered incorrectly can still earn points when answered correctly later; repeating a question already rewarded does not earn points again.
+- Persist the total and unique award records in IndexedDB so points work offline and cannot be farmed by replaying a story or challenge.
+- Show the point total on Home and show award feedback when points are earned.
+- Keep challenge scores session-only; points persist separately from quiz scores and reading-progress records.
+
 ### 3.6 Child-Friendly Interface
 
 **Priority: Critical**
@@ -187,6 +199,8 @@ Requirements:
 ### Local Storage
 
 - IndexedDB for storing user-written stories and persistent application data.
+- Keep the local points total and award history in IndexedDB; do not send points to a server.
+- Keep the optional profile nickname and small display settings in local storage on the current device.
 - Local storage for small settings where appropriate.
 
 ### Offline Support
@@ -233,12 +247,13 @@ The application should provide the following sections:
    - View completed stories.
    - Continue reading unfinished stories.
 
-5. Settings
-   - Change the display language.
-   - Choose a light or dark theme.
-   - Manage locally stored content.
+5. Profile menu
+   - Open a compact popover from the profile icon in the navigation bar.
+   - Show and edit a nickname saved only on the current device.
+   - Show the locally saved total points.
+   - Change the display language and light/dark theme.
 
-Settings should open in a compact side drawer rather than taking over the full page.
+The profile menu does not require an account and must not send the nickname or points to a server.
 
 ---
 
@@ -334,7 +349,7 @@ The first version should focus on delivering the essential reading experience.
 - [ ] Add downloadable, offline narration voices if a safe, licensed, device-compatible approach is selected.
 - [ ] Multiple languages.
 - [ ] Interactive stories.
-- [x] Story challenge prototype: bilingual comprehension quizzes for Hare and Tortoise and Ma Pu Kyewl and the Little Snail; other stories can add challenges later.
+- [x] Story challenge prototype: bilingual comprehension quizzes for Hare and Tortoise, Ma Pu Kyewl and the Little Snail, The Lion and the Mouse, The Golden Rabbit and the Golden Tiger, and The Story of Suvaṇṇa Sāma; add challenges to other stories when their quiz content is supplied.
 - [ ] Educational games.
 - [ ] Reading recommendations.
 - [ ] More story-writing and creative tools.

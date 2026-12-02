@@ -5,10 +5,10 @@ import HomePage from './pages/HomePage.jsx'
 import LibraryPage from './pages/LibraryPage.jsx'
 import MyStoriesPage from './pages/MyStoriesPage.jsx'
 import ProgressPage from './pages/ProgressPage.jsx'
-import SettingsPage from './pages/SettingsPage.jsx'
 import ReaderPage from './pages/ReaderPage.jsx'
 import ChallengePage from './pages/ChallengePage.jsx'
 import StoryModeDialog from './components/StoryModeDialog.jsx'
+import { readProfileNickname, saveProfileNickname } from './lib/localProfile.js'
 import { messages } from './i18n.js'
 
 function readSavedLanguage() {
@@ -30,14 +30,22 @@ function readSavedTheme() {
 export default function App() {
   const [language, setLanguage] = useState(readSavedLanguage)
   const [theme, setTheme] = useState(readSavedTheme)
+  const [profileName, setProfileName] = useState(readProfileNickname)
+  const [profileOpen, setProfileOpen] = useState(false)
   const [section, setSection] = useState('home')
-  const [settingsReturnSection, setSettingsReturnSection] = useState('home')
   const [libraryMainCategory, setLibraryMainCategory] = useState('stories')
   const [selectedStory, setSelectedStory] = useState(null)
   const [pendingStory, setPendingStory] = useState(null)
   const [readerMode, setReaderMode] = useState('read')
   const [offlineStatus, setOfflineStatus] = useState(null)
   const text = messages[language]
+  const closeProfileMenu = useCallback(() => setProfileOpen(false), [])
+  const toggleProfileMenu = useCallback(() => setProfileOpen((open) => !open), [])
+  const handleSaveNickname = useCallback((nickname) => {
+    const result = saveProfileNickname(nickname)
+    setProfileName(result.nickname)
+    return result.saved
+  }, [])
 
   useEffect(() => {
     if (!import.meta.env.PROD) return undefined
@@ -95,12 +103,7 @@ export default function App() {
   }, [theme])
 
   const navigate = (nextSection) => {
-    if (nextSection === 'settings') {
-      if (section !== 'settings') setSettingsReturnSection(section)
-      setSection('settings')
-      setPendingStory(null)
-      return
-    }
+    closeProfileMenu()
     window.speechSynthesis?.cancel()
     setSection(nextSection)
     setSelectedStory(null)
@@ -109,10 +112,12 @@ export default function App() {
   }
 
   const openStoryChoice = (story) => {
+    closeProfileMenu()
     setPendingStory(story)
   }
 
   const chooseStoryMode = (mode) => {
+    closeProfileMenu()
     setReaderMode(mode)
     setSelectedStory(pendingStory)
     setPendingStory(null)
@@ -123,8 +128,7 @@ export default function App() {
     navigate('library')
   }
 
-  const closeSettings = useCallback(() => setSection(settingsReturnSection), [settingsReturnSection])
-  const contentSection = section === 'settings' ? settingsReturnSection : section
+  const contentSection = section
 
   return (
     <>
@@ -133,7 +137,16 @@ export default function App() {
           text={text}
           offlineStatus={offlineStatus}
           section={section}
-          isStoryOpen={section === 'settings' ? false : Boolean(selectedStory || pendingStory)}
+          isStoryOpen={Boolean(selectedStory || pendingStory)}
+          profileOpen={profileOpen}
+          profileName={profileName}
+          language={language}
+          onLanguageChange={setLanguage}
+          theme={theme}
+          onThemeChange={setTheme}
+          onSaveNickname={handleSaveNickname}
+          onCloseProfile={closeProfileMenu}
+          onToggleProfile={toggleProfileMenu}
           onNavigate={navigate}
         />
 
@@ -142,7 +155,7 @@ export default function App() {
             readerMode === 'challenge' ? (
               <ChallengePage key={selectedStory.id} story={selectedStory} language={language} text={text} onBack={() => setSelectedStory(null)} />
             ) : (
-              <ReaderPage key={selectedStory.id} story={selectedStory} mode={readerMode} language={language} text={text} theme={theme} onLanguageChange={setLanguage} onThemeChange={setTheme} suspendAudio={section === 'settings'} onBack={() => { window.speechSynthesis?.cancel(); setSelectedStory(null) }} />
+              <ReaderPage key={selectedStory.id} story={selectedStory} mode={readerMode} language={language} text={text} theme={theme} onLanguageChange={setLanguage} onThemeChange={setTheme} suspendAudio={profileOpen} onBack={() => { closeProfileMenu(); window.speechSynthesis?.cancel(); setSelectedStory(null) }} />
             )
           ) : contentSection === 'home' ? (
             <HomePage text={text} language={language} onNavigate={navigate} onChooseStory={openStoryChoice} onChooseMainCategory={chooseMainCategory} />
@@ -166,16 +179,6 @@ export default function App() {
           />
         )}
       </div>
-      {section === 'settings' && (
-        <SettingsPage
-          text={text}
-          language={language}
-          onLanguageChange={setLanguage}
-          theme={theme}
-          onThemeChange={setTheme}
-          onClose={closeSettings}
-        />
-      )}
     </>
   )
 }

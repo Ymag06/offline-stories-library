@@ -5,12 +5,22 @@ import HomeHero from '../components/HomeHero.jsx'
 import ScrollReveal from '../components/ScrollReveal.jsx'
 import { categories, mainCategories, stories } from '../data/stories.js'
 import { getAllReadingProgress } from '../lib/readingProgress.js'
+import { getTotalPoints } from '../lib/points.js'
 
 export default function HomePage({ text, language, onNavigate, onChooseStory, onChooseMainCategory }) {
   const [recentStories, setRecentStories] = useState([])
+  const [totalPoints, setTotalPoints] = useState(0)
   const [shelfPaused, setShelfPaused] = useState(false)
   const featuredStories = stories.filter((story) => story.featured)
   const recommendedCategories = mainCategories
+
+  useEffect(() => {
+    let active = true
+    getTotalPoints().then((points) => {
+      if (active) setTotalPoints(points)
+    }).catch(() => {})
+    return () => { active = false }
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -37,6 +47,16 @@ export default function HomePage({ text, language, onNavigate, onChooseStory, on
     <>
       <HomeHero text={text} onExplore={() => onNavigate('library')} onWrite={() => onNavigate('myStories')} />
       <div className="relative z-[1] mx-auto -mt-2 max-w-[1180px] rounded-t-[32px] bg-[#fff9e9] px-8 pt-8 pb-10 shadow-[0_-10px_35px_rgba(42,85,134,0.12)] dark:bg-card max-tablet:px-5 max-compact:rounded-t-[24px] max-compact:px-4 max-compact:pt-6">
+        <div className="mb-7 flex items-center justify-between gap-4 rounded-[20px] border-2 border-[#f4d58d] bg-[#fff1ce] px-5 py-4 text-[#594117] dark:border-[#68532d] dark:bg-[#342c20] dark:text-[#ffe1a4]">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white/75 text-2xl" aria-hidden="true">✦</span>
+            <div className="min-w-0">
+              <h2 className="m-0 text-base font-extrabold">{text.pointsTitle}</h2>
+              <p className="mt-1 mb-0 text-sm font-semibold opacity-80">{text.pointsDescription}</p>
+            </div>
+          </div>
+          <span className="shrink-0 rounded-full bg-white/80 px-4 py-2 text-sm font-extrabold dark:bg-black/20">{text.pointsTotal.replace('{points}', String(totalPoints))}</span>
+        </div>
         <ScrollReveal as="section" className="mb-8" aria-labelledby="category-title">
           <div className="mb-4 flex items-end justify-between gap-4 max-compact:items-start max-compact:flex-col">
             <div>

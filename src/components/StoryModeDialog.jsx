@@ -6,7 +6,8 @@ export default function StoryModeDialog({ story, language, text, onChoose, onCan
   const readButtonRef = useRef(null)
   const voiceLanguage = story.userCreated ? (story.language || language) : language
   const recordedAvailable = story.audioEnabled !== false && Boolean(story.audioFiles?.[voiceLanguage])
-  const challengeAvailable = Boolean(getStoryChallenge(story.id)?.length)
+  const challengeQuestions = getStoryChallenge(story.id) || []
+  const challengeAvailable = challengeQuestions.length > 0
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -20,7 +21,7 @@ export default function StoryModeDialog({ story, language, text, onChoose, onCan
   const options = [
     { mode: 'read', title: text.storyModeRead, help: text.storyModeReadHelp, icon: 'Aa', enabled: true },
     { mode: 'readAlong', title: text.storyModeReadAlong, help: text.storyModeReadAlongHelp, icon: '✦', enabled: recordedAvailable },
-    ...(challengeAvailable ? [{ mode: 'challenge', title: text.storyModeChallenge, help: text.storyModeChallengeHelp, icon: '?', enabled: true }] : []),
+    ...(challengeAvailable ? [{ mode: 'challenge', title: text.storyModeChallenge, help: text.storyModeChallengeHelp.replace('{count}', String(challengeQuestions.length)), icon: '?', enabled: true }] : []),
   ]
 
   return (
