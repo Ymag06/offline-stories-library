@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Header from './components/Header.jsx'
+import BackToTopButton from './components/BackToTopButton.jsx'
 import PageFooter from './components/PageFooter.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LibraryPage from './pages/LibraryPage.jsx'
@@ -8,9 +9,40 @@ import ProgressPage from './pages/ProgressPage.jsx'
 import ReaderPage from './pages/ReaderPage.jsx'
 import ChallengePage from './pages/ChallengePage.jsx'
 import QuizPage from './pages/QuizPage.jsx'
+import AboutPage from './pages/AboutPage.jsx'
+import AccountDialog from './components/AccountDialog.jsx'
 import StoryModeDialog from './components/StoryModeDialog.jsx'
-import { readProfileNickname, saveProfileNickname } from './lib/localProfile.js'
+import { mainCategories, stories } from './data/stories.js'
+import { getStoryChallenge } from './data/storyChallenges/index.js'
+import {
+  readProfileAvatar,
+  readProfileNickname,
+  saveProfileAvatar,
+  saveProfileNickname,
+} from './lib/localProfile.js'
+import { getAllUserStories } from './lib/userStories.js'
+import {
+  FAVORITES_STORAGE_KEY,
+  FAVORITES_UPDATED_EVENT,
+  getAllFavorites,
+  readCachedFavorites,
+  toggleFavorite,
+} from './lib/favorites.js'
 import { messages } from './i18n.js'
+
+const THEME_CHOICE_KEY = 'story-library-theme-choice'
+const LEGACY_THEME_KEY = 'story-library-theme'
+const ROUTE_SESSION_KEY = 'story-library-route'
+const HISTORY_SESSION_KEY = 'story-library-history'
+const MAX_HISTORY_ENTRIES = 50
+const HOME_ROUTE = { section: 'home', libraryMainCategory: 'stories', storyId: null, readerMode: 'read' }
+const VALID_MAIN_CATEGORIES = new Set(mainCategories.map((category) => category.id))
+const BUILT_IN_STORY_MAP = new Map(stories.map((story) => [story.id, story]))
+const THEME_META_COLORS = {
+  warm: '#e7d5b4',
+  light: '#f4f7fc',
+  dark: '#171513',
+}
 
 function readSavedLanguage() {
   try {
@@ -22,33 +54,368 @@ function readSavedLanguage() {
 
 function readSavedTheme() {
   try {
-    const saved = window.localStorage.getItem('story-library-theme')
-    if (saved === 'light' || saved === 'dark' || saved === 'warm') return saved
+    const explicit = window.localStorage.getItem(THEME_CHOICE_KEY)
+    if (explicit === 'light' || explicit === 'dark' || explicit === 'warm') return explicit
+    // Preserve dark theme for users who previously opted into it, while upgrading
+    // older auto-saved 'light' defaults to the new 'warm' default.
+    if (window.localStorage.getItem(LEGACY_THEME_KEY) === 'dark') return 'dark'
     return 'warm'
   } catch {
     return 'warm'
   }
 }
 
+function parseHashRoute(hashValue) {
+  const cleaned = String(hashValue || '')
+    .replace(/^#/, '')
+    .replace(/^\/+/, '')
+    .replace(/\/+$/, '')
+
+  if (!cleaned) {
+    return { section: 'home', libraryMainCategory: 'stories', storyId: null, readerMode: 'read' }
+  }
+
+  const [first, second] = cleaned.split('/').map((part) => {
+    try {
+      return decodeURIComponent(part)
+    } catch {
+      return part
+    }
+  })
+
+  if (first === 'library') {
+    const category = second && VALID_MAIN_CATEGORIES.has(second) ? second : 'stories'
+    return { section: 'library', libraryMainCategory: category, storyId: null, readerMode: 'read' }
+  }
+  if (first === 'my-stories') {
+    return { section: 'myStories', libraryMainCategory: 'stories', storyId: null, readerMode: 'read' }
+  }
+  if (first === 'progress') {
+    return { section: 'progress', libraryMainCategory: 'stories', storyId: null, readerMode: 'read' }
+  }
+  if (first === 'about') {
+    return { section: 'about', libraryMainCategory: 'stories', storyId: null, readerMode: 'read' }
+  }
+  if (first === 'quiz') {
+    if (second) {
+      return { section: 'quiz', libraryMainCategory: 'stories', storyId: second, readerMode: 'challenge' }
+    }
+    return { section: 'quiz', libraryMainCategory: 'stories', storyId: null, readerMode: 'read' }
+  }
+  if (first === 'read' && second) {
+    return {
+      section: second.startsWith('written-') ? 'myStories' : 'library',
+      libraryMainCategory: 'stories',
+      storyId: second,
+      readerMode: 'read',
+    }
+  }
+  if (first === 'read-along' && second) {
+    return {
+      section: second.startsWith('written-') ? 'myStories' : 'library',
+      libraryMainCategory: 'stories',
+      storyId: second,
+      readerMode: 'readAlong',
+    }
+  }
+
+  return { section: 'home', libraryMainCategory: 'stories', storyId: null, readerMode: 'read' }
+}
+
+function buildHashRoute({ section, libraryMainCategory, storyId, readerMode }) {
+  if (storyId) {
+    const encodedId = encodeURIComponent(storyId)
+    if (readerMode === 'challenge') return `#/quiz/${encodedId}`
+    if (readerMode === 'readAlong') return `#/read-along/${encodedId}`
+    return `#/read/${encodedId}`
+  }
+  if (section === 'library') {
+    return libraryMainCategory && libraryMainCategory !== 'stories'
+      ? `#/library/${encodeURIComponent(libraryMainCategory)}`
+      : '#/library'
+  }
+  if (section === 'quiz') return '#/quiz'
+  if (section === 'myStories') return '#/my-stories'
+  if (section === 'progress') return '#/progress'
+  if (section === 'about') return '#/about'
+  return '#/'
+}
+
+function readInitialHash() {
+  if (typeof window === 'undefined') return ''
+  if (window.location.hash) return window.location.hash
+  try {
+    return window.sessionStorage.getItem(ROUTE_SESSION_KEY) || ''
+  } catch {
+    return ''
+  }
+}
+
+function saveSessionRoute(nextHash) {
+  try {
+    window.sessionStorage.setItem(ROUTE_SESSION_KEY, nextHash)
+  } catch {
+    // Route persistence still works via URL hash when sessionStorage is unavailable.
+  }
+}
+
+function readSavedHistory() {
+  if (typeof window === 'undefined') return []
+  try {
+    const raw = window.sessionStorage.getItem(HISTORY_SESSION_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed
+      .filter((entry) => typeof entry === 'string')
+      .slice(-MAX_HISTORY_ENTRIES)
+      .map((hash) => parseHashRoute(hash))
+  } catch {
+    return []
+  }
+}
+
+function saveSessionHistory(stack) {
+  try {
+    const hashes = stack.slice(-MAX_HISTORY_ENTRIES).map((route) => buildHashRoute(route))
+    window.sessionStorage.setItem(HISTORY_SESSION_KEY, JSON.stringify(hashes))
+  } catch {
+    // In-memory history still works when sessionStorage is unavailable.
+  }
+}
+
 export default function App() {
+  const [initialRoute] = useState(() => parseHashRoute(readInitialHash()))
   const [language, setLanguage] = useState(readSavedLanguage)
   const [theme, setTheme] = useState(readSavedTheme)
   const [profileName, setProfileName] = useState(readProfileNickname)
+  const [profileAvatar, setProfileAvatar] = useState(readProfileAvatar)
   const [profileOpen, setProfileOpen] = useState(false)
-  const [section, setSection] = useState('home')
-  const [libraryMainCategory, setLibraryMainCategory] = useState('stories')
-  const [selectedStory, setSelectedStory] = useState(null)
+  const [accountDialogOpen, setAccountDialogOpen] = useState(false)
+  const [librarySearchQuery, setLibrarySearchQuery] = useState('')
+  const [searchFocusNonce, setSearchFocusNonce] = useState(0)
+  const [section, setSection] = useState(initialRoute.section)
+  const [libraryMainCategory, setLibraryMainCategory] = useState(initialRoute.libraryMainCategory)
+  const [activeStoryId, setActiveStoryId] = useState(initialRoute.storyId)
+  const [selectedStory, setSelectedStory] = useState(
+    () => (initialRoute.storyId ? BUILT_IN_STORY_MAP.get(initialRoute.storyId) || null : null),
+  )
   const [pendingStory, setPendingStory] = useState(null)
-  const [readerMode, setReaderMode] = useState('read')
+  const [readerMode, setReaderMode] = useState(initialRoute.readerMode)
   const [offlineStatus, setOfflineStatus] = useState(null)
+  const [favoriteEntries, setFavoriteEntries] = useState(readCachedFavorites)
+  const favoriteIds = new Set(favoriteEntries.map((entry) => entry.storyId))
+  const historyStackRef = useRef(null)
+  if (historyStackRef.current === null) {
+    historyStackRef.current = readSavedHistory()
+  }
+  const expectedHashRef = useRef(null)
+  const currentRouteRef = useRef(initialRoute)
+  currentRouteRef.current = {
+    section,
+    libraryMainCategory,
+    storyId: activeStoryId,
+    readerMode,
+  }
   const text = messages[language]
   const closeProfileMenu = useCallback(() => setProfileOpen(false), [])
   const toggleProfileMenu = useCallback(() => setProfileOpen((open) => !open), [])
+  const commitBrowserHash = useCallback((nextHash) => {
+    if (typeof window === 'undefined') return
+    saveSessionRoute(nextHash)
+    if (window.location.hash !== nextHash) {
+      expectedHashRef.current = nextHash
+      window.location.hash = nextHash
+    }
+  }, [])
+  const pushCurrentToHistory = useCallback((nextHash) => {
+    const prevRoute = currentRouteRef.current
+    const prevHash = buildHashRoute(prevRoute)
+    if (prevHash === nextHash) return
+    const stack = historyStackRef.current
+    const topRoute = stack[stack.length - 1]
+    if (!topRoute || buildHashRoute(topRoute) !== prevHash) {
+      stack.push(prevRoute)
+      if (stack.length > MAX_HISTORY_ENTRIES) {
+        stack.splice(0, stack.length - MAX_HISTORY_ENTRIES)
+      }
+      saveSessionHistory(stack)
+    }
+  }, [])
+  const applyRoute = useCallback((route, { storyOverride } = {}) => {
+    closeProfileMenu()
+    window.speechSynthesis?.cancel()
+    setPendingStory(null)
+    setSection(route.section)
+    setLibraryMainCategory(route.libraryMainCategory)
+    setReaderMode(route.readerMode)
+    setActiveStoryId(route.storyId)
+    if (!route.storyId) {
+      setSelectedStory(null)
+      return
+    }
+    if (storyOverride !== undefined) {
+      setSelectedStory(storyOverride)
+      return
+    }
+    const builtIn = BUILT_IN_STORY_MAP.get(route.storyId) || null
+    if (route.readerMode === 'challenge') {
+      setSelectedStory(builtIn && getStoryChallenge(builtIn.id)?.length ? builtIn : null)
+    } else {
+      setSelectedStory((current) => (current?.id === route.storyId ? current : builtIn))
+    }
+  }, [closeProfileMenu])
   const handleSaveNickname = useCallback((nickname) => {
     const result = saveProfileNickname(nickname)
     setProfileName(result.nickname)
     return result.saved
   }, [])
+  const handleSelectAvatar = useCallback((avatarId) => {
+    const result = saveProfileAvatar(avatarId)
+    setProfileAvatar(result.avatarId)
+    return result.saved
+  }, [])
+  const handleToggleFavorite = useCallback((storyId) => {
+    if (!storyId) return
+    setFavoriteEntries((current) => {
+      const exists = current.some((entry) => entry.storyId === storyId)
+      if (exists) return current.filter((entry) => entry.storyId !== storyId)
+      return [{ storyId, addedAt: new Date().toISOString() }, ...current]
+    })
+    toggleFavorite(storyId)
+      .then((result) => {
+        if (Array.isArray(result?.entries)) setFavoriteEntries(result.entries)
+      })
+      .catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    const loadFavorites = () => {
+      getAllFavorites()
+        .then((items) => {
+          if (active) setFavoriteEntries(items)
+        })
+        .catch(() => {})
+    }
+    const handleFavoritesUpdated = (event) => {
+      if (Array.isArray(event.detail?.entries)) {
+        setFavoriteEntries(event.detail.entries)
+      } else {
+        loadFavorites()
+      }
+    }
+    const handleStorageChange = (event) => {
+      if (event.key === FAVORITES_STORAGE_KEY) {
+        setFavoriteEntries(readCachedFavorites())
+      }
+    }
+    loadFavorites()
+    window.addEventListener(FAVORITES_UPDATED_EVENT, handleFavoritesUpdated)
+    window.addEventListener('storage', handleStorageChange)
+    return () => {
+      active = false
+      window.removeEventListener(FAVORITES_UPDATED_EVENT, handleFavoritesUpdated)
+      window.removeEventListener('storage', handleStorageChange)
+    }
+  }, [])
+  const handleThemeChange = useCallback((nextTheme) => {
+    setTheme(nextTheme)
+    try {
+      window.localStorage.setItem(THEME_CHOICE_KEY, nextTheme)
+      window.localStorage.setItem(LEGACY_THEME_KEY, nextTheme)
+    } catch {
+      // The selected theme still applies for the current session if storage is unavailable.
+    }
+  }, [])
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const route = parseHashRoute(window.location.hash)
+      const nextHash = buildHashRoute(route)
+
+      if (expectedHashRef.current === nextHash) {
+        expectedHashRef.current = null
+        return
+      }
+
+      const prevRoute = currentRouteRef.current
+      const prevHash = buildHashRoute(prevRoute)
+      if (prevHash !== nextHash) {
+        const stack = historyStackRef.current
+        const topRoute = stack[stack.length - 1]
+        if (topRoute && buildHashRoute(topRoute) === nextHash) {
+          stack.pop()
+          saveSessionHistory(stack)
+        } else if (!topRoute || buildHashRoute(topRoute) !== prevHash) {
+          stack.push(prevRoute)
+          if (stack.length > MAX_HISTORY_ENTRIES) {
+            stack.splice(0, stack.length - MAX_HISTORY_ENTRIES)
+          }
+          saveSessionHistory(stack)
+        }
+      }
+
+      applyRoute(route)
+    }
+
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [applyRoute])
+
+  useEffect(() => {
+    const currentHash = buildHashRoute({
+      section,
+      libraryMainCategory,
+      storyId: activeStoryId,
+      readerMode,
+    })
+    saveSessionRoute(currentHash)
+    if (window.location.hash !== currentHash) {
+      window.history.replaceState(null, '', currentHash)
+    }
+  }, [activeStoryId, libraryMainCategory, readerMode, section])
+
+  useEffect(() => {
+    if (!activeStoryId) return undefined
+    if (selectedStory?.id === activeStoryId) return undefined
+    const builtIn = BUILT_IN_STORY_MAP.get(activeStoryId)
+    if (builtIn) {
+      if (readerMode === 'challenge' && !getStoryChallenge(builtIn.id)?.length) {
+        setActiveStoryId(null)
+        setSelectedStory(null)
+        setSection('quiz')
+        commitBrowserHash('#/quiz')
+        return undefined
+      }
+      setSelectedStory(builtIn)
+      return undefined
+    }
+
+    let active = true
+    getAllUserStories()
+      .then((userStories) => {
+        if (!active) return
+        const found = userStories.find((story) => story.id === activeStoryId)
+        if (found) {
+          setSelectedStory(found)
+        } else {
+          setActiveStoryId(null)
+          setSelectedStory(null)
+          setSection('myStories')
+          commitBrowserHash('#/my-stories')
+        }
+      })
+      .catch(() => {
+        if (!active) return
+        setActiveStoryId(null)
+        setSelectedStory(null)
+        setSection('home')
+        commitBrowserHash('#/')
+      })
+
+    return () => { active = false }
+  }, [activeStoryId, commitBrowserHash, readerMode, selectedStory])
 
   useEffect(() => {
     if (!import.meta.env.PROD) return undefined
@@ -98,19 +465,22 @@ export default function App() {
     document.documentElement.dataset.theme = theme
     // `only light` opts out of browser-forced darkening while preserving our own dark theme.
     document.documentElement.style.colorScheme = theme === 'dark' ? 'dark' : 'only light'
-    try {
-      window.localStorage.setItem('story-library-theme', theme)
-    } catch {
-      // The selected theme still applies for the current session if storage is unavailable.
-    }
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]')
+    if (themeColorMeta) themeColorMeta.setAttribute('content', THEME_META_COLORS[theme] || THEME_META_COLORS.warm)
   }, [theme])
 
-  const navigate = (nextSection) => {
-    closeProfileMenu()
-    window.speechSynthesis?.cancel()
-    setSection(nextSection)
-    setSelectedStory(null)
-    setPendingStory(null)
+  const navigate = (nextSection, nextCategory = 'stories') => {
+    setLibrarySearchQuery('')
+    const nextRoute = {
+      section: nextSection,
+      libraryMainCategory: nextSection === 'library' ? nextCategory : 'stories',
+      storyId: null,
+      readerMode: 'read',
+    }
+    const nextHash = buildHashRoute(nextRoute)
+    pushCurrentToHistory(nextHash)
+    applyRoute(nextRoute)
+    commitBrowserHash(nextHash)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -120,69 +490,183 @@ export default function App() {
   }
 
   const chooseStoryMode = (mode) => {
-    closeProfileMenu()
-    setReaderMode(mode)
-    setSelectedStory(pendingStory)
-    setPendingStory(null)
-  }
-
-  const chooseMainCategory = (categoryId) => {
-    setLibraryMainCategory(categoryId)
-    navigate('library')
-  }
-
-  const startStoryQuiz = (story) => {
-    closeProfileMenu()
-    window.speechSynthesis?.cancel()
-    setReaderMode('challenge')
-    setSelectedStory(story)
-    setPendingStory(null)
+    if (!pendingStory) return
+    const nextRoute = {
+      section,
+      libraryMainCategory,
+      storyId: pendingStory.id,
+      readerMode: mode,
+    }
+    const nextHash = buildHashRoute(nextRoute)
+    pushCurrentToHistory(nextHash)
+    applyRoute(nextRoute, { storyOverride: pendingStory })
+    commitBrowserHash(nextHash)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  const chooseMainCategory = (categoryId) => {
+    navigate('library', categoryId)
+  }
+
+  const startStoryQuiz = (story) => {
+    const nextRoute = {
+      section: 'quiz',
+      libraryMainCategory,
+      storyId: story.id,
+      readerMode: 'challenge',
+    }
+    const nextHash = buildHashRoute(nextRoute)
+    pushCurrentToHistory(nextHash)
+    applyRoute(nextRoute, { storyOverride: story })
+    commitBrowserHash(nextHash)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const goBack = () => {
+    const currentHash = buildHashRoute(currentRouteRef.current)
+    const stack = historyStackRef.current
+    let targetRoute = null
+    while (stack.length > 0) {
+      const candidate = stack.pop()
+      if (buildHashRoute(candidate) !== currentHash) {
+        targetRoute = candidate
+        break
+      }
+    }
+    saveSessionHistory(stack)
+
+    const nextRoute = targetRoute || HOME_ROUTE
+    const nextHash = buildHashRoute(nextRoute)
+    applyRoute(nextRoute)
+    commitBrowserHash(nextHash)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const openAccountDialog = () => {
+    closeProfileMenu()
+    setAccountDialogOpen(true)
+  }
+
+  const openSearchInLibrary = (queryText = '') => {
+    setAccountDialogOpen(false)
+    if (section !== 'library' || activeStoryId || selectedStory) {
+      navigate('library', libraryMainCategory)
+    } else {
+      closeProfileMenu()
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+    setLibrarySearchQuery(queryText)
+    setSearchFocusNonce((current) => current + 1)
+  }
+
   const contentSection = section
+  const isResolvingStory = Boolean(activeStoryId && !selectedStory)
 
   return (
     <>
-      <div className="min-h-screen overflow-hidden bg-cream text-ink">
+      <div className="min-h-screen overflow-x-clip bg-cream text-ink">
         <Header
           text={text}
           offlineStatus={offlineStatus}
           section={section}
-          isStoryOpen={Boolean(selectedStory || pendingStory)}
+          isStoryOpen={Boolean(activeStoryId || selectedStory || pendingStory)}
           profileOpen={profileOpen}
           profileName={profileName}
+          profileAvatar={profileAvatar}
           language={language}
           onLanguageChange={setLanguage}
           theme={theme}
-          onThemeChange={setTheme}
+          onThemeChange={handleThemeChange}
           onSaveNickname={handleSaveNickname}
+          onSelectAvatar={handleSelectAvatar}
           onCloseProfile={closeProfileMenu}
           onToggleProfile={toggleProfileMenu}
+          onSearchInLibrary={openSearchInLibrary}
+          onChooseStory={openStoryChoice}
+          onOpenAccount={openAccountDialog}
           onNavigate={navigate}
         />
 
-        <main className={`${contentSection === 'home' && !selectedStory ? 'min-h-[calc(100vh-82px)] w-full bg-[#56a4e8] pb-10 transition-colors duration-700 ease-in-out warm:bg-[#F5E6C8] dark:bg-[#142653]' : 'mx-auto min-h-[calc(100vh-82px)] w-full max-w-[1240px] px-8 pt-8 pb-10 max-wide:px-6 max-tablet:min-h-[calc(100vh-112px)] max-tablet:px-5 max-tablet:py-6 max-compact:px-4 max-compact:pt-5 max-compact:pb-8'}`}>
-          {selectedStory ? (
+        <main className={`${contentSection === 'home' && !activeStoryId && !selectedStory ? 'min-h-[calc(100vh-76px)] w-full bg-white transition-colors duration-500 ease-in-out warm:bg-[#F5E6C8] dark:bg-[#10192f]' : 'mx-auto min-h-[calc(100vh-76px)] w-full max-w-[1240px] px-8 pt-8 pb-10 max-wide:px-6 max-tablet:min-h-[calc(100vh-112px)] max-tablet:px-5 max-tablet:py-6 max-compact:px-4 max-compact:pt-5 max-compact:pb-8'}`}>
+          {isResolvingStory ? (
+            <p className="grid min-h-[350px] place-content-center text-center text-muted" role="status">
+              {text.progressLoading}
+            </p>
+          ) : selectedStory ? (
             readerMode === 'challenge' ? (
-              <ChallengePage key={selectedStory.id} story={selectedStory} language={language} text={text} onBack={() => setSelectedStory(null)} />
+              <ChallengePage key={selectedStory.id} story={selectedStory} language={language} text={text} onBack={goBack} />
             ) : (
-              <ReaderPage key={selectedStory.id} story={selectedStory} mode={readerMode} language={language} text={text} theme={theme} onLanguageChange={setLanguage} onThemeChange={setTheme} suspendAudio={profileOpen} onBack={() => { closeProfileMenu(); window.speechSynthesis?.cancel(); setSelectedStory(null) }} />
+              <ReaderPage key={selectedStory.id} story={selectedStory} mode={readerMode} language={language} text={text} theme={theme} onLanguageChange={setLanguage} onThemeChange={handleThemeChange} onStartQuiz={startStoryQuiz} suspendAudio={profileOpen || accountDialogOpen} onBack={goBack} />
             )
           ) : contentSection === 'home' ? (
-            <HomePage text={text} language={language} onNavigate={navigate} onChooseStory={openStoryChoice} onChooseMainCategory={chooseMainCategory} />
+            <HomePage
+              text={text}
+              language={language}
+              onNavigate={navigate}
+              onChooseStory={openStoryChoice}
+              onChooseMainCategory={chooseMainCategory}
+              onStartQuiz={startStoryQuiz}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={handleToggleFavorite}
+            />
           ) : contentSection === 'library' ? (
-            <LibraryPage text={text} language={language} initialMainCategory={libraryMainCategory} onChooseStory={openStoryChoice} />
+            <LibraryPage
+              key={libraryMainCategory}
+              text={text}
+              language={language}
+              initialMainCategory={libraryMainCategory}
+              initialSearchQuery={librarySearchQuery}
+              searchFocusNonce={searchFocusNonce}
+              onChooseStory={openStoryChoice}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={handleToggleFavorite}
+              onBack={goBack}
+            />
           ) : contentSection === 'quiz' ? (
-            <QuizPage text={text} language={language} onStartQuiz={startStoryQuiz} />
+            <QuizPage text={text} language={language} onStartQuiz={startStoryQuiz} onBack={goBack} />
           ) : contentSection === 'myStories' ? (
-            <MyStoriesPage text={text} language={language} onChooseStory={openStoryChoice} />
+            <MyStoriesPage
+              text={text}
+              language={language}
+              onChooseStory={openStoryChoice}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={handleToggleFavorite}
+              onBack={goBack}
+            />
           ) : contentSection === 'progress' ? (
-            <ProgressPage text={text} language={language} onContinueStory={openStoryChoice} onExplore={() => navigate('library')} />
+            <ProgressPage
+              text={text}
+              language={language}
+              onContinueStory={openStoryChoice}
+              onExplore={() => navigate('library')}
+              favoriteEntries={favoriteEntries}
+              favoriteIds={favoriteIds}
+              onToggleFavorite={handleToggleFavorite}
+              onBack={goBack}
+            />
+          ) : contentSection === 'about' ? (
+            <AboutPage text={text} onNavigate={navigate} onBack={goBack} />
           ) : null}
 
-          <PageFooter text={text} onBlue={contentSection === 'home' && !selectedStory} />
+          <PageFooter
+            text={text}
+            onBlue={contentSection === 'home' && !activeStoryId && !selectedStory}
+            onNavigate={navigate}
+          />
         </main>
+        {!activeStoryId && !selectedStory && (
+          <BackToTopButton label={text.backToTop} />
+        )}
+        {accountDialogOpen && (
+          <AccountDialog
+            text={text}
+            onClose={() => setAccountDialogOpen(false)}
+            onCustomizeProfile={() => {
+              setAccountDialogOpen(false)
+              setProfileOpen(true)
+            }}
+          />
+        )}
         {pendingStory && (
           <StoryModeDialog
             story={pendingStory}
@@ -196,4 +680,3 @@ export default function App() {
     </>
   )
 }
-

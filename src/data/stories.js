@@ -112,9 +112,11 @@ export const stories = [
     },
     audioFiles: {
       en: '/stories/ma-pu-choi-and-the-little-snail/audio-en.mp3',
+      my: '/stories/ma-pu-choi-and-the-little-snail/mapukwel.mp3',
     },
     timingFiles: {
       en: '/stories/ma-pu-choi-and-the-little-snail/ma-pu-choi-and-the-little-snail-timing-en.json',
+      my: '/stories/ma-pu-choi-and-the-little-snail/ma-pu-choi-and-the-little-snail-timing-my.json',
     },
   },
   {

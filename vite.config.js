@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { stories } from './src/data/stories.js'
 import { suppliedStoryCards } from './src/data/suppliedStoryCards.js'
+import { PRESET_STORY_COVERS } from './src/lib/storyCovers.js'
 
 function offlineAppShell() {
   return {
@@ -26,8 +27,19 @@ function offlineAppShell() {
         '/storybook.svg',
         ...builtFiles,
       ])]
+      const homeAssets = [
+        '/home/hero-day.webp',
+        '/home/hero-night.webp',
+        '/home/section-stories.webp',
+        '/home/section-knowledge.webp',
+        '/home/section-poem.webp',
+        '/home/create-story-banner.webp',
+        '/home/offline-banner.webp',
+        '/home/mascot-bunny.webp',
+      ]
       const coverAssets = suppliedStoryCards.map((item) => item.image)
-      const contentUrls = [...new Set([...storyAssets, ...coverAssets])]
+      const presetCoverAssets = PRESET_STORY_COVERS.map((item) => item.src)
+      const contentUrls = [...new Set([...homeAssets, ...presetCoverAssets, ...storyAssets, ...coverAssets])]
       const cacheName = `story-library-${Date.now()}`
       const source = `
 const CACHE_NAME = ${JSON.stringify(cacheName)};

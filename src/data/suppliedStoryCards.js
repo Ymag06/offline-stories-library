@@ -27,7 +27,7 @@ export const suppliedStoryCards = [
   {
     "id": "%E1%80%80%E1%80%BC%E1%80%9A%E1%80%BA%E1%80%9C%E1%80%B1%E1%80%B8%E1%80%99%E1%80%BB%E1%80%AC%E1%80%B8%E1%80%94%E1%80%BE%E1%80%84%E1%80%B7%E1%80%BA%20%E1%80%A1%E1%80%AC%E1%80%80%E1%80%AC%E1%80%9E%20(Twinkle%2C%20Twinkle%2C%20Little%20Star%20)",
     "category": "english-poetry",
-    "image": "/stories/%E1%80%80%E1%80%BC%E1%80%9A%E1%80%BA%E1%80%9C%E1%80%B1%E1%80%B8%E1%80%99%E1%80%BB%E1%80%AC%E1%80%B8%E1%80%94%E1%80%BE%E1%80%84%E1%80%B7%E1%80%BA%20%E1%80%A1%E1%80%AC%E1%80%80%E1%80%AC%E1%80%9E%20(Twinkle%2C%20Twinkle%2C%20Little%20Star%20)/%E1%80%80%E1%80%BC%E1%80%9A%E1%80%BA%E1%80%9C%E1%80%B1%E1%80%B8%E1%80%99%E1%80%BB%E1%80%AC%E1%80%B8%E1%80%94%E1%80%BE%E1%80%84%E1%80%B7%E1%80%BA%20%E1%80%A1%E1%80%AC%E1%80%80%E1%80%AC%E1%80%9E%20(Twinkle%2C%20Twinkle%2C%20Little%20Star%20).jpg",
+    "image": "/stories/%E1%80%80%E1%80%BC%E1%80%9A%E1%80%BA%E1%80%9C%E1%80%B1%E1%80%B8%E1%80%99%E1%80%BB%E1%80%AC%E1%80%B8%E1%80%94%E1%80%BE%E1%80%84%E1%80%B7%E1%80%BA%20%E1%80%A1%E1%80%AC%E1%80%80%E1%80%AC%E1%80%9E%20(Twinkle,%20Twinkle,%20Little%20Star%20)/%E1%80%80%E1%80%BC%E1%80%9A%E1%80%BA%E1%80%9C%E1%80%B1%E1%80%B8%E1%80%99%E1%80%BB%E1%80%AC%E1%80%B8%E1%80%94%E1%80%BE%E1%80%84%E1%80%B7%E1%80%BA%20%E1%80%A1%E1%80%AC%E1%80%80%E1%80%AC%E1%80%9E%20(Twinkle,%20Twinkle,%20Little%20Star%20).jpg",
     "titleEn": "Twinkle, Twinkle, Little Star"
   },
   {
@@ -339,7 +339,9 @@ export const suppliedStoryCards = [
 ]
 
 export function toSuppliedStoryCard(item) {
-  const titleMy = decodeURIComponent(item.id)
+  const titleMy = (item.titleMy || decodeURIComponent(item.id))
+    .replace(/\s*\([A-Za-z][^)]*\)\s*$/, '')
+    .trim()
   return {
     id: item.id,
     title: { en: item.titleEn, my: titleMy },

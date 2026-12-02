@@ -7,7 +7,7 @@ import {
 } from "./Icons.jsx";
 
 const skipButtonClasses =
-  "inline-flex min-h-10 cursor-pointer items-center justify-center gap-1 rounded-xl border border-[#dfcfb9] bg-white px-3 text-xs font-extrabold text-[#384b6b] shadow-[0_3px_0_rgba(62,45,31,0.1)] transition-[transform,background,border-color,box-shadow] hover:-translate-y-px hover:border-[#315fce]/45 hover:bg-[#f2f6ff] active:translate-y-px active:shadow-none disabled:cursor-default disabled:opacity-45 disabled:hover:translate-y-0 dark:border-line dark:bg-[#26324a] dark:text-[#dce6ff] dark:shadow-[0_3px_0_rgba(0,0,0,0.28)] dark:hover:border-[#83a9ff]/50 dark:hover:bg-[#303f5d]";
+  "inline-flex min-h-9 shrink-0 cursor-pointer items-center justify-center gap-1 rounded-xl border border-[#dfcfb9] bg-white px-2.5 text-xs font-extrabold text-[#384b6b] shadow-[0_2px_0_rgba(62,45,31,0.1)] transition-[transform,background,border-color,box-shadow] hover:-translate-y-px hover:border-[#315fce]/45 hover:bg-[#f2f6ff] active:translate-y-px active:shadow-none disabled:cursor-default disabled:opacity-45 disabled:hover:translate-y-0 warm:border-[#C6A76E] warm:bg-[#E7D5B4] warm:text-[#3E3226] warm:hover:border-[#B3934E] warm:hover:bg-[#DFCA9E] dark:border-line dark:bg-[#2B2723] dark:text-[#E7DDD0] dark:shadow-[0_2px_0_rgba(0,0,0,0.34)] dark:hover:border-[#EAB952]/50 dark:hover:bg-[#37312A]";
 const speedOptions = [0.75, 1, 1.25, 1.5];
 
 function formatTime(seconds) {
@@ -25,12 +25,14 @@ export default function RecordedAudioControls({
   onReadInstead,
   suspendAudio = false,
   seekRequest,
+  toggleRequest = 0,
   timingNotice,
 }) {
   const audioRef = useRef(null);
   const onPlaybackTimeRef = useRef(onPlaybackTime);
   const initialPositionRef = useRef(initialPosition);
   const lastSavedPositionRef = useRef(initialPosition);
+  const lastToggleRef = useRef(toggleRequest);
   const [audioUrl, setAudioUrl] = useState("");
   const [position, setPosition] = useState(initialPosition);
   const [duration, setDuration] = useState(0);
@@ -137,6 +139,19 @@ export default function RecordedAudioControls({
     audio.play().catch(() => setStatus("error"));
   }, [duration, seekRequest]);
 
+  useEffect(() => {
+    if (toggleRequest === lastToggleRef.current) return;
+    lastToggleRef.current = toggleRequest;
+    const audio = audioRef.current;
+    if (!audio || status === "loading" || status === "error") return;
+    if (audio.paused) {
+      if (audio.ended) audio.currentTime = 0;
+      audio.play().catch(() => setStatus("error"));
+    } else {
+      audio.pause();
+    }
+  }, [status, toggleRequest]);
+
   const savePosition = (seconds, force = false) => {
     if (force || Math.abs(seconds - lastSavedPositionRef.current) >= 5) {
       lastSavedPositionRef.current = seconds;
@@ -195,10 +210,20 @@ export default function RecordedAudioControls({
   };
 
   const unavailable = status === "error";
+  const statusLabel =
+    status === "loading"
+      ? labels.speechChecking
+      : status === "error"
+        ? labels.speechError
+        : status === "playing"
+          ? labels.audioPlaying
+          : status === "ended"
+            ? labels.recordingFinished
+            : labels.audioPaused;
 
   return (
-      <section
-      className="mt-3 rounded-[20px] border border-[#dfcfb9] bg-[#fffaf2] px-4 py-3.5 text-[#2c221b] shadow-[0_8px_22px_rgba(62,45,31,0.08)] warm:border-[#D9BC83] warm:bg-[#FFF8E9] warm:text-[#3E3226] dark:border-line dark:bg-[#1e273c] dark:text-[#eef3ff] max-compact:px-3 max-compact:py-3"
+    <section
+      className="mt-2.5 rounded-[18px] border border-[#dfcfb9] bg-[#fffaf2] px-3.5 py-2.5 text-[#2c221b] shadow-[0_6px_18px_rgba(62,45,31,0.08)] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] dark:border-line dark:bg-[#221F1C] dark:text-[#F3ECE1] max-compact:px-3 max-compact:py-2.5"
       aria-label={labels.listenControls}
     >
       <audio
@@ -229,68 +254,18 @@ export default function RecordedAudioControls({
         className="sr-only"
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
-          {!unavailable && status !== "loading" && (
-            <button
-              className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-[#315fce] px-5 text-sm font-extrabold text-white shadow-[0_4px_0_#224499,0_8px_16px_rgba(49,95,206,0.24)] transition-[transform,background,box-shadow] hover:-translate-y-0.5 hover:bg-[#264eaf] active:translate-y-0.5 active:shadow-none warm:bg-[#E8D39A] warm:text-[#3E3226] warm:shadow-[0_4px_0_#C7AA63] warm:hover:bg-[#DFC684] dark:bg-[#416fda] dark:shadow-[0_4px_0_#274999] dark:hover:bg-[#527fe6]"
-              type="button"
-              onClick={togglePlayback}
-              aria-label={
-                status === "playing" ? labels.pauseAudio : labels.playAudio
-              }
-            >
-              {status === "playing" ? <PauseIcon className="size-4" /> : <PlayIcon className="size-4" />}
-              <span>{status === "playing" ? labels.pauseAudio : labels.playAudio}</span>
-            </button>
-          )}
+      {unavailable ? (
+        <div className="flex items-center justify-between gap-3 rounded-xl bg-[#fff2ee] px-3.5 py-2.5 dark:bg-[#3A2322] max-compact:flex-col max-compact:items-stretch">
           <div className="min-w-0">
-            <span className="block text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#7c6550] dark:text-[#9cbaff]">
-              {labels.listenLabel}
-            </span>
-            <p
-              className="mt-0.5 mb-0 text-xs font-bold text-[#2b3c5e] dark:text-[#eef3ff]"
-              role="status"
-              aria-live="polite"
-            >
-              {status === "loading"
-                ? labels.speechChecking
-                : status === "error"
-                  ? labels.speechError
-                  : status === "playing"
-                    ? labels.audioPlaying
-                    : status === "ended"
-                      ? labels.recordingFinished
-                      : labels.audioPaused}
+            <strong className="block text-xs font-extrabold text-[#7d3b34] dark:text-[#ffd2cc]" role="status">
+              {labels.speechError}
+            </strong>
+            <p className="mt-0.5 mb-0 text-xs leading-[1.5] text-[#7d3b34] dark:text-[#ffd2cc]">
+              {labels.speechErrorHelp}
             </p>
           </div>
-        </div>
-
-        {!unavailable && (
-          <label className="inline-flex items-center gap-2 rounded-full border border-[#dfcfb9] bg-white px-3 py-1.5 text-[11px] font-bold text-[#5d4b3c] dark:border-line dark:bg-[#26324a] dark:text-[#cad6ee]">
-            <span>{labels.playbackSpeed}</span>
-            <select
-              className="cursor-pointer border-0 bg-transparent text-xs font-extrabold text-[#253b69] outline-none dark:text-[#eef3ff]"
-              value={playbackRate}
-              onChange={(event) => setPlaybackRate(Number(event.target.value))}
-            >
-              {speedOptions.map((rate) => (
-                <option className="bg-white text-[#253b69] dark:bg-[#1e273c] dark:text-[#eef3ff]" key={rate} value={rate}>
-                  {rate}×
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-      </div>
-
-      {unavailable ? (
-        <div className="mt-3 flex items-center justify-between gap-4 rounded-xl bg-[#fff2ee] px-3.5 py-2.5 dark:bg-[#3a2726] max-compact:flex-col max-compact:items-stretch">
-          <p className="m-0 max-w-[570px] text-xs leading-[1.55] text-[#7d3b34] dark:text-[#ffd2cc]">
-            {labels.speechErrorHelp}
-          </p>
           <button
-            className="inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border-0 bg-[#315fce] px-4 text-xs font-extrabold text-white hover:bg-[#264eaf]"
+            className="inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border-0 bg-[#315fce] px-4 text-xs font-extrabold text-white hover:bg-[#264eaf] warm:bg-[#DBC282] warm:text-[#3E3226] warm:hover:bg-[#D1B46D] dark:bg-[#EAB952] dark:text-[#1D1710] dark:hover:bg-[#F2C666] max-compact:w-full"
             type="button"
             onClick={onReadInstead}
           >
@@ -298,66 +273,110 @@ export default function RecordedAudioControls({
           </button>
         </div>
       ) : (
-        <>
-          <div className="mt-3 grid grid-cols-[auto_minmax(60px,1fr)_auto] items-center gap-2.5 max-compact:grid-cols-2 max-compact:gap-2">
+        <div className="grid gap-2">
+          <div className="flex flex-wrap items-center gap-2.5 max-compact:grid max-compact:grid-cols-[auto_1fr] max-compact:gap-2">
+            {/* Play / Pause primary control */}
             <button
-              className={skipButtonClasses}
+              className="inline-flex min-h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border-0 bg-[#315fce] px-4 text-xs font-extrabold text-white shadow-[0_3px_0_#224499,0_6px_14px_rgba(49,95,206,0.2)] transition-[transform,background,box-shadow] hover:-translate-y-px hover:bg-[#264eaf] active:translate-y-px active:shadow-none disabled:cursor-wait disabled:opacity-60 warm:bg-[#DBC282] warm:text-[#3E3226] warm:shadow-[0_3px_0_#B3934E] warm:hover:bg-[#D1B46D] dark:bg-[#EAB952] dark:text-[#1D1710] dark:shadow-[0_3px_0_#A87B22] dark:hover:bg-[#F2C666]"
               type="button"
-              onClick={() => seekBy(-5)}
-              disabled={!duration}
-              aria-label={labels.seekBackward}
+              onClick={togglePlayback}
+              disabled={status === "loading"}
+              aria-label={
+                status === "playing" ? labels.pauseAudio : labels.playAudio
+              }
             >
-              <RewindIcon className="size-3.5" />
-              <span>5s</span>
+              {status === "playing" ? <PauseIcon className="size-4" /> : <PlayIcon className="size-4" />}
+              <span>{status === "playing" ? labels.pauseAudio : labels.playAudio}</span>
             </button>
-            <div className="min-w-0 max-compact:col-span-full max-compact:row-start-1">
-              <label className="sr-only" htmlFor="recorded-audio-position">
-                {labels.recordingPositionSlider}
-              </label>
-              <input
-                className="m-0 block min-h-7 w-full cursor-pointer accent-[#315fce] focus-visible:outline-2 focus-visible:outline-focus disabled:cursor-wait warm:accent-[#C7AA63] dark:accent-[#83a9ff]"
-                id="recorded-audio-position"
-                type="range"
-                min="0"
-                max={duration || 0}
-                step="0.1"
-                value={Math.min(position, duration || 0)}
-                disabled={!duration}
-                onChange={(event) => handleSeek(event.target.value)}
-              />
-              <div
-                className="flex justify-between text-[11px] font-semibold tabular-nums text-[#7c6550] dark:text-[#b4c0d8]"
-                aria-live="off"
-              >
-                <span>{formatTime(position)}</span>
-                <span>{formatTime(duration)}</span>
-              </div>
-            </div>
-            <button
-              className={skipButtonClasses}
-              type="button"
-              onClick={() => seekBy(5)}
-              disabled={!duration}
-              aria-label={labels.seekForward}
-            >
-              <span>5s</span>
-              <ForwardIcon className="size-3.5" />
-            </button>
-          </div>
 
-          <p className="mt-2 mb-0 text-[11px] leading-[1.45] text-[#7c6550] dark:text-[#a8b6d1]">
-            {labels.recordingPositionHelp}
-          </p>
+            {/* Skip -5s, Scrubber, Skip +5s */}
+            <div className="flex min-w-[200px] flex-1 items-center gap-2 max-compact:col-span-full max-compact:min-w-0">
+              <button
+                className={skipButtonClasses}
+                type="button"
+                onClick={() => seekBy(-5)}
+                disabled={!duration}
+                aria-label={labels.seekBackward}
+              >
+                <RewindIcon className="size-3.5" />
+                <span>5s</span>
+              </button>
+
+              <div className="min-w-0 flex-1">
+                <label className="sr-only" htmlFor="recorded-audio-position">
+                  {labels.recordingPositionSlider}
+                </label>
+                <input
+                  className="m-0 block min-h-6 w-full cursor-pointer accent-[#315fce] focus-visible:outline-2 focus-visible:outline-focus disabled:cursor-wait warm:accent-[#B3934E] dark:accent-[#EAB952]"
+                  id="recorded-audio-position"
+                  type="range"
+                  min="0"
+                  max={duration || 0}
+                  step="0.1"
+                  value={Math.min(position, duration || 0)}
+                  disabled={!duration}
+                  onChange={(event) => handleSeek(event.target.value)}
+                />
+                <div
+                  className="flex items-center justify-between text-[10px] font-bold tabular-nums text-[#7c6550] warm:text-[#73624E] dark:text-[#B9AEA0]"
+                  aria-live="off"
+                >
+                  <span>{formatTime(position)}</span>
+                  <span className="truncate px-2 font-semibold" role="status" aria-live="polite">
+                    {statusLabel}
+                  </span>
+                  <span>{formatTime(duration)}</span>
+                </div>
+              </div>
+
+              <button
+                className={skipButtonClasses}
+                type="button"
+                onClick={() => seekBy(5)}
+                disabled={!duration}
+                aria-label={labels.seekForward}
+              >
+                <span>5s</span>
+                <ForwardIcon className="size-3.5" />
+              </button>
+            </div>
+
+            {/* One-tap Speed Pills */}
+            <div
+              className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-[#dfcfb9] bg-white p-0.5 warm:border-[#C6A76E] warm:bg-[#E7D5B4] dark:border-line dark:bg-[#1B1815] max-compact:col-start-2 max-compact:row-start-1 max-compact:justify-self-end"
+              role="group"
+              aria-label={labels.playbackSpeed}
+            >
+              {speedOptions.map((rate) => {
+                const active = playbackRate === rate;
+                return (
+                  <button
+                    key={rate}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setPlaybackRate(rate)}
+                    className={`min-h-8 cursor-pointer rounded-full border-0 px-2 text-[11px] font-extrabold transition-colors ${
+                      active
+                        ? "bg-[#315fce] text-white warm:bg-[#C6D8B9] warm:text-[#3E3226] dark:bg-[#EAB952] dark:text-[#1D1710]"
+                        : "bg-transparent text-[#5d4b3c] hover:bg-[#f2f6ff] warm:text-[#5B4631] warm:hover:bg-[#DFCA9E] dark:text-[#C5B9A8] dark:hover:bg-[#2B2723]"
+                    }`}
+                  >
+                    {rate}×
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
           {timingNotice && (
             <p
-              className="mt-2 mb-0 rounded-xl border border-[#dfcfb9]/70 bg-white/80 px-3 py-2 text-[11px] leading-[1.5] text-[#5d4b3c] dark:border-line dark:bg-[#26324a]/80 dark:text-[#d2dcf2]"
+              className="m-0 rounded-xl border border-[#dfcfb9]/70 bg-white/80 px-3 py-1.5 text-[11px] leading-[1.45] text-[#5d4b3c] warm:border-[#C6A76E]/75 warm:bg-[#E7D5B4]/80 warm:text-[#3E3226] dark:border-line dark:bg-[#2B2723]/85 dark:text-[#DDD2C2]"
               role="status"
             >
               {timingNotice}
             </p>
           )}
-        </>
+        </div>
       )}
     </section>
   );

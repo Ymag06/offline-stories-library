@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#223257"/>
+      <stop offset="55%" stop-color="#354b76"/>
+      <stop offset="100%" stop-color="#5d6e96"/>
+    </linearGradient>
+    <radialGradient id="moonHalo" cx="22%" cy="22%" r="36%">
+      <stop offset="0%" stop-color="#fff4c4" stop-opacity="0.72"/>
+      <stop offset="45%" stop-color="#f7da87" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#f7da87" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="owlBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b68762"/>
+      <stop offset="100%" stop-color="#875d41"/>
+    </linearGradient>
+    <linearGradient id="owlBelly" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7ebd8"/>
+      <stop offset="100%" stop-color="#e5cfa8"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#nightSky)"/>
+  <rect width="800" height="600" fill="url(#moonHalo)"/>
+
+  <!-- Soft twilight clouds -->
+  <g fill="#7384aa" opacity="0.28">
+    <ellipse cx="145" cy="480" rx="165" ry="52"/>
+    <ellipse cx="385" cy="515" rx="210" ry="62"/>
+    <ellipse cx="660" cy="495" rx="185" ry="58"/>
+  </g>
+
+  <!-- Crescent moon -->
+  <g transform="translate(170 125)">
+    <circle cx="0" cy="0" r="56" fill="#fde59e"/>
+    <circle cx="20" cy="-12" r="48" fill="#283a61"/>
+  </g>
+
+  <!-- Twinkling warm stars -->
+  <g fill="#fff3c4">
+    <path d="M585 88 L591 104 L607 110 L591 116 L585 132 L579 116 L563 110 L579 104 Z"/>
+    <path d="M688 180 L692 191 L703 195 L692 199 L688 210 L684 199 L673 195 L684 191 Z" opacity="0.9"/>
+    <path d="M312 72 L316 82 L326 86 L316 90 L312 100 L308 90 L298 86 L308 82 Z" opacity="0.85"/>
+    <circle cx="96" cy="245" r="4" opacity="0.8"/>
+    <circle cx="268" cy="186" r="3.5" opacity="0.75"/>
+    <circle cx="486" cy="76" r="4" opacity="0.85"/>
+    <circle cx="656" cy="96" r="3" opacity="0.7"/>
+    <circle cx="728" cy="126" r="4.5" opacity="0.85"/>
+    <circle cx="148" cy="318" r="3" opacity="0.65"/>
+  </g>
+
+  <!-- Tree branch -->
+  <path d="M-20 456 Q220 412 455 426 Q645 436 820 388 L820 426 Q640 472 452 464 Q225 454 -20 498 Z" fill="#6d4c38"/>
+  <path d="M120 436 Q185 385 245 368 Q195 408 168 442 Z" fill="#5e402f"/>
+  <path d="M585 430 Q655 372 720 335 Q672 396 635 432 Z" fill="#5e402f"/>
+
+  <!-- Night blossoms and leaves on branch -->
+  <g>
+    <ellipse cx="185" cy="382" rx="34" ry="18" transform="rotate(-24 185 382)" fill="#4c6f60"/>
+    <ellipse cx="230" cy="356" rx="28" ry="15" transform="rotate(-10 230 356)" fill="#5d8571"/>
+    <ellipse cx="672" cy="356" rx="34" ry="18" transform="rotate(-28 672 356)" fill="#4c6f60"/>
+    <ellipse cx="724" cy="322" rx="30" ry="15" transform="rotate(-14 724 322)" fill="#5d8571"/>
+    <ellipse cx="102" cy="465" rx="36" ry="18" transform="rotate(18 102 465)" fill="#47685b"/>
+    <ellipse cx="628" cy="456" rx="34" ry="17" transform="rotate(14 628 456)" fill="#47685b"/>
+
+    <!-- Soft pink blossoms -->
+    <g transform="translate(222 385)">
+      <circle cx="0" cy="-10" r="9" fill="#f7c8d0"/>
+      <circle cx="10" cy="-2" r="9" fill="#f7c8d0"/>
+      <circle cx="6" cy="9" r="9" fill="#f7c8d0"/>
+      <circle cx="-6" cy="9" r="9" fill="#f7c8d0"/>
+      <circle cx="-10" cy="-2" r="9" fill="#f7c8d0"/>
+      <circle cx="0" cy="0" r="6" fill="#fbd775"/>
+    </g>
+    <g transform="translate(652 382) scale(0.9)">
+      <circle cx="0" cy="-10" r="9" fill="#f7c8d0"/>
+      <circle cx="10" cy="-2" r="9" fill="#f7c8d0"/>
+      <circle cx="6" cy="9" r="9" fill="#f7c8d0"/>
+      <circle cx="-6" cy="9" r="9" fill="#f7c8d0"/>
+      <circle cx="-10" cy="-2" r="9" fill="#f7c8d0"/>
+      <circle cx="0" cy="0" r="6" fill="#fbd775"/>
+    </g>
+  </g>
+
+  <!-- Owl silhouette & wings -->
+  <g>
+    <!-- Little ear tufts -->
+    <path d="M336 206 L310 156 Q336 164 366 184 Z" fill="#8b6043"/>
+    <path d="M464 206 L490 156 Q464 164 434 184 Z" fill="#8b6043"/>
+
+    <!-- Round cozy owl body -->
+    <ellipse cx="400" cy="316" rx="116" ry="126" fill="url(#owlBody)"/>
+
+    <!-- Folded wings -->
+    <path d="M294 282 C264 328 274 396 318 416 C322 368 320 318 294 282 Z" fill="#7c5439"/>
+    <path d="M506 282 C536 328 526 396 482 416 C478 368 480 318 506 282 Z" fill="#7c5439"/>
+
+    <!-- Cream belly with soft feather scallops -->
+    <ellipse cx="400" cy="356" rx="74" ry="76" fill="url(#owlBelly)"/>
+    <g fill="none" stroke="#c39c76" stroke-width="4" stroke-linecap="round" opacity="0.65">
+      <path d="M362 332 Q374 344 386 332"/>
+      <path d="M414 332 Q426 344 438 332"/>
+      <path d="M388 358 Q400 370 412 358"/>
+      <path d="M356 382 Q368 394 380 382"/>
+      <path d="M420 382 Q432 394 444 382"/>
+    </g>
+
+    <!-- Facial disc -->
+    <circle cx="358" cy="264" r="46" fill="#f7ebd8"/>
+    <circle cx="442" cy="264" r="46" fill="#f7ebd8"/>
+
+    <!-- Big expressive amber eyes -->
+    <circle cx="358" cy="264" r="28" fill="#f3c15b"/>
+    <circle cx="358" cy="264" r="19" fill="#251d1a"/>
+    <circle cx="351" cy="256" r="6.5" fill="#ffffff"/>
+    <circle cx="365" cy="272" r="3" fill="#ffffff" opacity="0.7"/>
+
+    <circle cx="442" cy="264" r="28" fill="#f3c15b"/>
+    <circle cx="442" cy="264" r="19" fill="#251d1a"/>
+    <circle cx="435" cy="256" r="6.5" fill="#ffffff"/>
+    <circle cx="449" cy="272" r="3" fill="#ffffff" opacity="0.7"/>
+
+    <!-- Warm rosy cheeks -->
+    <ellipse cx="326" cy="296" rx="13" ry="8" fill="#eba095" opacity="0.5"/>
+    <ellipse cx="474" cy="296" rx="13" ry="8" fill="#eba095" opacity="0.5"/>
+
+    <!-- Cute golden beak -->
+    <path d="M388 282 L412 282 L400 306 Z" fill="#f2a649"/>
+
+    <!-- Little feet gripping branch -->
+    <g fill="#e69e47">
+      <rect x="356" y="422" width="12" height="24" rx="6"/>
+      <rect x="370" y="422" width="12" height="24" rx="6"/>
+      <rect x="418" y="422" width="12" height="24" rx="6"/>
+      <rect x="432" y="422" width="12" height="24" rx="6"/>
+    </g>
+  </g>
+</svg>
