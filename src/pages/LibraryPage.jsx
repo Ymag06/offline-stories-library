@@ -6,9 +6,9 @@ import { categories, mainCategories, stories } from '../data/stories.js'
 import { suppliedStoryCards, toSuppliedStoryCard } from '../data/suppliedStoryCards.js'
 
 const mainCategoryColors = [
-  'bg-[#dcecff] text-[#244d85] dark:bg-[#243c5e] dark:text-[#d7e7ff]',
-  'bg-[#dbf1d6] text-[#315d3d] dark:bg-[#294633] dark:text-[#d9efdc]',
-  'bg-[#ffe1d5] text-[#804535] dark:bg-[#54392f] dark:text-[#ffe2d8]',
+  'bg-[#dcecff] text-[#244d85] warm:bg-[#FFF8E9] warm:text-[#3E3226] dark:bg-[#243c5e] dark:text-[#d7e7ff]',
+  'bg-[#dbf1d6] text-[#315d3d] warm:bg-[#FFF8E9] warm:text-[#3E3226] dark:bg-[#294633] dark:text-[#d9efdc]',
+  'bg-[#ffe1d5] text-[#804535] warm:bg-[#FFF8E9] warm:text-[#3E3226] dark:bg-[#54392f] dark:text-[#ffe2d8]',
 ]
 
 export default function LibraryPage({ text, language, initialMainCategory = 'stories', onChooseStory }) {
@@ -41,7 +41,7 @@ export default function LibraryPage({ text, language, initialMainCategory = 'sto
         </div>
       </div>
 
-      <label className="mb-[22px] flex h-[52px] w-full max-w-[520px] items-center gap-[11px] rounded-2xl border border-ink/12 bg-card px-[15px] text-[#7b8b82] shadow-[0_3px_10px_rgba(35,51,77,0.05)] transition-[border-color,box-shadow] duration-150 focus-within:border-[#315fce] focus-within:ring-2 focus-within:ring-[#315fce]/20 dark:border-line dark:text-muted dark:focus-within:border-[#83a9ff] dark:focus-within:ring-[#83a9ff]/20">
+      <label className="mb-[22px] flex h-[52px] w-full max-w-[520px] items-center gap-[11px] rounded-2xl border border-ink/12 bg-card px-[15px] text-[#7b8b82] shadow-[0_3px_10px_rgba(35,51,77,0.05)] transition-[border-color,box-shadow] duration-150 focus-within:border-[#315fce] focus-within:ring-2 focus-within:ring-[#315fce]/20 warm:border-[#D9BC83] warm:bg-[#FFF8E9] warm:text-[#85745F] warm:focus-within:border-[#C7AA63] warm:focus-within:ring-[#E8D39A]/50 dark:border-line dark:text-muted dark:focus-within:border-[#83a9ff] dark:focus-within:ring-[#83a9ff]/20">
         <SearchIcon className="size-5 text-[#5b6f8e] dark:text-[#9eb0cc]" />
         <span className="sr-only">{text.searchTitle}</span>
         <input
@@ -68,7 +68,7 @@ export default function LibraryPage({ text, language, initialMainCategory = 'sto
             const selected = activeMainCategory === category.id
             return (
               <button
-                className={`flex min-h-[88px] cursor-pointer items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left transition-[transform,box-shadow] hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${mainCategoryColors[index]} ${selected ? 'border-current shadow-[0_4px_0_rgba(35,51,77,0.14)]' : 'border-transparent opacity-80 hover:opacity-100'}`}
+                className={`flex min-h-[88px] cursor-pointer items-center gap-3 rounded-2xl border-2 px-4 py-3 text-left transition-[transform,box-shadow] hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${mainCategoryColors[index]} ${selected ? 'border-current shadow-[0_4px_0_rgba(35,51,77,0.14)] warm:border-[#A5C096] warm:bg-[#D4E4C8] warm:shadow-[0_4px_0_#A5C096]' : 'border-transparent opacity-80 hover:opacity-100 warm:border-[#D9BC83] warm:opacity-100 warm:hover:bg-[#F0DFAE]'}`}
                 key={category.id}
                 type="button"
                 onClick={() => {
@@ -94,7 +94,7 @@ export default function LibraryPage({ text, language, initialMainCategory = 'sto
         </h2>
         <div className="flex flex-wrap gap-2" role="group" aria-label={text.subcategoriesLabel}>
           <button
-            className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-[13px] font-bold transition-colors hover:border-selected-bg hover:bg-selected-bg hover:text-selected-ink dark:border-line dark:bg-[#202b25] dark:text-[#d3ddd6] ${activeSubcategory === 'all' ? 'border-selected-bg bg-selected-bg text-selected-ink' : 'border-ink/12 bg-[rgba(255,254,249,0.55)] text-[#53685d]'}`}
+            className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-[13px] font-bold transition-colors hover:border-selected-bg hover:bg-selected-bg hover:text-selected-ink dark:border-line dark:bg-[#202b25] dark:text-[#d3ddd6] ${activeSubcategory === 'all' ? 'border-selected-bg bg-selected-bg text-selected-ink warm:border-[#A5C096]' : 'border-ink/12 bg-[rgba(255,254,249,0.55)] text-[#53685d] warm:border-[#D9BC83] warm:bg-[#FFF8E9] warm:text-[#3E3226]'}`}
             type="button"
             onClick={() => setActiveSubcategory('all')}
             aria-pressed={activeSubcategory === 'all'}
@@ -106,7 +106,7 @@ export default function LibraryPage({ text, language, initialMainCategory = 'sto
             const selected = activeSubcategory === category.id
             return (
               <button
-                className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-[13px] font-bold transition-colors hover:border-selected-bg hover:bg-selected-bg hover:text-selected-ink dark:border-line dark:bg-[#202b25] dark:text-[#d3ddd6] ${selected ? 'border-selected-bg bg-selected-bg text-selected-ink' : 'border-ink/12 bg-[rgba(255,254,249,0.55)] text-[#53685d]'}`}
+                className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-[13px] font-bold transition-colors hover:border-selected-bg hover:bg-selected-bg hover:text-selected-ink dark:border-line dark:bg-[#202b25] dark:text-[#d3ddd6] ${selected ? 'border-selected-bg bg-selected-bg text-selected-ink warm:border-[#A5C096]' : 'border-ink/12 bg-[rgba(255,254,249,0.55)] text-[#53685d] warm:border-[#D9BC83] warm:bg-[#FFF8E9] warm:text-[#3E3226]'}`}
                 key={category.id}
                 type="button"
                 onClick={() => setActiveSubcategory(category.id)}

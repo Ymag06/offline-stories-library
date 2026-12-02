@@ -197,8 +197,8 @@ export default function RecordedAudioControls({
   const unavailable = status === "error";
 
   return (
-    <section
-      className="mt-3 rounded-[20px] border border-[#dfcfb9] bg-[#fffaf2] px-4 py-3.5 text-[#2c221b] shadow-[0_8px_22px_rgba(62,45,31,0.08)] dark:border-line dark:bg-[#1e273c] dark:text-[#eef3ff] max-compact:px-3 max-compact:py-3"
+      <section
+      className="mt-3 rounded-[20px] border border-[#dfcfb9] bg-[#fffaf2] px-4 py-3.5 text-[#2c221b] shadow-[0_8px_22px_rgba(62,45,31,0.08)] warm:border-[#D9BC83] warm:bg-[#FFF8E9] warm:text-[#3E3226] dark:border-line dark:bg-[#1e273c] dark:text-[#eef3ff] max-compact:px-3 max-compact:py-3"
       aria-label={labels.listenControls}
     >
       <audio
@@ -233,7 +233,7 @@ export default function RecordedAudioControls({
         <div className="flex min-w-0 items-center gap-3">
           {!unavailable && status !== "loading" && (
             <button
-              className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-[#315fce] px-5 text-sm font-extrabold text-white shadow-[0_4px_0_#224499,0_8px_16px_rgba(49,95,206,0.24)] transition-[transform,background,box-shadow] hover:-translate-y-0.5 hover:bg-[#264eaf] active:translate-y-0.5 active:shadow-none dark:bg-[#416fda] dark:shadow-[0_4px_0_#274999] dark:hover:bg-[#527fe6]"
+              className="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-[#315fce] px-5 text-sm font-extrabold text-white shadow-[0_4px_0_#224499,0_8px_16px_rgba(49,95,206,0.24)] transition-[transform,background,box-shadow] hover:-translate-y-0.5 hover:bg-[#264eaf] active:translate-y-0.5 active:shadow-none warm:bg-[#E8D39A] warm:text-[#3E3226] warm:shadow-[0_4px_0_#C7AA63] warm:hover:bg-[#DFC684] dark:bg-[#416fda] dark:shadow-[0_4px_0_#274999] dark:hover:bg-[#527fe6]"
               type="button"
               onClick={togglePlayback}
               aria-label={
@@ -315,7 +315,7 @@ export default function RecordedAudioControls({
                 {labels.recordingPositionSlider}
               </label>
               <input
-                className="m-0 block min-h-7 w-full cursor-pointer accent-[#315fce] focus-visible:outline-2 focus-visible:outline-focus disabled:cursor-wait dark:accent-[#83a9ff]"
+                className="m-0 block min-h-7 w-full cursor-pointer accent-[#315fce] focus-visible:outline-2 focus-visible:outline-focus disabled:cursor-wait warm:accent-[#C7AA63] dark:accent-[#83a9ff]"
                 id="recorded-audio-position"
                 type="range"
                 min="0"

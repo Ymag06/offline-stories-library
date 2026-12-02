@@ -12,14 +12,14 @@ const storyParts = [
   { id: 'middle', title: 'middle', guide: 'middleGuide', placeholder: 'middlePlaceholder' },
   { id: 'ending', title: 'ending', guide: 'endingGuide', placeholder: 'endingPlaceholder' },
 ]
-const eyebrowClasses = 'inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#577065] dark:text-[#b7cbbd]'
+const eyebrowClasses = 'inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#577065] warm:text-[#85745F] dark:text-[#b7cbbd]'
 const headingTitleClasses = 'mt-[6px] mb-1 font-story text-[clamp(26px,3vw,36px)] font-medium leading-[1.2] tracking-[-0.035em] text-green-dark max-compact:text-[28px]'
-const storyIconButtonClasses = 'inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl border border-[#d6e0f0] bg-white px-3 py-1.5 text-xs font-bold text-[#3d5275] shadow-[0_2px_0_rgba(38,65,120,0.08)] transition-[transform,background,border-color] hover:-translate-y-px hover:border-[#315fce]/40 hover:bg-[#f4f8ff] active:translate-y-px active:shadow-none dark:border-line dark:bg-[#253048] dark:text-[#d4e0f7]'
+const storyIconButtonClasses = 'inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl border border-[#d6e0f0] bg-white px-3 py-1.5 text-xs font-bold text-[#3d5275] shadow-[0_2px_0_rgba(38,65,120,0.08)] transition-[transform,background,border-color] hover:-translate-y-px hover:border-[#315fce]/40 hover:bg-[#f4f8ff] active:translate-y-px active:shadow-none warm:border-[#D9BC83] warm:bg-[#FFF8E9] warm:text-[#3E3226] warm:hover:border-[#C7AA63] warm:hover:bg-[#F0DFAE] dark:border-line dark:bg-[#253048] dark:text-[#d4e0f7]'
 const storyDeleteButtonClasses = 'text-[#9b5748] dark:text-[#ffc5b5]'
 const storyFieldClasses = 'grid content-start gap-[7px] text-xs font-[750] text-ink'
-const storyFieldControlClasses = 'w-full min-h-[46px] rounded-xl border border-[rgba(28,48,43,0.16)] bg-white px-[13px] py-[10px] text-[12px] font-medium text-ink focus:border-[#6d9b78] focus:outline-[3px] focus:outline-[rgba(98,147,111,0.2)] dark:border-line dark:bg-[#18211c]'
-const storyPartFieldClasses = 'grid grid-cols-[31px_minmax(0,1fr)] items-start gap-x-[11px] rounded-2xl border border-[rgba(28,48,43,0.09)] bg-[#fffefa] p-4 dark:border-line dark:bg-[#18211c] max-compact:grid-cols-[26px_minmax(0,1fr)] max-compact:gap-x-2 max-compact:p-3'
-const storyTextareaClasses = 'col-start-2 min-h-[145px] w-full resize-y rounded-xl border border-[rgba(28,48,43,0.14)] bg-white p-[13px] text-sm leading-[1.8] text-[#293d32] placeholder:text-[#a1aaa3] focus:border-[#6d9b78] focus:outline-[3px] focus:outline-[rgba(98,147,111,0.2)] dark:border-line dark:bg-[#18211c] dark:text-ink dark:placeholder:text-[#95a59a] max-compact:min-h-32'
+const storyFieldControlClasses = 'w-full min-h-[46px] rounded-xl border border-[rgba(28,48,43,0.16)] bg-white px-[13px] py-[10px] text-[12px] font-medium text-ink focus:border-[#6d9b78] focus:outline-[3px] focus:outline-[rgba(98,147,111,0.2)] warm:border-[#D9BC83] warm:bg-[#FFF8E9] warm:text-[#2B2623] warm:focus:border-[#C7AA63] warm:focus:outline-[#E8D39A]/50 dark:border-line dark:bg-[#18211c]'
+const storyPartFieldClasses = 'grid grid-cols-[31px_minmax(0,1fr)] items-start gap-x-[11px] rounded-2xl border border-[rgba(28,48,43,0.09)] bg-[#fffefa] p-4 warm:border-[#D9BC83] warm:bg-[#F5E6C8]/65 dark:border-line dark:bg-[#18211c] max-compact:grid-cols-[26px_minmax(0,1fr)] max-compact:gap-x-2 max-compact:p-3'
+const storyTextareaClasses = 'col-start-2 min-h-[145px] w-full resize-y rounded-xl border border-[rgba(28,48,43,0.14)] bg-white p-[13px] text-sm leading-[1.8] text-[#293d32] placeholder:text-[#a1aaa3] focus:border-[#6d9b78] focus:outline-[3px] focus:outline-[rgba(98,147,111,0.2)] warm:border-[#D9BC83] warm:bg-[#FFF8E9] warm:text-[#2B2623] warm:placeholder:text-[#85745F] warm:focus:border-[#C7AA63] warm:focus:outline-[#E8D39A]/50 dark:border-line dark:bg-[#18211c] dark:text-ink dark:placeholder:text-[#95a59a] max-compact:min-h-32'
 const storyErrorClasses = 'my-[13px] rounded-xl bg-[#f9e8e2] px-[14px] py-[11px] text-xs leading-[1.5] text-[#934b3d] dark:bg-[#4b2d27] dark:text-[#ffd9cc]'
 
 function createDraft(language) {
@@ -231,7 +231,7 @@ export default function MyStoriesPage({ text, language, onChooseStory }) {
           <div className="grid gap-[14px]">
             {storyParts.map((part, index) => (
               <label className={storyPartFieldClasses} key={part.id}>
-                <span className="row-span-3 grid size-[29px] place-items-center rounded-[10px] bg-[#e8f0e2] text-xs font-extrabold text-[#426c50] dark:bg-[#304537] dark:text-[#d6ead9] max-compact:size-[25px]" aria-hidden="true">{index + 1}</span>
+                <span className="row-span-3 grid size-[29px] place-items-center rounded-[10px] bg-[#e8f0e2] text-xs font-extrabold text-[#426c50] warm:bg-[#D4E4C8] warm:text-[#3E3226] dark:bg-[#304537] dark:text-[#d6ead9] max-compact:size-[25px]" aria-hidden="true">{index + 1}</span>
                 <span className="mt-px mb-[3px] font-story text-base font-bold text-green-dark">{text[part.title]}</span>
                 <span className="mb-[11px] text-xs leading-[1.5] text-[#718078] dark:text-[#b8c5bd]">{text[part.guide]}</span>
                 <textarea
@@ -262,8 +262,8 @@ export default function MyStoriesPage({ text, language, onChooseStory }) {
       ) : status === 'error' ? (
         <p className={storyErrorClasses} role="alert">{text.storyLoadError}</p>
       ) : stories.length === 0 && !editorOpen ? (
-        <div className="mx-auto my-6 grid max-w-[560px] justify-items-center gap-[11px] rounded-[22px] border border-dashed border-ink/20 bg-[rgba(255,254,250,0.75)] px-6 py-[37px] text-center dark:border-line dark:bg-[rgba(32,43,37,0.85)]">
-          <span className="grid size-[58px] place-items-center rounded-[18px] bg-[#e6eeff] text-[#315fce] dark:bg-[#2a3b61] dark:text-[#dce6ff]" aria-hidden="true"><FeatherPenIcon className="size-7" /></span>
+        <div className="mx-auto my-6 grid max-w-[560px] justify-items-center gap-[11px] rounded-[22px] border border-dashed border-ink/20 bg-[rgba(255,254,250,0.75)] px-6 py-[37px] text-center warm:border-[#D9BC83] warm:bg-[#FFF8E9] dark:border-line dark:bg-[rgba(32,43,37,0.85)]">
+          <span className="grid size-[58px] place-items-center rounded-[18px] bg-[#e6eeff] text-[#315fce] warm:bg-[#D4E4C8] warm:text-[#3E3226] dark:bg-[#2a3b61] dark:text-[#dce6ff]" aria-hidden="true"><FeatherPenIcon className="size-7" /></span>
           <h2 className="mt-1 font-story text-[22px] text-green-dark">{text.emptyStoriesTitle}</h2>
           <p className="mb-[7px] max-w-[440px] text-[13px] leading-[1.7] text-muted">{text.emptyStoriesText}</p>
           <button className={primaryButtonClasses} type="button" onClick={startNewStory}><PlusIcon className="size-4" />{text.createFirstStory}</button>

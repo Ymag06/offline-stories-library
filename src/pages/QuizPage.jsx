@@ -36,7 +36,7 @@ export default function QuizPage({ text, language, onStartQuiz }) {
           return (
             <ScrollReveal key={story.id} className="h-full" delay={Math.min(index * 70, 350)}>
               <article
-                className="group flex h-full min-w-0 cursor-pointer flex-col overflow-hidden rounded-[8px] border-[5px] border-white bg-card shadow-[0_9px_20px_rgba(41,56,81,0.16)] transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(44,57,47,0.18)] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-focus active:scale-[0.99] dark:border-line"
+                className="group flex h-full min-w-0 cursor-pointer flex-col overflow-hidden rounded-[12px] border-[4px] border-white bg-card shadow-[0_9px_20px_rgba(41,56,81,0.16)] transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(44,57,47,0.18)] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-focus active:scale-[0.99] warm:border-2 warm:border-[#D9BC83] warm:bg-[#FFF8E9] warm:shadow-[0_8px_20px_rgba(133,116,95,0.14)] dark:border-line"
                 role="button"
                 tabIndex={0}
                 aria-label={`${text.startQuiz}: ${title}`}
@@ -58,24 +58,24 @@ export default function QuizPage({ text, language, onStartQuiz }) {
                   ) : (
                     <span className="text-[64px]" aria-hidden="true">{story.icon}</span>
                   )}
-                  <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-extrabold text-[#355744] max-compact:left-2 max-compact:top-2 max-compact:px-2 max-compact:text-[10px]">
+                  <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-extrabold text-[#355744] warm:bg-[#D4E4C8] warm:text-[#3E3226] max-compact:left-2 max-compact:top-2 max-compact:px-2 max-compact:text-[10px]">
                     {category?.label[language]}
                   </span>
                 </div>
                 <div className="flex flex-1 flex-col p-4 max-compact:p-3">
-                  <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#ece8ff] px-2.5 py-1 text-[11px] font-extrabold leading-none text-[#4c34a6] dark:bg-[#312952] dark:text-[#d8ceff]">
+                  <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#ece8ff] px-2.5 py-1 text-[11px] font-extrabold leading-none text-[#4c34a6] warm:bg-[#D4E4C8] warm:text-[#3E3226] dark:bg-[#312952] dark:text-[#d8ceff]">
                     <HelpCircleIcon className="size-3.5" />
                     {text.quizQuestionCount.replace('{count}', String(questions.length))}
                   </span>
-                  <h2 className="mt-2.5 mb-1.5 min-h-[46px] font-story text-[18px] font-bold leading-[1.25] text-[#263755] dark:text-green-dark max-compact:min-h-[38px] max-compact:text-[15px]">
+                  <h2 className="mt-2.5 mb-1.5 min-h-[46px] font-story text-[18px] font-bold leading-[1.25] text-[#263755] warm:text-[#3E3226] dark:text-green-dark max-compact:min-h-[38px] max-compact:text-[15px]">
                     {title}
                   </h2>
                   {description && (
-                    <p className="m-0 mb-3.5 line-clamp-2 min-h-[36px] text-[13px] leading-[1.5] text-[#64746b] dark:text-[#b8c5bd] max-compact:mb-2.5 max-compact:min-h-0 max-compact:text-[12px]">
+                    <p className="m-0 mb-3.5 line-clamp-2 min-h-[36px] text-[13px] leading-[1.5] text-[#64746b] warm:text-[#85745F] dark:text-[#b8c5bd] max-compact:mb-2.5 max-compact:min-h-0 max-compact:text-[12px]">
                       {description}
                     </p>
                   )}
-                  <span className="mt-auto inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-2xl bg-[#315fce] px-3 py-2.5 text-[13px] font-extrabold leading-none text-white shadow-[0_3px_0_#224499] transition-[transform,background,box-shadow] group-hover:-translate-y-px group-hover:bg-[#2751b8] group-hover:shadow-[0_4px_0_#224499] group-active:translate-y-px group-active:shadow-none dark:bg-[#416fda] dark:group-hover:bg-[#527fe6] max-compact:min-h-10 max-compact:text-xs">
+                  <span className="mt-auto inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-2xl bg-[#315fce] px-3 py-2.5 text-[13px] font-extrabold leading-none text-white shadow-[0_3px_0_#224499] transition-[transform,background,box-shadow] group-hover:-translate-y-px group-hover:bg-[#2751b8] group-hover:shadow-[0_4px_0_#224499] group-active:translate-y-px group-active:shadow-none warm:bg-[#E8D39A] warm:text-[#3E3226] warm:shadow-[0_3px_0_#C7AA63] warm:group-hover:bg-[#DFC684] dark:bg-[#416fda] dark:group-hover:bg-[#527fe6] max-compact:min-h-10 max-compact:text-xs">
                     {text.startQuiz}
                     <ArrowRightIcon className="size-4 transition-transform duration-150 group-hover:translate-x-0.5" />
                   </span>

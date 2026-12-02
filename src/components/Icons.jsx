@@ -254,3 +254,14 @@ export function ScrollIcon({ className = 'size-4' }) {
     </SvgIcon>
   )
 }
+
+export function SlidersIcon({ className = 'size-5' }) {
+  return (
+    <SvgIcon className={className}>
+      <path d="M4 7h4M12 7h8M4 12h10M18 12h2M4 17h6M14 17h6" />
+      <circle cx="10" cy="7" r="2" fill="currentColor" fillOpacity="0.22" />
+      <circle cx="16" cy="12" r="2" fill="currentColor" fillOpacity="0.22" />
+      <circle cx="12" cy="17" r="2" fill="currentColor" fillOpacity="0.22" />
+    </SvgIcon>
+  )
+}
