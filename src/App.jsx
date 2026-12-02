@@ -7,6 +7,7 @@ import MyStoriesPage from './pages/MyStoriesPage.jsx'
 import ProgressPage from './pages/ProgressPage.jsx'
 import ReaderPage from './pages/ReaderPage.jsx'
 import ChallengePage from './pages/ChallengePage.jsx'
+import QuizPage from './pages/QuizPage.jsx'
 import StoryModeDialog from './components/StoryModeDialog.jsx'
 import { readProfileNickname, saveProfileNickname } from './lib/localProfile.js'
 import { messages } from './i18n.js'
@@ -128,6 +129,15 @@ export default function App() {
     navigate('library')
   }
 
+  const startStoryQuiz = (story) => {
+    closeProfileMenu()
+    window.speechSynthesis?.cancel()
+    setReaderMode('challenge')
+    setSelectedStory(story)
+    setPendingStory(null)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   const contentSection = section
 
   return (
@@ -161,10 +171,12 @@ export default function App() {
             <HomePage text={text} language={language} onNavigate={navigate} onChooseStory={openStoryChoice} onChooseMainCategory={chooseMainCategory} />
           ) : contentSection === 'library' ? (
             <LibraryPage text={text} language={language} initialMainCategory={libraryMainCategory} onChooseStory={openStoryChoice} />
+          ) : contentSection === 'quiz' ? (
+            <QuizPage text={text} language={language} onStartQuiz={startStoryQuiz} />
           ) : contentSection === 'myStories' ? (
             <MyStoriesPage text={text} language={language} onChooseStory={openStoryChoice} />
           ) : contentSection === 'progress' ? (
-            <ProgressPage text={text} language={language} onContinueStory={openStoryChoice} />
+            <ProgressPage text={text} language={language} onContinueStory={openStoryChoice} onExplore={() => navigate('library')} />
           ) : null}
 
           <PageFooter text={text} onBlue={contentSection === 'home' && !selectedStory} />

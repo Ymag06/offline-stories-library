@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ChevronLeftIcon } from "../components/Icons.jsx";
 import { getStoryChallenge } from "../data/storyChallenges/index.js";
 import {
   awardChallengeQuestionPoints,
@@ -75,12 +76,12 @@ export default function ChallengePage({ story, language, text, onBack }) {
     <section className="mx-auto flex min-h-[min(760px,calc(100svh-140px))] w-full max-w-[560px] flex-col px-1 pb-4 pt-2 text-[#2c2940] dark:text-[#f3efff] max-compact:min-h-[calc(100svh-160px)] max-compact:px-0">
       <header className="mb-4 flex items-center gap-3">
         <button
-          className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-white text-[26px] text-[#302d42] shadow-sm transition hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7547f5] dark:bg-[#282536] dark:text-white"
+          className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border border-[#d6e0f0] bg-white text-[#302d42] shadow-[0_3px_0_rgba(38,65,120,0.1)] transition-[transform,background] hover:-translate-y-px hover:bg-[#f2f6ff] active:translate-y-px active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7547f5] dark:border-line dark:bg-[#282536] dark:text-white"
           type="button"
           onClick={onBack}
-          aria-label={text.backToStories}
+          aria-label={text.backToQuizzes}
         >
-          <span aria-hidden="true">‹</span>
+          <ChevronLeftIcon className="size-5" />
         </button>
         <div className="min-w-0 flex-1 text-center text-sm font-extrabold">
           {finished
@@ -207,7 +208,7 @@ export default function ChallengePage({ story, language, text, onBack }) {
               type="button"
               onClick={onBack}
             >
-              {text.backToStories}
+              {text.backToQuizzes}
             </button>
           </div>
         ) : (

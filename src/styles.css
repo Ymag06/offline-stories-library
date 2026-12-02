@@ -19,8 +19,8 @@
   --color-coral: var(--coral);
   --color-yellow: var(--yellow);
   --color-focus: #ef8a4c;
-  --font-sans: "Noto Sans Myanmar", "Myanmar Text", "Pyidaungsu", "Nirmala UI", system-ui, sans-serif;
-  --font-story: Georgia, "Noto Serif Myanmar", "Myanmar Text", "Pyidaungsu", serif;
+  --font-sans: "Nunito", "Noto Sans Myanmar", system-ui, -apple-system, "Segoe UI", "Myanmar Text", "Pyidaungsu", sans-serif;
+  --font-story: "Fredoka", "Noto Sans Myanmar", "Nunito", system-ui, "Myanmar Text", "Pyidaungsu", sans-serif;
   --breakpoint-compact: 35rem;
   --breakpoint-tablet: 50rem;
   --breakpoint-wide: 65.625rem;
@@ -30,8 +30,8 @@
   /* Prevent Chromium's optional Auto Dark Theme from recoloring our authored light palette. */
   color-scheme: only light;
   font-family:
-    "Noto Sans Myanmar", "Myanmar Text", "Pyidaungsu", "Nirmala UI", system-ui,
-    sans-serif;
+    "Nunito", "Noto Sans Myanmar", system-ui, -apple-system, "Segoe UI",
+    "Myanmar Text", "Pyidaungsu", sans-serif;
   color: #1c302b;
   background: #f4f7fc;
   font-synthesis: none;
@@ -73,11 +73,11 @@ body {
   button {
     color: inherit;
   }
-}
-button:focus-visible,
-input:focus-visible {
-  outline: 3px solid #ef8a4c;
-  outline-offset: 3px;
+  button:focus-visible,
+  input:focus-visible {
+    outline: 3px solid #ef8a4c;
+    outline-offset: 3px;
+  }
 }
 button:active:not(:disabled) {
   scale: 0.97;

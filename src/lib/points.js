@@ -2,6 +2,7 @@ import { openLocalDatabase, POINTS_STORE } from './localDatabase.js'
 
 export const STORY_COMPLETION_POINTS = 10
 export const CHALLENGE_QUESTION_POINTS = 2
+export const POINTS_UPDATED_EVENT = 'story-library-points-updated'
 
 const LEDGER_ID = 'points'
 
@@ -37,7 +38,14 @@ function awardPoints(awardId, points) {
       store.put(ledger)
     }
     request.onerror = () => transaction.abort()
-    transaction.oncomplete = () => resolve(result)
+    transaction.oncomplete = () => {
+      if (result?.awarded && typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent(POINTS_UPDATED_EVENT, {
+          detail: { totalPoints: result.totalPoints },
+        }))
+      }
+      resolve(result)
+    }
     transaction.onerror = () => reject(transaction.error || new Error('Could not save points.'))
     transaction.onabort = () => reject(transaction.error || new Error('Could not save points.'))
   }))

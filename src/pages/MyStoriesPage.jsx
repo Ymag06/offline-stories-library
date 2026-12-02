@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import AudioAvailabilityBadge from '../components/AudioAvailabilityBadge.jsx'
 import { primaryButtonClasses, secondaryButtonClasses, textButtonClasses } from '../components/buttonClasses.js'
+import { ArrowRightIcon, FeatherPenIcon, PlusIcon, SparklesIcon, TrashIcon } from '../components/Icons.jsx'
 import { getStoryArtClass } from '../components/storyArtClasses.js'
 import { getStoryCategory, storySubcategories } from '../data/stories.js'
 import { getStoryDescription } from '../lib/storyContent.js'
@@ -13,7 +14,7 @@ const storyParts = [
 ]
 const eyebrowClasses = 'inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#577065] dark:text-[#b7cbbd]'
 const headingTitleClasses = 'mt-[6px] mb-1 font-story text-[clamp(26px,3vw,36px)] font-medium leading-[1.2] tracking-[-0.035em] text-green-dark max-compact:text-[28px]'
-const storyIconButtonClasses = 'inline-flex min-h-[35px] cursor-pointer items-center rounded-[10px] border border-[rgba(28,48,43,0.12)] bg-transparent px-[9px] py-[6px] text-[11px] font-bold text-[#52695b] dark:border-line dark:text-[#d4e4d8]'
+const storyIconButtonClasses = 'inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-xl border border-[#d6e0f0] bg-white px-3 py-1.5 text-xs font-bold text-[#3d5275] shadow-[0_2px_0_rgba(38,65,120,0.08)] transition-[transform,background,border-color] hover:-translate-y-px hover:border-[#315fce]/40 hover:bg-[#f4f8ff] active:translate-y-px active:shadow-none dark:border-line dark:bg-[#253048] dark:text-[#d4e0f7]'
 const storyDeleteButtonClasses = 'text-[#9b5748] dark:text-[#ffc5b5]'
 const storyFieldClasses = 'grid content-start gap-[7px] text-xs font-[750] text-ink'
 const storyFieldControlClasses = 'w-full min-h-[46px] rounded-xl border border-[rgba(28,48,43,0.16)] bg-white px-[13px] py-[10px] text-[12px] font-medium text-ink focus:border-[#6d9b78] focus:outline-[3px] focus:outline-[rgba(98,147,111,0.2)] dark:border-line dark:bg-[#18211c]'
@@ -168,7 +169,7 @@ export default function MyStoriesPage({ text, language, onChooseStory }) {
         </div>
         {!editorOpen && (
           <button className={`${primaryButtonClasses} mt-4 shrink-0 max-compact:mt-0`} type="button" onClick={startNewStory}>
-            <span className="text-[17px] leading-none" aria-hidden="true">＋</span> {text.createStory}
+            <PlusIcon className="size-4" /> {text.createStory}
           </button>
         )}
       </div>
@@ -225,7 +226,7 @@ export default function MyStoriesPage({ text, language, onChooseStory }) {
 
           <div className="flex items-center justify-between gap-5 border-t border-ink/10 pt-5 pb-4 dark:border-line">
             <div><h3 className="mb-[5px] font-story text-[19px] text-green-dark">{text.outlineTitle}</h3><p className="m-0 max-w-[690px] text-[13px] leading-[1.65] text-muted">{text.outlineHelp}</p></div>
-            <span className="text-[27px] text-[#d29a55]" aria-hidden="true">✦</span>
+            <SparklesIcon className="size-7 text-[#d29a55]" />
           </div>
           <div className="grid gap-[14px]">
             {storyParts.map((part, index) => (
@@ -262,10 +263,10 @@ export default function MyStoriesPage({ text, language, onChooseStory }) {
         <p className={storyErrorClasses} role="alert">{text.storyLoadError}</p>
       ) : stories.length === 0 && !editorOpen ? (
         <div className="mx-auto my-6 grid max-w-[560px] justify-items-center gap-[11px] rounded-[22px] border border-dashed border-ink/20 bg-[rgba(255,254,250,0.75)] px-6 py-[37px] text-center dark:border-line dark:bg-[rgba(32,43,37,0.85)]">
-          <span className="grid size-[58px] place-items-center rounded-[18px] bg-[#e7efe1] text-[31px] text-[#557c60] dark:bg-[#304537] dark:text-[#c5e6cb]" aria-hidden="true">✎</span>
+          <span className="grid size-[58px] place-items-center rounded-[18px] bg-[#e6eeff] text-[#315fce] dark:bg-[#2a3b61] dark:text-[#dce6ff]" aria-hidden="true"><FeatherPenIcon className="size-7" /></span>
           <h2 className="mt-1 font-story text-[22px] text-green-dark">{text.emptyStoriesTitle}</h2>
           <p className="mb-[7px] max-w-[440px] text-[13px] leading-[1.7] text-muted">{text.emptyStoriesText}</p>
-          <button className={secondaryButtonClasses} type="button" onClick={startNewStory}>{text.createFirstStory}</button>
+          <button className={primaryButtonClasses} type="button" onClick={startNewStory}><PlusIcon className="size-4" />{text.createFirstStory}</button>
         </div>
       ) : stories.length > 0 ? (
         <div className="mt-[21px] grid grid-cols-2 gap-4 max-tablet:grid-cols-1">
@@ -287,9 +288,9 @@ export default function MyStoriesPage({ text, language, onChooseStory }) {
                   <p className="mb-2 min-h-[38px] break-words text-xs leading-[1.6] text-muted dark:text-[#b8c5bd]">{story.description}</p>
                   <small className="text-[10px] font-bold text-[#849188] dark:text-[#b5c1b9]">{partCount} {partCount === 1 ? text.storyPartOne : text.storyPartMany}</small>
                   <div className="mt-3 flex flex-wrap items-center gap-[11px] max-compact:gap-[7px]">
-                    <button className={`${textButtonClasses} mr-auto max-compact:basis-full`} type="button" onClick={() => onChooseStory(story)}>{text.readYourStory} <span aria-hidden="true">→</span></button>
-                    <button className={storyIconButtonClasses} type="button" onClick={() => startEditing(story)} aria-label={`${text.editStory}: ${story.title}`}>{text.editStory}</button>
-                    <button className={`${storyIconButtonClasses} ${storyDeleteButtonClasses}`} type="button" onClick={() => { setDeleteId(story.id); setMessage('') }} aria-label={`${text.deleteStory}: ${story.title}`}>{text.deleteStory}</button>
+                    <button className={`${textButtonClasses} mr-auto max-compact:basis-full`} type="button" onClick={() => onChooseStory(story)}>{text.readYourStory} <ArrowRightIcon className="size-4" /></button>
+                    <button className={storyIconButtonClasses} type="button" onClick={() => startEditing(story)} aria-label={`${text.editStory}: ${story.title}`}><FeatherPenIcon className="size-3.5" />{text.editStory}</button>
+                    <button className={`${storyIconButtonClasses} ${storyDeleteButtonClasses}`} type="button" onClick={() => { setDeleteId(story.id); setMessage('') }} aria-label={`${text.deleteStory}: ${story.title}`}><TrashIcon className="size-3.5" />{text.deleteStory}</button>
                   </div>
                   {deleteId === story.id && (
                     <div className="mt-[13px] flex flex-wrap items-center gap-2 border-t border-[rgba(28,48,43,0.1)] pt-3 dark:border-line" role="group" aria-label={text.deleteStoryConfirm}>

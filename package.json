@@ -9,6 +9,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/fredoka": "^5.3.0",
+    "@fontsource/noto-sans-myanmar": "^5.3.0",
+    "@fontsource/nunito": "^5.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-pageflip": "2.0.3"

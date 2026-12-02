@@ -1,0 +1,256 @@
+function SvgIcon({ className = 'size-5', children, ...props }) {
+  return (
+    <svg
+      className={`block shrink-0 ${className}`}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...props}
+    >
+      {children}
+    </svg>
+  )
+}
+
+export function BookOpenIcon({ className = 'size-5' }) {
+  return (
+    <SvgIcon className={className}>
+      <path d="M2 6.5A2.5 2.5 0 0 1 4.5 4H10a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4.5A2.5 2.5 0 0 0 2 20.5V6.5Z" fill="currentColor" fillOpacity="0.16" />
+      <path d="M22 6.5A2.5 2.5 0 0 0 19.5 4H14a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5.5a2.5 2.5 0 0 1 2.5 2.5V6.5Z" fill="currentColor" fillOpacity="0.16" />
+    </SvgIcon>
+  )
+}
+
+export function FeatherPenIcon({ className = 'size-5' }) {
+  return (
+    <SvgIcon className={className}>
+      <path d="M16.862 3.487a2.5 2.5 0 1 1 3.536 3.536L8.5 18.92 4 20l1.08-4.5L16.862 3.487Z" fill="currentColor" fillOpacity="0.18" />
+      <path d="m14.5 5.85 3.535 3.535" />
+    </SvgIcon>
+  )
+}
+
+export function ClockBookIcon({ className = 'size-5' }) {
+  return (
+    <SvgIcon className={className}>
+      <circle cx="12" cy="12" r="9" fill="currentColor" fillOpacity="0.16" />
+      <path d="M12 7v5l3.2 2" />
+    </SvgIcon>
+  )
+}
+
+export function UserIcon({ className = 'size-5' }) {
+  return (
+    <SvgIcon className={className}>
+      <circle cx="12" cy="8.5" r="3.5" fill="currentColor" fillOpacity="0.18" />
+      <path d="M5 19.5c.8-3.4 3.5-5 7-5s6.2 1.6 7 5" fill="currentColor" fillOpacity="0.12" />
+    </SvgIcon>
+  )
+}
+
+export function SparklesIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z" fill="currentColor" fillOpacity="0.22" />
+      <path d="M19 3v3M20.5 4.5h-3M5 17v2.5M6.25 18.25h-2.5" />
+    </SvgIcon>
+  )
+}
+
+export function ChevronDownIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <path d="m6 9 6 6 6-6" />
+    </SvgIcon>
+  )
+}
+
+export function ChevronLeftIcon({ className = 'size-5' }) {
+  return (
+    <SvgIcon className={className}>
+      <path d="m15 18-6-6 6-6" />
+    </SvgIcon>
+  )
+}
+
+export function ChevronRightIcon({ className = 'size-5' }) {
+  return (
+    <SvgIcon className={className}>
+      <path d="m9 18 6-6-6-6" />
+    </SvgIcon>
+  )
+}
+
+export function ArrowLeftIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <path d="M19 12H5" />
+      <path d="m11 18-6-6 6-6" />
+    </SvgIcon>
+  )
+}
+
+export function ArrowRightIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <path d="M5 12h14" />
+      <path d="m13 6 6 6-6 6" />
+    </SvgIcon>
+  )
+}
+
+export function SearchIcon({ className = 'size-5' }) {
+  return (
+    <SvgIcon className={className}>
+      <circle cx="11" cy="11" r="7" fill="currentColor" fillOpacity="0.14" />
+      <path d="m20 20-3.8-3.8" />
+    </SvgIcon>
+  )
+}
+
+export function CloseIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <path d="M18 6 6 18M6 6l12 12" />
+    </SvgIcon>
+  )
+}
+
+export function SunIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <circle cx="12" cy="12" r="4" fill="currentColor" fillOpacity="0.22" />
+      <path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+    </SvgIcon>
+  )
+}
+
+export function MoonIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <path d="M20 14.5A8 8 0 0 1 9.5 4a8.2 8.2 0 1 0 10.5 10.5Z" fill="currentColor" fillOpacity="0.22" />
+    </SvgIcon>
+  )
+}
+
+export function SettingsIcon({ className = 'size-5' }) {
+  return (
+    <SvgIcon className={className}>
+      <circle cx="12" cy="12" r="3" fill="currentColor" fillOpacity="0.2" />
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+    </SvgIcon>
+  )
+}
+
+export function PlayIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <path d="M7 5.5v13l11-6.5-11-6.5Z" fill="currentColor" fillOpacity="0.24" />
+    </SvgIcon>
+  )
+}
+
+export function PauseIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor" fillOpacity="0.24" />
+      <rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor" fillOpacity="0.24" />
+    </SvgIcon>
+  )
+}
+
+export function RewindIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <path d="M11 7 5 12l6 5V7Z" fill="currentColor" fillOpacity="0.18" />
+      <path d="M19 7l-6 5 6 5V7Z" fill="currentColor" fillOpacity="0.18" />
+    </SvgIcon>
+  )
+}
+
+export function ForwardIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <path d="m13 7 6 5-6 5V7Z" fill="currentColor" fillOpacity="0.18" />
+      <path d="m5 7 6 5-6 5V7Z" fill="currentColor" fillOpacity="0.18" />
+    </SvgIcon>
+  )
+}
+
+export function HeadphonesIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <path d="M4 13a8 8 0 0 1 16 0" />
+      <rect x="3" y="13" width="4" height="6" rx="2" fill="currentColor" fillOpacity="0.22" />
+      <rect x="17" y="13" width="4" height="6" rx="2" fill="currentColor" fillOpacity="0.22" />
+    </SvgIcon>
+  )
+}
+
+export function VolumeOffIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <path d="M11 6 6.5 9.5H4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h2.5L11 18V6Z" fill="currentColor" fillOpacity="0.16" />
+      <path d="m16 9.5 5 5M21 9.5l-5 5" />
+    </SvgIcon>
+  )
+}
+
+export function CheckCircleIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <circle cx="12" cy="12" r="9" fill="currentColor" fillOpacity="0.18" />
+      <path d="m8.5 12.2 2.4 2.4 4.8-5.2" />
+    </SvgIcon>
+  )
+}
+
+export function HelpCircleIcon({ className = 'size-5' }) {
+  return (
+    <SvgIcon className={className}>
+      <circle cx="12" cy="12" r="9" fill="currentColor" fillOpacity="0.18" />
+      <path d="M9.4 9.3a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.1-2.6 3.5" />
+      <path d="M12 17h.01" />
+    </SvgIcon>
+  )
+}
+
+export function PlusIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <path d="M12 5v14M5 12h14" />
+    </SvgIcon>
+  )
+}
+
+export function TrashIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <path d="M4 7h16" />
+      <path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+      <path d="M6.5 7 7.5 19a2 2 0 0 0 2 1.8h5a2 2 0 0 0 2-1.8L17.5 7" fill="currentColor" fillOpacity="0.15" />
+    </SvgIcon>
+  )
+}
+
+export function PagesIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <rect x="3" y="5" width="8.5" height="14" rx="1.8" fill="currentColor" fillOpacity="0.16" />
+      <rect x="12.5" y="5" width="8.5" height="14" rx="1.8" fill="currentColor" fillOpacity="0.16" />
+    </SvgIcon>
+  )
+}
+
+export function ScrollIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <rect x="5" y="3.5" width="14" height="17" rx="2.5" fill="currentColor" fillOpacity="0.16" />
+      <path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4.5" />
+    </SvgIcon>
+  )
+}
