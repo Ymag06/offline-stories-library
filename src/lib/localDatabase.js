@@ -1,8 +1,9 @@
 const DATABASE_NAME = 'offline-story-library'
-const DATABASE_VERSION = 2
+const DATABASE_VERSION = 3
 
 export const PROGRESS_STORE = 'reading-progress'
 export const USER_STORIES_STORE = 'user-stories'
+export const POINTS_STORE = 'points-ledger'
 
 let databasePromise
 
@@ -22,6 +23,9 @@ export function openLocalDatabase() {
         }
         if (!database.objectStoreNames.contains(USER_STORIES_STORE)) {
           database.createObjectStore(USER_STORIES_STORE, { keyPath: 'id' })
+        }
+        if (!database.objectStoreNames.contains(POINTS_STORE)) {
+          database.createObjectStore(POINTS_STORE, { keyPath: 'id' })
         }
       }
 

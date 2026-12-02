@@ -14,6 +14,7 @@ import {
   getReadingProgress,
   saveReadingProgress,
 } from "../lib/readingProgress.js";
+import { awardStoryCompletionPoints, STORY_COMPLETION_POINTS } from "../lib/points.js";
 import {
   findTimingSegmentAtTime,
   mapTimingSegmentsToText,
@@ -421,6 +422,7 @@ export default function ReaderPage({
   const [progressLoaded, setProgressLoaded] = useState(false);
   const [loadedProgressKey, setLoadedProgressKey] = useState("");
   const [storageError, setStorageError] = useState(false);
+  const [completionPoints, setCompletionPoints] = useState(null);
   const [timingSegments, setTimingSegments] = useState([]);
   const [timingStatus, setTimingStatus] = useState("missing");
   const [seekRequest, setSeekRequest] = useState(null);
@@ -782,6 +784,28 @@ export default function ReaderPage({
     story.id,
     totalPages,
   ]);
+
+  useEffect(() => {
+    if (
+      !completed ||
+      !progressLoaded ||
+      loadedProgressKey !== progressKey ||
+      totalPages === 0
+    ) return undefined;
+
+    let active = true;
+    awardStoryCompletionPoints(story.id)
+      .then((result) => {
+        if (active) setCompletionPoints({ storyId: story.id, ...result });
+      })
+      .catch(() => {
+        if (active) setCompletionPoints({ storyId: story.id, error: true });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [completed, loadedProgressKey, progressKey, progressLoaded, story.id, totalPages]);
 
   useEffect(() => {
     setActiveMode(mode);
@@ -1437,10 +1461,17 @@ export default function ReaderPage({
               ? spreadEndPage === totalPages - 1
               : currentPage === totalPages - 1) && (
               <p
-                className="mt-[25px] mb-0 flex items-center gap-2 text-sm font-extrabold text-[#538061] dark:text-[#a6d9b0]"
+                className="mt-[25px] mb-0 flex flex-wrap items-center gap-2 text-sm font-extrabold text-[#538061] dark:text-[#a6d9b0]"
                 role="status"
               >
                 {"\u2726"} {text.readerComplete}
+                {completionPoints?.storyId === story.id && (
+                  <span className="ml-2 rounded-full bg-[#e7f4e8] px-3 py-1 text-xs dark:bg-[#243b2b]">
+                    {completionPoints.error
+                      ? text.pointsSaveError
+                      : `${completionPoints.awarded ? `${text.pointsEarned.replace("{points}", String(STORY_COMPLETION_POINTS))} · ` : ""}${text.pointsTotal.replace("{points}", String(completionPoints.totalPoints))}`}
+                  </span>
+                )}
               </p>
             )}
 
