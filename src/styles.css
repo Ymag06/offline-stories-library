@@ -2,6 +2,7 @@
 
 /* Shared design tokens for component-owned Tailwind classes. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant warm (&:where([data-theme="warm"], [data-theme="warm"] *));
 
 @theme inline {
   --color-ink: var(--ink);
@@ -106,6 +107,27 @@ button:active:not(:disabled) {
   78% { transform: translateY(0) scale(1) rotate(-0.2deg); }
   90% { transform: translateY(0) scale(1) rotate(0.1deg); }
   100% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+}
+
+/* Warm storybook theme (Ivory, Champagne, Soft Gold, Soft Sage, Dark Espresso). */
+:root[data-theme="warm"] {
+  color-scheme: only light;
+  color: #3e3226;
+  background: #f5e6c8;
+  --ink: #3e3226;
+  --muted: #85745f;
+  --green: #6b4e24;
+  --green-dark: #3e3226;
+  --cream: #f5e6c8;
+  --card: #fff8e9;
+  --soft-surface: #f0dfae;
+  --reader-paper: #fff8e9;
+  --reader-ink: #2b2623;
+  --line: #d9bc83;
+  --selected-bg: #d4e4c8;
+  --selected-ink: #3e3226;
+  --coral: #b35c44;
+  --yellow: #e8d39a;
 }
 
 /* High contrast dark palette. Covers, illustrations, and other decorative artwork retain their colors. */
