@@ -126,3 +126,11 @@ button:active:not(:disabled) {
   --selected-bg: #416fda;
   --selected-ink: #ffffff;
 }
+
+.reader-book-frame[data-reader-single-page="true"] [data-reader-page-illustration] {
+  object-fit: contain;
+}
+
+.reader-book-frame[data-reader-single-page="true"] [data-reader-page] {
+  border-radius: 18px;
+}

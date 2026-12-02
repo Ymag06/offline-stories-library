@@ -47,6 +47,7 @@ const bookClasses = [
 const bookPaperClasses =
   "relative min-w-0 border border-[rgba(130,100,75,0.2)] bg-[#fffaf2] dark:border-line dark:bg-reader-paper";
 const bookPageClasses = "min-h-0";
+const flipBookStyle = { height: "100%", width: "100%" };
 const sidebarGroupClasses =
   "grid gap-2 border-t border-[#e5d9ca] px-1 py-3 first:border-t-0 first:pt-0 dark:border-line max-compact:px-0.5 max-compact:py-[10px]";
 const sidebarLabelClasses = "text-[11px] font-extrabold text-muted";
@@ -55,6 +56,7 @@ const sidebarButtonClasses =
 
 const MAX_LINES_PER_PAGE = 4;
 const PAGINATION_FONT_SIZE = MAX_TEXT_SIZE * 16;
+const EMPTY_TIMING_SEGMENTS = Object.freeze([]);
 const SINGLE_PAGE_LAYOUT_QUERY = [
   "(max-width: 50rem)",
   "((pointer: coarse) and (orientation: portrait))",
@@ -191,10 +193,13 @@ function getInitialReaderTextWidth() {
   const singlePageLayout =
     typeof window.matchMedia === "function" &&
     window.matchMedia(SINGLE_PAGE_LAYOUT_QUERY).matches;
-  if (singlePageLayout) {
-    return Math.min(700, Math.max(180, viewportWidth - 44));
-  }
-  return Math.max(180, (Math.min(viewportWidth, 1440) - 25) / 2 - 56);
+  const initialBookSize = getReaderBookSize(
+    Math.max(180, viewportWidth - 48),
+    window.innerHeight,
+    singlePageLayout,
+  );
+  const textInset = Math.min(44, Math.max(22, viewportWidth * 0.07));
+  return Math.max(140, initialBookSize.pageWidth - textInset * 2);
 }
 
 function getIsSinglePageLayout() {
@@ -202,6 +207,43 @@ function getIsSinglePageLayout() {
     typeof window !== "undefined" &&
     typeof window.matchMedia === "function" &&
     window.matchMedia(SINGLE_PAGE_LAYOUT_QUERY).matches
+  );
+}
+
+function getReaderBookSize(availableWidth, viewportHeight, singlePageLayout) {
+  const design = singlePageLayout
+    ? { pageWidth: 430, pageHeight: 540, maxPageWidth: 600, maxPageHeight: 540 }
+    : { pageWidth: 620, pageHeight: 610, maxPageWidth: 650, maxPageHeight: 610 };
+  const pageRatio = design.pageWidth / design.pageHeight;
+  const maxPageHeight = Math.min(
+    design.maxPageHeight,
+    Math.max(420, viewportHeight * 0.68),
+  );
+  const widthLimit = singlePageLayout ? availableWidth : availableWidth / 2;
+  const pageWidth = Math.floor(
+    Math.max(
+      180,
+      Math.min(design.maxPageWidth, widthLimit, maxPageHeight * pageRatio),
+    ),
+  );
+  const pageHeight = Math.round(pageWidth / pageRatio);
+
+  return {
+    pageWidth,
+    pageHeight,
+    width: pageWidth * (singlePageLayout ? 1 : 2),
+    height: pageHeight,
+  };
+}
+
+function getInitialReaderBookSize() {
+  if (typeof window === "undefined") {
+    return getReaderBookSize(360, 720, true);
+  }
+  return getReaderBookSize(
+    Math.max(180, window.innerWidth - 48),
+    window.innerHeight,
+    getIsSinglePageLayout(),
   );
 }
 
@@ -266,37 +308,27 @@ function createDisplayTimingSegments(storyText, timingSegments, isBurmese) {
 
 const TimedStorySegment = memo(function TimedStorySegment({
   segment,
+  segmentIndex,
   pageIndex,
   text,
   onSeek,
   seekLabel,
-  isActive,
   isBurmese,
-  theme,
 }) {
   const seek = () => onSeek(segment, pageIndex);
-  const transitionDuration = isActive ? "duration-[120ms]" : "duration-0";
   const wordSpacing = isBurmese ? "" : "-mx-[0.14em] px-[0.14em]";
 
   return (
     <button
       className="inline cursor-pointer appearance-none rounded-[0.15em] border-0 bg-transparent p-0 font-[inherit] leading-[inherit] text-left text-inherit underline decoration-transparent underline-offset-2 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       type="button"
+      data-reader-timing-segment={segmentIndex}
       aria-label={`${seekLabel}: ${text}`}
       onClick={seek}
     >
       <mark
-        className={`${wordSpacing} [box-decoration-break:clone] [-webkit-box-decoration-break:clone] transition-colors ${transitionDuration} ease-out motion-reduce:transition-none rounded-[0.16em] ${isActive ? "text-[#27311f] dark:text-[#202819]" : "bg-transparent text-inherit"}`}
-        style={
-          isActive
-            ? {
-                backgroundColor: "transparent",
-                backgroundImage: `linear-gradient(to bottom, transparent 0.1em, ${theme === "dark" ? "#f2cf5e" : "#f4d574"} 0.1em calc(100% - 0.1em), transparent calc(100% - 0.1em))`,
-                backgroundRepeat: "no-repeat",
-                backgroundSize: "100% 100%",
-              }
-            : undefined
-        }
+        data-reader-timing-mark="true"
+        className={`${wordSpacing} [box-decoration-break:clone] [-webkit-box-decoration-break:clone] transition-colors duration-[120ms] ease-out motion-reduce:transition-none rounded-[0.16em] bg-transparent text-inherit`}
       >
         {text}
       </mark>
@@ -308,12 +340,10 @@ function renderTimedStoryPage(
   pageText,
   pageStart,
   segments,
-  activeSegmentIndex,
   onSeek,
   seekLabel,
   pageIndex,
   isBurmese,
-  theme,
 ) {
   const pageEnd = pageStart + pageText.length;
   const fragments = [];
@@ -328,20 +358,16 @@ function renderTimedStoryPage(
     if (localStart > cursor) fragments.push(pageText.slice(cursor, localStart));
 
     const text = pageText.slice(localStart, localEnd);
-    const isActive =
-      activeSegmentIndex >= 0 && segmentIndex === activeSegmentIndex;
-
     fragments.push(
       <TimedStorySegment
         key={`segment-${segmentIndex}-${pageIndex}`}
         segment={segment.seekSegment || segment}
+        segmentIndex={segmentIndex}
         pageIndex={pageIndex}
         text={text}
         onSeek={onSeek}
         seekLabel={seekLabel}
-        isActive={isActive}
         isBurmese={isBurmese}
-        theme={theme}
       />,
     );
     cursor = localEnd;
@@ -397,14 +423,14 @@ export default function ReaderPage({
   const [storageError, setStorageError] = useState(false);
   const [timingSegments, setTimingSegments] = useState([]);
   const [timingStatus, setTimingStatus] = useState("missing");
-  const [activeTimingSegmentIndex, setActiveTimingSegmentIndex] = useState(-1);
   const [seekRequest, setSeekRequest] = useState(null);
   const [audioPosition, setAudioPosition] = useState(0);
-  const [bookWidth, setBookWidth] = useState(() =>
-    typeof window === "undefined" ? 360 : Math.max(280, window.innerWidth - 32),
-  );
+  const [bookSize, setBookSize] = useState(getInitialReaderBookSize);
   const bookRef = useRef(null);
   const flipBookRef = useRef(null);
+  const pageFlipResizeTimeoutRef = useRef(0);
+  const textWidthResizeTimeoutRef = useRef(0);
+  const hasMeasuredTextWidthRef = useRef(false);
   const pageElementsRef = useRef([]);
   const lastSegmentRef = useRef(-1);
   const paginationAnchorRef = useRef(null);
@@ -417,27 +443,55 @@ export default function ReaderPage({
       ),
     [audioLanguage, fullStoryText, timingSegments],
   );
-  const activeDisplaySegmentIndex = useMemo(() => {
-    if (activeTimingSegmentIndex < 0) return -1;
-    return displayTimingSegments.findIndex(
+  const pageTimingSegments =
+    activeMode === "readAlong" && recordedAudio
+      ? displayTimingSegments
+      : EMPTY_TIMING_SEGMENTS;
+  const displayTimingSegmentsRef = useRef(displayTimingSegments);
+  displayTimingSegmentsRef.current = displayTimingSegments;
+  const activeTimedMarksRef = useRef([]);
+  const themeRef = useRef(theme);
+  themeRef.current = theme;
+  const updateActiveTimedHighlight = useCallback((timingIndex) => {
+    activeTimedMarksRef.current.forEach((mark) => {
+      mark.style.removeProperty("background-color");
+      mark.style.removeProperty("background-image");
+      mark.style.removeProperty("background-repeat");
+      mark.style.removeProperty("background-size");
+      mark.style.removeProperty("color");
+    });
+    activeTimedMarksRef.current = [];
+
+    if (timingIndex < 0) return;
+    const displayIndex = displayTimingSegmentsRef.current.findIndex(
       (segment) =>
-        segment.firstTimingIndex <= activeTimingSegmentIndex &&
-        segment.lastTimingIndex >= activeTimingSegmentIndex,
+        segment.firstTimingIndex <= timingIndex &&
+        segment.lastTimingIndex >= timingIndex,
     );
-  }, [activeTimingSegmentIndex, displayTimingSegments]);
+    if (displayIndex < 0) return;
+
+    const selector = `[data-reader-timing-segment="${displayIndex}"] [data-reader-timing-mark]`;
+    const marks = Array.from(bookRef.current?.querySelectorAll(selector) || []);
+    const isDark = themeRef.current === "dark";
+    marks.forEach((mark) => {
+      mark.style.backgroundColor = "transparent";
+      mark.style.backgroundImage = `linear-gradient(to bottom, transparent 0.1em, ${isDark ? "#f2cf5e" : "#f4d574"} 0.1em calc(100% - 0.1em), transparent calc(100% - 0.1em))`;
+      mark.style.backgroundRepeat = "no-repeat";
+      mark.style.backgroundSize = "100% 100%";
+      mark.style.color = isDark ? "#202819" : "#27311f";
+    });
+    activeTimedMarksRef.current = marks;
+  }, []);
   const progressKey = `${story.id}:${audioLanguage}`;
   const pageBookLayoutClasses =
     layoutMode === "pages"
       ? isSinglePageLayout
-        ? "h-[min(70vh,540px)] min-h-[420px] grid-rows-1"
-        : "h-[min(70vh,610px)] min-h-[420px]"
+        ? "grid-rows-1"
+        : ""
       : "";
   const flipBookMinWidth = isSinglePageLayout
-    ? Math.max(150, Math.floor((bookWidth || 360) / 2) + 1)
-    : 360;
-  const scrollPageHeightClasses = isSinglePageLayout
-    ? "h-[min(70vh,540px)] min-h-[420px]"
-    : "h-[min(70vh,610px)] min-h-[420px]";
+    ? Math.max(150, Math.floor(bookSize.pageWidth / 2) + 1)
+    : Math.max(150, Math.min(360, Math.floor(bookSize.pageWidth) - 1));
 
   useLayoutEffect(() => {
     const singlePageLayoutQuery =
@@ -452,41 +506,99 @@ export default function ReaderPage({
         current === singlePageLayout ? current : singlePageLayout,
       );
       const book = bookRef.current;
-      if (!book) return;
-      const measuredBookWidth = book.clientWidth;
-      setBookWidth((width) =>
-        width === measuredBookWidth ? width : measuredBookWidth,
+      const stage = book?.parentElement;
+      if (!book || !stage) return;
+      const stageStyle = window.getComputedStyle(stage);
+      const horizontalStagePadding =
+        Number.parseFloat(stageStyle.paddingLeft) +
+        Number.parseFloat(stageStyle.paddingRight);
+      const availableWidth = Math.max(
+        180,
+        stage.clientWidth - horizontalStagePadding,
+      );
+      const measuredBookSize = getReaderBookSize(
+        availableWidth,
+        window.innerHeight,
+        singlePageLayout,
       );
       const pageFlip = flipBookRef.current?.pageFlip?.();
-      const desiredMinWidth = singlePageLayout
-        ? Math.max(150, Math.floor(measuredBookWidth / 2) + 1)
-        : 360;
-      if (pageFlip && pageFlip.getSettings().minWidth !== desiredMinWidth) {
-        pageFlip.getSettings().minWidth = desiredMinWidth;
-        pageFlip.update();
-      }
-      const textElement = book.querySelector("[data-reader-text-measure]");
-      if (!textElement) return;
-      const textStyle = window.getComputedStyle(textElement);
-      const horizontalPadding =
-        Number.parseFloat(textStyle.paddingLeft) +
-        Number.parseFloat(textStyle.paddingRight);
-      const measuredWidth = Math.floor(
-        textElement.clientWidth - horizontalPadding,
+      setBookSize((size) =>
+        size.width === measuredBookSize.width &&
+        size.height === measuredBookSize.height &&
+        size.pageWidth === measuredBookSize.pageWidth
+          ? size
+          : measuredBookSize,
       );
-      if (measuredWidth > 0) {
+      const horizontalTextInset = Math.min(44, Math.max(22, window.innerWidth * 0.07));
+      const measuredTextWidth = Math.max(
+        140,
+        Math.floor(measuredBookSize.pageWidth - horizontalTextInset * 2),
+      );
+      if (!hasMeasuredTextWidthRef.current || !pageFlip) {
+        hasMeasuredTextWidthRef.current = true;
+        window.clearTimeout(textWidthResizeTimeoutRef.current);
         setPageTextWidth((width) =>
-          width === measuredWidth ? width : measuredWidth,
+          width === measuredTextWidth ? width : measuredTextWidth,
         );
+      } else {
+        window.clearTimeout(textWidthResizeTimeoutRef.current);
+        textWidthResizeTimeoutRef.current = window.setTimeout(() => {
+          setPageTextWidth((width) =>
+            width === measuredTextWidth ? width : measuredTextWidth,
+          );
+        }, 160);
+      }
+
+      const desiredMinWidth = singlePageLayout
+        ? Math.max(150, Math.floor(measuredBookSize.pageWidth / 2) + 1)
+        : Math.max(150, Math.min(360, measuredBookSize.pageWidth - 1));
+      if (pageFlip) {
+        const minimumBookHeight = Math.min(420, measuredBookSize.height);
+        const desiredSettings = {
+          width: singlePageLayout ? 430 : 620,
+          height: singlePageLayout ? 540 : 610,
+          minWidth: desiredMinWidth,
+          maxWidth: singlePageLayout ? 600 : 650,
+          minHeight: minimumBookHeight,
+          maxHeight: measuredBookSize.height,
+        };
+        const settings = pageFlip.getSettings();
+        const settingsChanged = Object.entries(desiredSettings).some(
+          ([key, value]) => settings[key] !== value,
+        );
+        Object.assign(settings, desiredSettings);
+
+        // PageFlip sets these constraints only during initialization. Keep its
+        // root aligned with the live settings when the viewport crosses a
+        // single-page/spread breakpoint.
+        const flipBookRoot = pageFlip.getUI()?.getWrapper()?.parentElement;
+        if (flipBookRoot) {
+          flipBookRoot.style.minWidth = `${desiredMinWidth}px`;
+          flipBookRoot.style.maxWidth = `${desiredSettings.maxWidth * 2}px`;
+          flipBookRoot.style.minHeight = `${minimumBookHeight}px`;
+        }
+
+        const currentBounds = pageFlip.getBoundsRect();
+        const dimensionsChanged =
+          currentBounds &&
+          (Math.abs(currentBounds.pageWidth - measuredBookSize.pageWidth) > 1 ||
+            Math.abs(currentBounds.height - measuredBookSize.height) > 1);
+        if (settingsChanged || dimensionsChanged) {
+          window.clearTimeout(pageFlipResizeTimeoutRef.current);
+          pageFlipResizeTimeoutRef.current = window.setTimeout(() => {
+            flipBookRef.current?.pageFlip?.()?.update();
+          }, 100);
+        }
       }
     };
 
     const book = bookRef.current;
+    const stage = book?.parentElement;
     const resizeObserver =
-      book && typeof ResizeObserver === "function"
+      stage && typeof ResizeObserver === "function"
         ? new ResizeObserver(updateTextWidth)
         : null;
-    if (resizeObserver) resizeObserver.observe(book);
+    if (resizeObserver) resizeObserver.observe(stage);
     window.addEventListener("resize", updateTextWidth);
     if (singlePageLayoutQuery?.addEventListener) {
       singlePageLayoutQuery.addEventListener("change", updateTextWidth);
@@ -497,6 +609,8 @@ export default function ReaderPage({
 
     return () => {
       resizeObserver?.disconnect();
+      window.clearTimeout(pageFlipResizeTimeoutRef.current);
+      window.clearTimeout(textWidthResizeTimeoutRef.current);
       window.removeEventListener("resize", updateTextWidth);
       if (singlePageLayoutQuery?.removeEventListener) {
         singlePageLayoutQuery.removeEventListener("change", updateTextWidth);
@@ -551,8 +665,8 @@ export default function ReaderPage({
     let active = true;
     const controller = new AbortController();
     lastSegmentRef.current = -1;
+    updateActiveTimedHighlight(-1);
     setTimingSegments([]);
-    setActiveTimingSegmentIndex(-1);
     setSeekRequest(null);
 
     if (!timingUrl || !timingUrl.startsWith("/")) {
@@ -587,7 +701,7 @@ export default function ReaderPage({
       active = false;
       controller.abort();
     };
-  }, [fullStoryText, story.id, timingUrl]);
+  }, [fullStoryText, story.id, timingUrl, updateActiveTimedHighlight]);
 
   useEffect(() => {
     let active = true;
@@ -864,7 +978,7 @@ export default function ReaderPage({
       if (timingStatus !== "ready") {
         if (lastSegmentRef.current !== -1) {
           lastSegmentRef.current = -1;
-          setActiveTimingSegmentIndex(-1);
+          updateActiveTimedHighlight(-1);
         }
         return;
       }
@@ -872,7 +986,7 @@ export default function ReaderPage({
       const nextSegmentIndex = findTimingSegmentAtTime(timingSegments, seconds);
       if (nextSegmentIndex === lastSegmentRef.current) return;
       lastSegmentRef.current = nextSegmentIndex;
-      setActiveTimingSegmentIndex(nextSegmentIndex);
+      updateActiveTimedHighlight(nextSegmentIndex);
       const segment = timingSegments[nextSegmentIndex];
       if (!segment) return;
 
@@ -892,16 +1006,27 @@ export default function ReaderPage({
         );
       }
     },
-    [currentPage, layoutMode, pageOffsets, pages, timingSegments, timingStatus],
+    [
+      currentPage,
+      layoutMode,
+      pageOffsets,
+      pages,
+      timingSegments,
+      timingStatus,
+      updateActiveTimedHighlight,
+    ],
   );
 
+  const readerInteractionRef = useRef({ layoutMode, timingSegments });
+  readerInteractionRef.current = { layoutMode, timingSegments };
   const seekToSegment = useCallback(
     (segment, pageIndex) => {
-      lastSegmentRef.current = -1;
+      const segmentIndex = readerInteractionRef.current.timingSegments.indexOf(segment);
+      lastSegmentRef.current = segmentIndex;
       setCurrentPage(pageIndex);
-      setActiveTimingSegmentIndex(timingSegments.indexOf(segment));
+      updateActiveTimedHighlight(segmentIndex);
       setSeekRequest({ seconds: segment.start, requestedAt: Date.now() });
-      if (layoutMode === "scroll") {
+      if (readerInteractionRef.current.layoutMode === "scroll") {
         window.requestAnimationFrame(() =>
           pageElementsRef.current[pageIndex]?.scrollIntoView({
             behavior: "smooth",
@@ -910,7 +1035,7 @@ export default function ReaderPage({
         );
       }
     },
-    [layoutMode, timingSegments],
+    [updateActiveTimedHighlight],
   );
 
   const textForPage = (pageText, pageIndex) => {
@@ -918,13 +1043,11 @@ export default function ReaderPage({
       return renderTimedStoryPage(
         pageText,
         pageOffsets[pageIndex] || 0,
-        displayTimingSegments,
-        activeDisplaySegmentIndex,
+        pageTimingSegments,
         seekToSegment,
         text.seekToSegment,
         pageIndex,
         audioLanguage === "my",
-        theme,
       );
     }
     return pageText;
@@ -937,14 +1060,14 @@ export default function ReaderPage({
       <div className="grid h-full min-h-0 grid-rows-[1fr_1fr]">
         <div className="grid min-h-0 place-items-stretch overflow-hidden">
           <img
-            className={`h-full max-h-full w-full max-w-none rounded-none ${isSinglePageLayout ? "object-contain" : "object-cover"}`}
+            className="h-full max-h-full w-full max-w-none rounded-none object-cover"
+            data-reader-page-illustration="true"
             src={pageImage}
             alt=""
           />
         </div>
-        <div className="mx-auto flex min-h-0 w-full max-w-[700px] flex-col px-[clamp(22px,7vw,44px)] pt-5 pb-3">
+        <div className="mx-auto flex min-h-0 w-full max-w-[700px] flex-col px-[clamp(22px,7vw,44px)] pt-5 pb-3 max-compact:pt-2 max-compact:pb-1">
           <p
-            data-reader-text-measure="true"
             className="my-0 min-h-0 w-full flex-1 overflow-hidden whitespace-pre-line font-sans leading-[1.35] text-[#312620] dark:text-reader-ink max-compact:leading-[1.3]"
             style={{ fontSize: `${textSize}rem` }}
           >
@@ -952,11 +1075,11 @@ export default function ReaderPage({
           </p>
           {layoutMode === "pages" && (
             <div
-              className="mt-auto flex min-h-8 shrink-0 items-center gap-3 pt-2"
+              className="mt-auto flex min-h-8 shrink-0 items-center gap-3 pt-2 max-compact:min-h-6 max-compact:gap-2 max-compact:pt-1"
               aria-hidden="true"
             >
               <span className="h-px flex-1 bg-[#d7c5ae] dark:bg-[#51483d]" />
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#f3dcc0] text-sm font-bold leading-none text-[#533a2b] dark:bg-[#43382d] dark:text-[#f2d8b6]">
+              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#f3dcc0] text-sm font-bold leading-none text-[#533a2b] dark:bg-[#43382d] dark:text-[#f2d8b6] max-compact:size-6 max-compact:text-xs">
                 {pageIndex + 1}
               </span>
               <span className="h-px flex-1 bg-[#d7c5ae] dark:bg-[#51483d]" />
@@ -966,6 +1089,45 @@ export default function ReaderPage({
       </div>
     );
   };
+
+  const pageContentNodes = useMemo(
+    () => pages.map((pageText, pageIndex) => renderPageContent(pageText, pageIndex)),
+    [
+      activeMode,
+      audioLanguage,
+      language,
+      layoutMode,
+      pageOffsets,
+      pageSourceIndices,
+      pages,
+      pageTimingSegments,
+      recordedAudio,
+      seekToSegment,
+      story,
+      text.seekToSegment,
+      textSize,
+    ],
+  );
+
+  const flipBookPages = useMemo(
+    () =>
+      pageContentNodes.map((pageContent, index) => (
+        <article
+          key={`${story.id}-flip-page-${index}`}
+          className={`${bookPaperClasses} ${bookPageClasses} min-h-0 overflow-hidden shadow-[inset_0_0_0_4px_rgba(195,169,140,0.12)] ${index % 2 === 0 ? "rounded-l-[18px]" : "rounded-r-[18px]"}`}
+          data-density="soft"
+          data-reader-page="true"
+          aria-label={`${text.page} ${index + 1} ${text.of} ${totalPages}`}
+        >
+          {pageContent}
+        </article>
+      )),
+    [pageContentNodes, story.id, text.of, text.page, totalPages],
+  );
+
+  useLayoutEffect(() => {
+    updateActiveTimedHighlight(lastSegmentRef.current);
+  }, [pageContentNodes, theme, updateActiveTimedHighlight]);
 
   const pageNumber = currentPage + 1;
   const spreadEndPage = isSinglePageLayout
@@ -1052,31 +1214,29 @@ export default function ReaderPage({
           <div className="relative [perspective:1500px] px-[5px] pt-2 pb-5 max-compact:[perspective:1000px] max-compact:px-0 max-compact:pt-[5px] max-compact:pb-4">
             <div
               ref={bookRef}
-              className={`${bookClasses} ${pageBookLayoutClasses}`}
+              data-reader-single-page={isSinglePageLayout ? "true" : "false"}
+              className={`reader-book-frame ${bookClasses} ${pageBookLayoutClasses}`}
               style={{
                 gridTemplateColumns: "minmax(0, 1fr)",
-                width:
-                  layoutMode === "scroll" && !isSinglePageLayout
-                    ? "calc((100% - 12px) / 2)"
-                    : undefined,
-                marginInline:
-                  layoutMode === "scroll" && !isSinglePageLayout
-                    ? "auto"
-                    : undefined,
+                width: `${layoutMode === "scroll" ? bookSize.pageWidth : bookSize.width}px`,
+                height:
+                  layoutMode === "scroll" ? undefined : `${bookSize.height}px`,
+                maxWidth: "100%",
+                marginInline: "auto",
               }}
             >
               {layoutMode === "pages" ? (
                 <HTMLFlipBook
                   ref={flipBookRef}
                   className="h-full w-full"
-                  style={{ height: "100%", width: "100%" }}
+                  style={flipBookStyle}
                   width={isSinglePageLayout ? 430 : 620}
                   height={isSinglePageLayout ? 540 : 610}
                   size="stretch"
                   minWidth={flipBookMinWidth}
                   maxWidth={isSinglePageLayout ? 600 : 650}
-                  minHeight={420}
-                  maxHeight={610}
+                  minHeight={Math.min(420, bookSize.height)}
+                  maxHeight={bookSize.height}
                   drawShadow
                   flippingTime={950}
                   usePortrait
@@ -1090,16 +1250,7 @@ export default function ReaderPage({
                   onInit={handleBookInit}
                   onChangeOrientation={handleBookOrientation}
                 >
-                  {pages.map((pageText, index) => (
-                    <article
-                      key={`${story.id}-flip-page-${index}`}
-                      className={`${bookPaperClasses} ${bookPageClasses} min-h-0 overflow-hidden shadow-[inset_0_0_0_4px_rgba(195,169,140,0.12)] ${isSinglePageLayout ? "rounded-[18px]" : index % 2 === 0 ? "rounded-l-[18px]" : "rounded-r-[18px]"}`}
-                      data-density="soft"
-                      aria-label={`${text.page} ${index + 1} ${text.of} ${totalPages}`}
-                    >
-                      {renderPageContent(pageText, index)}
-                    </article>
-                  ))}
+                  {flipBookPages}
                 </HTMLFlipBook>
               ) : (
                 <article
@@ -1110,19 +1261,20 @@ export default function ReaderPage({
                   <div
                     className="grid max-w-none gap-0"
                   >
-                    {pages.map((pageText, index) => (
+                    {pageContentNodes.map((pageContent, index) => (
                       <section
                         ref={(element) => {
                           pageElementsRef.current[index] = element;
                         }}
-                        className={`${scrollPageHeightClasses} scroll-mt-28 max-compact:scroll-mt-[110px]`}
+                        className="min-h-0 scroll-mt-28 max-compact:scroll-mt-[110px]"
+                        style={{ height: `${bookSize.pageHeight}px` }}
                         key={`${story.id}-page-${index}`}
                         aria-label={`${text.page} ${index + 1} ${text.of} ${totalPages}`}
                         aria-current={
                           index === currentPage ? "true" : undefined
                         }
                       >
-                        {renderPageContent(pageText, index)}
+                        {pageContent}
                       </section>
                     ))}
                   </div>
