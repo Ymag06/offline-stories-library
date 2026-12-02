@@ -2,6 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { stories } from './src/data/stories.js'
+import { suppliedStoryCards } from './src/data/suppliedStoryCards.js'
 
 function offlineAppShell() {
   return {
@@ -25,7 +26,8 @@ function offlineAppShell() {
         '/storybook.svg',
         ...builtFiles,
       ])]
-      const contentUrls = [...new Set(storyAssets)]
+      const coverAssets = suppliedStoryCards.map((item) => item.image)
+      const contentUrls = [...new Set([...storyAssets, ...coverAssets])]
       const cacheName = `story-library-${Date.now()}`
       const source = `
 const CACHE_NAME = ${JSON.stringify(cacheName)};

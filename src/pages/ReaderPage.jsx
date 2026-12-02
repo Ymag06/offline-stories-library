@@ -11,6 +11,19 @@ import HTMLFlipBook from "react-pageflip";
 import RecordedAudioControls from "../components/RecordedAudioControls.jsx";
 import LanguageSwitcher from "../components/LanguageSwitcher.jsx";
 import {
+  ArrowLeftIcon,
+  CheckCircleIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  HeadphonesIcon,
+  MoonIcon,
+  PagesIcon,
+  ScrollIcon,
+  SettingsIcon,
+  SparklesIcon,
+  SunIcon,
+} from "../components/Icons.jsx";
+import {
   getReadingProgress,
   saveReadingProgress,
 } from "../lib/readingProgress.js";
@@ -37,7 +50,7 @@ const TEXT_SIZE_OPTIONS = [
 ];
 const readerPageClasses = "mx-auto max-w-[1440px] pt-[5px] pb-[25px]";
 const backButtonClasses =
-  "inline-flex min-h-[46px] cursor-pointer items-center justify-start gap-[9px] rounded-[13px] border border-line bg-card px-4 py-2 text-sm font-[750] leading-[1.4] text-green shadow-[0_3px_10px_rgba(33,50,39,0.04)] transition-colors hover:border-green hover:bg-soft-surface max-compact:px-[13px] max-compact:text-[13px]";
+  "inline-flex min-h-[44px] cursor-pointer items-center justify-start gap-2 rounded-full border border-[#d6e0f0] bg-white px-4 py-2 text-sm font-extrabold leading-[1.4] text-[#253b69] shadow-[0_3px_0_rgba(38,65,120,0.1)] transition-[transform,background,border-color,box-shadow] hover:-translate-y-px hover:border-[#315fce]/45 hover:bg-[#f2f6ff] active:translate-y-px active:shadow-none dark:border-line dark:bg-card dark:text-green-dark dark:hover:bg-[#28334e] max-compact:px-3.5 max-compact:text-[13px]";
 const bookClasses = [
   "relative isolate grid min-h-0 grid-cols-[minmax(0,1fr)_12px_minmax(0,1fr)] items-stretch [transform-style:preserve-3d] rounded-[20px] ring-[5px] ring-[#d6c7b8] drop-shadow-[0_16px_26px_rgba(68,54,41,0.18)] dark:ring-[#29343e]",
   "before:pointer-events-none before:absolute before:-z-10 before:inset-[5px_1px_0] before:rounded-[16px_19px_19px_16px] before:border before:border-[#b7a391] before:bg-[#d6c7b8] before:shadow-[0_7px_12px_rgba(67,52,38,0.14)] before:content-['']",
@@ -51,9 +64,14 @@ const bookPageClasses = "min-h-0";
 const flipBookStyle = { height: "100%", width: "100%" };
 const sidebarGroupClasses =
   "grid gap-2 border-t border-[#e5d9ca] px-1 py-3 first:border-t-0 first:pt-0 dark:border-line max-compact:px-0.5 max-compact:py-[10px]";
-const sidebarLabelClasses = "text-[11px] font-extrabold text-muted";
+const sidebarLabelClasses =
+  "text-[11px] font-extrabold uppercase tracking-[0.06em] text-[#7c6550] dark:text-[#a8b6d1]";
+const sidebarOptionActiveClasses =
+  "border-[#315fce] bg-[#e6eeff] text-[#22459c] dark:border-[#83a9ff] dark:bg-[#2f4575] dark:text-[#eef3ff]";
+const sidebarOptionIdleClasses =
+  "border-[#dfcfb9] bg-white text-[#57473a] hover:border-[#315fce]/45 hover:bg-[#f5f8ff] dark:border-line dark:bg-[#26324a] dark:text-[#cad6ee] dark:hover:border-[#83a9ff]/45 dark:hover:bg-[#303f5d]";
 const sidebarButtonClasses =
-  "min-w-0 min-h-11 flex-1 cursor-pointer rounded-[10px] border border-line bg-card px-2 py-2 text-[13px] font-bold text-green-dark transition-[transform,background,box-shadow] duration-150 hover:bg-soft-surface active:scale-[0.97] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-default disabled:opacity-50 disabled:text-muted max-compact:min-h-11 max-compact:px-1";
+  "min-w-0 min-h-10 flex-1 cursor-pointer rounded-xl border px-2 py-2 text-xs font-bold transition-[transform,background,border-color,color] duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#315fce] disabled:cursor-default disabled:opacity-50 max-compact:px-1";
 
 const MAX_LINES_PER_PAGE = 4;
 const PAGINATION_FONT_SIZE = MAX_TEXT_SIZE * 16;
@@ -106,7 +124,7 @@ function createStoryTextMeasurer(language) {
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d");
   if (!context) return null;
-  context.font = `${PAGINATION_FONT_SIZE}px "Noto Sans Myanmar", "Myanmar Text", "Pyidaungsu", "Nirmala UI", system-ui, sans-serif`;
+  context.font = `${PAGINATION_FONT_SIZE}px "Nunito", "Noto Sans Myanmar", system-ui, -apple-system, "Segoe UI", "Myanmar Text", "Pyidaungsu", sans-serif`;
   return (value) => context.measureText(value).width;
 }
 
@@ -389,13 +407,17 @@ export default function ReaderPage({
   onBack,
   suspendAudio = false,
 }) {
+  const [storyLanguage, setStoryLanguage] = useState(language);
+  useEffect(() => {
+    setStoryLanguage(language);
+  }, [language]);
   const sourcePages = useMemo(
-    () => getStoryPages(story, language),
-    [language, story],
+    () => getStoryPages(story, storyLanguage),
+    [story, storyLanguage],
   );
   const audioLanguage = story.userCreated
-    ? story.language || language
-    : language;
+    ? story.language || storyLanguage
+    : storyLanguage;
   const [pageTextWidth, setPageTextWidth] = useState(
     getInitialReaderTextWidth,
   );
@@ -430,6 +452,8 @@ export default function ReaderPage({
   const [bookSize, setBookSize] = useState(getInitialReaderBookSize);
   const bookRef = useRef(null);
   const flipBookRef = useRef(null);
+  const controlsRef = useRef(null);
+  const controlsButtonRef = useRef(null);
   const pageFlipResizeTimeoutRef = useRef(0);
   const textWidthResizeTimeoutRef = useRef(0);
   const hasMeasuredTextWidthRef = useRef(false);
@@ -629,7 +653,7 @@ export default function ReaderPage({
   ]);
 
   useLayoutEffect(() => {
-    const modelKey = `${story.id}:${language}`;
+    const modelKey = `${story.id}:${storyLanguage}`;
     const previous = paginationAnchorRef.current;
     if (previous?.modelKey === modelKey && previous.width !== pageTextWidth) {
       const previousOffset = previous.offsets[previous.currentPage] || 0;
@@ -649,7 +673,7 @@ export default function ReaderPage({
       offsets: pageOffsets,
       currentPage,
     };
-  }, [currentPage, language, pageOffsets, pageTextWidth, pages, story.id]);
+  }, [currentPage, pageOffsets, pageTextWidth, pages, story.id, storyLanguage]);
 
   useEffect(() => {
     if (layoutMode !== "pages") return;
@@ -814,6 +838,26 @@ export default function ReaderPage({
   useEffect(() => {
     setPageJumpValue(String(currentPage + 1));
   }, [currentPage]);
+
+  useEffect(() => {
+    if (controlsCollapsed) return undefined;
+    const closeOnOutsidePress = (event) => {
+      if (!controlsRef.current?.contains(event.target)) {
+        setControlsCollapsed(true);
+      }
+    };
+    const closeOnEscape = (event) => {
+      if (event.key !== "Escape") return;
+      setControlsCollapsed(true);
+      controlsButtonRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", closeOnOutsidePress);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsidePress);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [controlsCollapsed]);
 
   const updatePageFromScroll = useCallback(() => {
     if (layoutMode !== "scroll") return;
@@ -1079,10 +1123,10 @@ export default function ReaderPage({
 
   const renderPageContent = (pageText, pageIndex) => {
     const sourcePageIndex = pageSourceIndices[pageIndex] ?? pageIndex;
-    const pageImage = getStoryPageImage(story, sourcePageIndex, language);
+    const pageImage = getStoryPageImage(story, sourcePageIndex, storyLanguage);
     return (
       <div className="grid h-full min-h-0 grid-rows-[1fr_1fr]">
-        <div className="grid min-h-0 place-items-stretch overflow-hidden">
+        <div className="grid min-h-0 place-items-stretch overflow-hidden border-b border-[#eadcc8]/85 dark:border-line/70">
           <img
             className="h-full max-h-full w-full max-w-none rounded-none object-cover"
             data-reader-page-illustration="true"
@@ -1090,9 +1134,10 @@ export default function ReaderPage({
             alt=""
           />
         </div>
-        <div className="mx-auto flex min-h-0 w-full max-w-[700px] flex-col px-[clamp(22px,7vw,44px)] pt-5 pb-3 max-compact:pt-2 max-compact:pb-1">
+        <div className="mx-auto flex min-h-0 w-full max-w-[700px] flex-col px-[clamp(22px,6vw,44px)] pt-9 pb-3 max-compact:pt-6 max-compact:pb-2">
           <p
-            className="my-0 min-h-0 w-full flex-1 overflow-hidden whitespace-pre-line font-sans leading-[1.35] text-[#312620] dark:text-reader-ink max-compact:leading-[1.3]"
+            lang={audioLanguage === "my" ? "my" : "en"}
+            className={`my-0 min-h-0 w-full flex-1 overflow-hidden whitespace-pre-line font-sans text-[#2d221b] dark:text-reader-ink ${audioLanguage === "my" ? "leading-[1.58] max-compact:leading-[1.48]" : "leading-[1.46] max-compact:leading-[1.38]"}`}
             style={{ fontSize: `${textSize}rem` }}
           >
             {textForPage(pageText, pageIndex)}
@@ -1102,11 +1147,11 @@ export default function ReaderPage({
               className="mt-auto flex min-h-8 shrink-0 items-center gap-3 pt-2 max-compact:min-h-6 max-compact:gap-2 max-compact:pt-1"
               aria-hidden="true"
             >
-              <span className="h-px flex-1 bg-[#d7c5ae] dark:bg-[#51483d]" />
-              <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#f3dcc0] text-sm font-bold leading-none text-[#533a2b] dark:bg-[#43382d] dark:text-[#f2d8b6] max-compact:size-6 max-compact:text-xs">
+              <span className="h-px flex-1 bg-[#dfd0bc] dark:bg-[#495368]" />
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#f5e1c6] text-xs font-extrabold leading-none text-[#5a3f2c] dark:bg-[#2d3952] dark:text-[#dce6ff] max-compact:size-6 max-compact:text-[11px]">
                 {pageIndex + 1}
               </span>
-              <span className="h-px flex-1 bg-[#d7c5ae] dark:bg-[#51483d]" />
+              <span className="h-px flex-1 bg-[#dfd0bc] dark:bg-[#495368]" />
             </div>
           )}
         </div>
@@ -1119,7 +1164,6 @@ export default function ReaderPage({
     [
       activeMode,
       audioLanguage,
-      language,
       layoutMode,
       pageOffsets,
       pageSourceIndices,
@@ -1128,6 +1172,7 @@ export default function ReaderPage({
       recordedAudio,
       seekToSegment,
       story,
+      storyLanguage,
       text.seekToSegment,
       textSize,
     ],
@@ -1135,18 +1180,26 @@ export default function ReaderPage({
 
   const flipBookPages = useMemo(
     () =>
-      pageContentNodes.map((pageContent, index) => (
-        <article
-          key={`${story.id}-flip-page-${index}`}
-          className={`${bookPaperClasses} ${bookPageClasses} min-h-0 overflow-hidden shadow-[inset_0_0_0_4px_rgba(195,169,140,0.12)] ${index % 2 === 0 ? "rounded-l-[18px]" : "rounded-r-[18px]"}`}
-          data-density="soft"
-          data-reader-page="true"
-          aria-label={`${text.page} ${index + 1} ${text.of} ${totalPages}`}
-        >
-          {pageContent}
-        </article>
-      )),
-    [pageContentNodes, story.id, text.of, text.page, totalPages],
+      pageContentNodes.map((pageContent, index) => {
+        const isLeftPage = index % 2 === 0;
+        const creaseShadow = isSinglePageLayout
+          ? "shadow-[inset_0_0_0_4px_rgba(195,169,140,0.12)]"
+          : isLeftPage
+            ? "shadow-[inset_-18px_0_22px_-14px_rgba(92,64,39,0.22),inset_0_0_0_4px_rgba(195,169,140,0.12)] dark:shadow-[inset_-18px_0_22px_-14px_rgba(0,0,0,0.48),inset_0_0_0_4px_rgba(195,169,140,0.06)]"
+            : "shadow-[inset_18px_0_22px_-14px_rgba(92,64,39,0.22),inset_0_0_0_4px_rgba(195,169,140,0.12)] dark:shadow-[inset_18px_0_22px_-14px_rgba(0,0,0,0.48),inset_0_0_0_4px_rgba(195,169,140,0.06)]";
+        return (
+          <article
+            key={`${story.id}-flip-page-${index}`}
+            className={`${bookPaperClasses} ${bookPageClasses} min-h-0 overflow-hidden ${creaseShadow} ${isLeftPage ? "rounded-l-[18px]" : "rounded-r-[18px]"}`}
+            data-density="soft"
+            data-reader-page="true"
+            aria-label={`${text.page} ${index + 1} ${text.of} ${totalPages}`}
+          >
+            {pageContent}
+          </article>
+        );
+      }),
+    [isSinglePageLayout, pageContentNodes, story.id, text.of, text.page, totalPages],
   );
 
   useLayoutEffect(() => {
@@ -1218,31 +1271,53 @@ export default function ReaderPage({
     );
   }
 
+  const activeBookWidth =
+    layoutMode === "scroll" ? bookSize.pageWidth : bookSize.width;
+  const bookAlignedStyle = {
+    width: `${activeBookWidth}px`,
+    maxWidth: "100%",
+    marginInline: "auto",
+  };
+
   return (
     <section className={readerPageClasses} aria-labelledby="reader-title">
-      <div className="mb-[19px] flex items-center justify-between max-compact:mb-3">
+      <div
+        className="mb-3 flex flex-wrap items-center justify-between gap-3 max-compact:mb-2.5"
+        style={bookAlignedStyle}
+      >
         <button className={backButtonClasses} type="button" onClick={onBack}>
-          {"\u2190"} {text.backToStories}
+          <ArrowLeftIcon className="size-4" /> {text.backToStories}
         </button>
-        {story.userCreated && (
-          <span className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#577065] dark:text-[#b7cbbd]">
-            {text.writtenByYou}
-          </span>
-        )}
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-2.5 max-compact:justify-start">
+          <h1
+            id="reader-title"
+            className="m-0 truncate font-story text-lg font-bold text-green-dark max-compact:text-base"
+          >
+            {getStoryTitle(story, storyLanguage)}
+          </h1>
+          {activeMode === "readAlong" && (
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#e6eeff] px-2.5 py-1 text-[11px] font-extrabold text-[#22459c] dark:bg-[#2a3b61] dark:text-[#dce6ff]">
+              <HeadphonesIcon className="size-3.5" />
+              {text.storyModeReadAlong}
+            </span>
+          )}
+          {story.userCreated && (
+            <span className="shrink-0 rounded-full bg-[#eef3eb] px-2.5 py-1 text-[11px] font-extrabold text-[#456f51] dark:bg-[#284230] dark:text-[#d6ebd8]">
+              {text.writtenByYou}
+            </span>
+          )}
+        </div>
       </div>
-      <h1 id="reader-title" className="sr-only">
-        {getStoryTitle(story, language)}
-      </h1>
-      <div className="relative mt-5 max-tablet:grid max-tablet:grid-cols-[minmax(0,1fr)] max-tablet:gap-3">
+      <div className="relative mt-2 max-tablet:grid max-tablet:grid-cols-[minmax(0,1fr)] max-tablet:gap-3">
         <div className="min-w-0">
-          <div className="relative [perspective:1500px] px-[5px] pt-2 pb-5 max-compact:[perspective:1000px] max-compact:px-0 max-compact:pt-[5px] max-compact:pb-4">
+          <div className="relative [perspective:1500px] px-[5px] pt-1 pb-5 max-compact:[perspective:1000px] max-compact:px-0 max-compact:pt-1 max-compact:pb-4">
             <div
               ref={bookRef}
               data-reader-single-page={isSinglePageLayout ? "true" : "false"}
               className={`reader-book-frame ${bookClasses} ${pageBookLayoutClasses}`}
               style={{
                 gridTemplateColumns: "minmax(0, 1fr)",
-                width: `${layoutMode === "scroll" ? bookSize.pageWidth : bookSize.width}px`,
+                width: `${activeBookWidth}px`,
                 height:
                   layoutMode === "scroll" ? undefined : `${bookSize.height}px`,
                 maxWidth: "100%",
@@ -1280,7 +1355,7 @@ export default function ReaderPage({
                 <article
                   className={`${bookPaperClasses} ${bookPageClasses} col-span-full row-start-1 min-h-0 rounded-[18px] shadow-[inset_0_0_0_4px_rgba(195,169,140,0.12)] max-compact:rounded-[14px]`}
                   style={{ padding: 0, overflow: "hidden" }}
-                  aria-label={getStoryTitle(story, language)}
+                  aria-label={getStoryTitle(story, storyLanguage)}
                 >
                   <div
                     className="grid max-w-none gap-0"
@@ -1305,11 +1380,13 @@ export default function ReaderPage({
                 </article>
               )}
               <aside
-                className={`${layoutMode === "scroll" ? "sticky top-2 z-30 col-span-full row-start-1 mr-2 justify-self-end self-start" : "absolute top-2 right-2 z-30"} grid justify-items-end gap-2 max-compact:top-1`}
+                ref={controlsRef}
+                className={`${layoutMode === "scroll" ? "sticky top-3 z-30 col-span-full row-start-1 mr-2 justify-self-end self-start" : "absolute top-3 -right-5 z-30 max-tablet:top-2 max-tablet:right-2"} grid justify-items-end gap-2`}
                 aria-label={text.readerControls}
               >
                 <button
-                  className="grid size-10 cursor-pointer place-items-center rounded-full border border-[#d7c5ae] bg-[#fffaf2]/95 text-xl text-ink shadow-[0_4px_14px_rgba(62,45,31,0.16)] backdrop-blur-sm transition-colors hover:bg-[#f1ecff] focus-visible:outline-2 focus-visible:outline-focus dark:border-line dark:bg-reader-paper/95 dark:hover:bg-[#343047]"
+                  ref={controlsButtonRef}
+                  className={`grid size-10 cursor-pointer place-items-center rounded-full border text-lg shadow-[0_6px_16px_rgba(36,52,82,0.18)] backdrop-blur-sm transition-[transform,background,border-color,color] duration-150 hover:scale-105 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#315fce] ${!controlsCollapsed ? "border-[#315fce] bg-[#315fce] text-white dark:border-[#83a9ff] dark:bg-[#416fda]" : "border-[#dfcfb9] bg-[#fffaf2]/95 text-[#3b4b6b] hover:border-[#315fce]/50 hover:bg-[#f2f6ff] dark:border-line dark:bg-[#1e273c]/95 dark:text-[#eef3ff] dark:hover:bg-[#2a3652]"}`}
                   type="button"
                   onClick={() => setControlsCollapsed((collapsed) => !collapsed)}
                   aria-label={
@@ -1319,33 +1396,33 @@ export default function ReaderPage({
                   aria-expanded={!controlsCollapsed}
                   aria-controls="reader-controls-panel"
                 >
-                  <span aria-hidden="true">{"\u2699"}</span>
+                  <SettingsIcon className="size-5" />
                 </button>
                 {!controlsCollapsed && (
                   <div
                     id="reader-controls-panel"
-                    className="grid max-h-[min(70vh,520px)] w-[min(300px,calc(100vw-32px))] gap-1 overflow-y-auto rounded-[18px] border border-[#d7c5ae] bg-[#fffaf2]/95 p-[15px] text-[#312620] shadow-[0_9px_28px_rgba(62,45,31,0.2)] backdrop-blur-sm dark:border-line dark:bg-reader-paper/95 dark:text-reader-ink max-compact:p-3"
+                    className="grid max-h-[min(70vh,520px)] w-[min(308px,calc(100vw-32px))] gap-1 overflow-y-auto rounded-[20px] border border-[#dfcfb9] bg-[#fffaf2]/98 p-4 text-[#2c221b] shadow-[0_14px_34px_rgba(31,42,68,0.22)] backdrop-blur-md dark:border-line dark:bg-[#1e273c]/98 dark:text-[#eef3ff] max-compact:p-3"
                     aria-label={text.readerControls}
                   >
                     <section className={sidebarGroupClasses}>
                       <span className={sidebarLabelClasses}>{text.language}</span>
                       <LanguageSwitcher
                         text={text}
-                        language={language}
-                        onChange={onLanguageChange}
+                        language={storyLanguage}
+                        onChange={setStoryLanguage}
                         large
                       />
                     </section>
                     <section className={sidebarGroupClasses}>
                       <span className={sidebarLabelClasses}>{text.textSize}</span>
                       <div
-                        className="grid grid-cols-4 gap-[6px]"
+                        className="grid grid-cols-4 gap-1.5"
                         role="group"
                         aria-label={text.textSize}
                       >
                         {TEXT_SIZE_OPTIONS.map((size, index) => (
                           <button
-                            className={`grid min-h-10 cursor-pointer place-items-center rounded-[10px] border text-ink transition-colors focus-visible:outline-2 focus-visible:outline-focus ${textSize === size ? "border-[#c9bdff] bg-[#ece8ff] text-[#352b78] dark:border-[#675a92] dark:bg-[#3a3358] dark:text-[#f0ebff]" : "border-line bg-card text-muted hover:bg-soft-surface"}`}
+                            className={`grid min-h-10 cursor-pointer place-items-center rounded-xl border font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#315fce] ${textSize === size ? sidebarOptionActiveClasses : sidebarOptionIdleClasses}`}
                             key={size}
                             type="button"
                             onClick={() => setTextSize(size)}
@@ -1363,26 +1440,26 @@ export default function ReaderPage({
                     <section className={sidebarGroupClasses}>
                       <span className={sidebarLabelClasses}>{text.theme}</span>
                       <div
-                        className="grid grid-cols-2 gap-[6px]"
+                        className="grid grid-cols-2 gap-1.5"
                         role="group"
                         aria-label={text.theme}
                       >
                         <button
-                          className={`inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-[10px] border px-3 text-xs font-bold transition-colors ${theme === "light" ? "border-[#c9bdff] bg-[#ece8ff] text-[#352b78] dark:border-[#675a92] dark:bg-[#3a3358] dark:text-[#f0ebff]" : "border-line bg-card text-muted hover:bg-soft-surface"}`}
+                          className={`inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#315fce] ${theme === "light" ? sidebarOptionActiveClasses : sidebarOptionIdleClasses}`}
                           type="button"
                           onClick={() => onThemeChange("light")}
                           aria-pressed={theme === "light"}
                         >
-                          <span aria-hidden="true">☼</span>
+                          <SunIcon className="size-4" />
                           {text.lightTheme}
                         </button>
                         <button
-                          className={`inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-[10px] border px-3 text-xs font-bold transition-colors ${theme === "dark" ? "border-[#c9bdff] bg-[#ece8ff] text-[#352b78] dark:border-[#675a92] dark:bg-[#3a3358] dark:text-[#f0ebff]" : "border-line bg-card text-muted hover:bg-soft-surface"}`}
+                          className={`inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#315fce] ${theme === "dark" ? sidebarOptionActiveClasses : sidebarOptionIdleClasses}`}
                           type="button"
                           onClick={() => onThemeChange("dark")}
                           aria-pressed={theme === "dark"}
                         >
-                          <span aria-hidden="true">☾</span>
+                          <MoonIcon className="size-4" />
                           {text.darkTheme}
                         </button>
                       </div>
@@ -1390,24 +1467,26 @@ export default function ReaderPage({
                     <section className={sidebarGroupClasses}>
                       <span className={sidebarLabelClasses}>{text.readingLayout}</span>
                       <div
-                        className="grid grid-cols-2 gap-[6px]"
+                        className="grid grid-cols-2 gap-1.5"
                         role="group"
                         aria-label={text.readingLayout}
                       >
                         <button
-                          className={`${sidebarButtonClasses} text-[10px] ${layoutMode === "pages" ? "border-selected-bg bg-selected-bg text-selected-ink dark:text-selected-ink" : ""}`}
+                          className={`inline-flex items-center justify-center gap-1.5 ${sidebarButtonClasses} ${layoutMode === "pages" ? sidebarOptionActiveClasses : sidebarOptionIdleClasses}`}
                           type="button"
                           onClick={() => setLayoutMode("pages")}
                           aria-pressed={layoutMode === "pages"}
                         >
+                          <PagesIcon className="size-4" />
                           {text.layoutPages}
                         </button>
                         <button
-                          className={`${sidebarButtonClasses} text-[10px] ${layoutMode === "scroll" ? "border-selected-bg bg-selected-bg text-selected-ink dark:text-selected-ink" : ""}`}
+                          className={`inline-flex items-center justify-center gap-1.5 ${sidebarButtonClasses} ${layoutMode === "scroll" ? sidebarOptionActiveClasses : sidebarOptionIdleClasses}`}
                           type="button"
                           onClick={() => setLayoutMode("scroll")}
                           aria-pressed={layoutMode === "scroll"}
                         >
+                          <ScrollIcon className="size-4" />
                           {text.layoutScroll}
                         </button>
                       </div>
@@ -1415,196 +1494,189 @@ export default function ReaderPage({
                   </div>
                 )}
               </aside>
-
+              {layoutMode === "pages" && (
+                <>
+                  <button
+                    className="absolute -left-7 top-1/2 z-20 grid size-12 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-2 border-[#dfcfb9] bg-[#fffaf2]/95 text-[#2b3c5e] shadow-[0_4px_0_rgba(92,64,39,0.16),0_8px_18px_rgba(36,52,82,0.16)] backdrop-blur-sm transition-[transform,background,border-color,box-shadow] hover:scale-105 hover:border-[#315fce]/55 hover:bg-[#f2f6ff] active:scale-95 disabled:cursor-default disabled:opacity-35 disabled:hover:scale-100 dark:border-line dark:bg-[#1e273c]/95 dark:text-[#eef3ff] dark:shadow-[0_4px_0_rgba(0,0,0,0.35)] dark:hover:border-[#83a9ff]/55 dark:hover:bg-[#2a3652] max-tablet:left-2 max-tablet:size-11"
+                    type="button"
+                    onClick={() => goToSpread(-1)}
+                    disabled={previousPageDisabled}
+                    aria-label={text.previousPage}
+                  >
+                    <ChevronLeftIcon className="size-6" />
+                  </button>
+                  <button
+                    className="absolute -right-7 top-1/2 z-20 grid size-12 -translate-y-1/2 cursor-pointer place-items-center rounded-full border-2 border-[#dfcfb9] bg-[#fffaf2]/95 text-[#2b3c5e] shadow-[0_4px_0_rgba(92,64,39,0.16),0_8px_18px_rgba(36,52,82,0.16)] backdrop-blur-sm transition-[transform,background,border-color,box-shadow] hover:scale-105 hover:border-[#315fce]/55 hover:bg-[#f2f6ff] active:scale-95 disabled:cursor-default disabled:opacity-35 disabled:hover:scale-100 dark:border-line dark:bg-[#1e273c]/95 dark:text-[#eef3ff] dark:shadow-[0_4px_0_rgba(0,0,0,0.35)] dark:hover:border-[#83a9ff]/55 dark:hover:bg-[#2a3652] max-tablet:right-2 max-tablet:size-11"
+                    type="button"
+                    onClick={() => goToSpread(1)}
+                    disabled={nextPageDisabled}
+                    aria-label={text.nextPage}
+                  >
+                    <ChevronRightIcon className="size-6" />
+                  </button>
+                </>
+              )}
             </div>
-            {layoutMode === "pages" && (
-              <>
-                <button
-                  className="absolute left-[-24px] top-1/2 z-20 grid size-[52px] -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-line bg-card text-[25px] font-bold text-green-dark shadow-[0_5px_15px_rgba(39,54,43,0.18)] transition-[transform,background,box-shadow] hover:scale-105 hover:bg-soft-surface hover:shadow-[0_7px_18px_rgba(39,54,43,0.22)] active:scale-95 disabled:cursor-default disabled:opacity-40 disabled:hover:scale-100 max-tablet:left-1 max-tablet:size-12 max-compact:left-1"
-                  type="button"
-                  onClick={() => goToSpread(-1)}
-                  disabled={previousPageDisabled}
-                  aria-label={text.previousPage}
-                >
-                  {"\u2190"}
-                </button>
-                <button
-                  className="absolute right-[-24px] top-1/2 z-20 grid size-[52px] -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-line bg-card text-[25px] font-bold text-green-dark shadow-[0_5px_15px_rgba(39,54,43,0.18)] transition-[transform,background,box-shadow] hover:scale-105 hover:bg-soft-surface hover:shadow-[0_7px_18px_rgba(39,54,43,0.22)] active:scale-95 disabled:cursor-default disabled:opacity-40 disabled:hover:scale-100 max-tablet:right-1 max-tablet:size-12 max-compact:right-1"
-                  type="button"
-                  onClick={() => goToSpread(1)}
-                  disabled={nextPageDisabled}
-                  aria-label={text.nextPage}
-                >
-                  {"\u2192"}
-                </button>
-              </>
-            )}
           </div>
-          {layoutMode === "pages" &&
-            activeMode === "read" &&
-            spreadEndPage === totalPages - 1 &&
-            !completed && (
-              <button
-                className="mt-5 inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border-0 bg-[#58a36d] px-5 py-3 text-sm font-extrabold text-white shadow-[0_4px_0_#36784c] transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
-                type="button"
-                onClick={() => {
-                  setCurrentPage(totalPages - 1);
-                  setCompleted(true);
-                }}
-              >
-                <span aria-hidden="true">{"\u2726"}</span>
-                {text.markComplete}
-              </button>
-            )}
-          {completed &&
-            (layoutMode === "pages"
-              ? spreadEndPage === totalPages - 1
-              : currentPage === totalPages - 1) && (
-              <p
-                className="mt-[25px] mb-0 flex flex-wrap items-center gap-2 text-sm font-extrabold text-[#538061] dark:text-[#a6d9b0]"
-                role="status"
-              >
-                {"\u2726"} {text.readerComplete}
-                {completionPoints?.storyId === story.id && (
-                  <span className="ml-2 rounded-full bg-[#e7f4e8] px-3 py-1 text-xs dark:bg-[#243b2b]">
-                    {completionPoints.error
-                      ? text.pointsSaveError
-                      : `${completionPoints.awarded ? `${text.pointsEarned.replace("{points}", String(STORY_COMPLETION_POINTS))} · ` : ""}${text.pointsTotal.replace("{points}", String(completionPoints.totalPoints))}`}
-                  </span>
-                )}
-              </p>
-            )}
 
-          {activeMode === "readAlong" &&
-            (recordedAudio ? (
-              <RecordedAudioControls
-                key={`${story.id}-${audioLanguage}-${activeMode}`}
-                src={recordedAudio}
-                labels={text}
-                initialPosition={audioPosition}
-                onPositionChange={handleRecordedAudioPosition}
-                onPlaybackTime={handleRecordedAudioTime}
-                onComplete={handleRecordedAudioComplete}
-                onReadInstead={() => setActiveMode("read")}
-                suspendAudio={suspendAudio}
-                seekRequest={seekRequest}
-                timingNotice={readAlongTimingNotice}
-              />
-            ) : (
-              <p
-                className="mt-4 rounded-xl bg-soft-surface px-4 py-3 text-sm text-muted"
-                role="status"
-              >
-                {text.storyReadAlongUnavailableHelp}
-              </p>
-            ))}
+          <div style={bookAlignedStyle}>
+            {layoutMode === "pages" &&
+              activeMode === "read" &&
+              spreadEndPage === totalPages - 1 &&
+              !completed && (
+                <div className="mb-3 flex justify-center">
+                  <button
+                    className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full border-0 bg-[#2f8f5b] px-6 py-2.5 text-sm font-extrabold text-white shadow-[0_4px_0_#206941,0_8px_18px_rgba(47,143,91,0.24)] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#277b4d] active:translate-y-0.5"
+                    type="button"
+                    onClick={() => {
+                      setCurrentPage(totalPages - 1);
+                      setCompleted(true);
+                    }}
+                  >
+                    <CheckCircleIcon className="size-5" />
+                    {text.markComplete}
+                  </button>
+                </div>
+              )}
 
-          {layoutMode === "pages" ? (
-            <div
-              className="mt-1 mb-1 flex flex-col items-center gap-2"
-              aria-live="polite"
-            >
-              <form
-                className="inline-flex min-h-10 items-center gap-2 rounded-full border border-[#d7c5ae] bg-[#fffaf2] px-2 py-1 shadow-[0_3px_9px_rgba(62,45,31,0.08)] dark:border-line dark:bg-reader-paper"
-                onSubmit={submitPageJump}
-                aria-label={text.pageNavigation}
-              >
-                <label className="sr-only" htmlFor="reader-page-jump">
-                  {text.goToPage}
-                </label>
-                <input
-                  id="reader-page-jump"
-                  className="h-8 w-14 rounded-lg border border-line bg-card px-2 text-center text-sm font-bold text-ink focus-visible:outline-2 focus-visible:outline-focus"
-                  type="number"
-                  min="1"
-                  max={totalPages}
-                  step="1"
-                  required
-                  inputMode="numeric"
-                  value={pageJumpValue}
-                  onChange={(event) => setPageJumpValue(event.target.value)}
-                />
-                <span className="text-xs font-bold text-muted">
-                  / {totalPages}
-                </span>
-                <button
-                  className="min-h-8 cursor-pointer rounded-lg border-0 bg-[#f3dcc0] px-3 text-xs font-extrabold text-[#533a2b] hover:bg-[#ebcfac] dark:bg-[#43382d] dark:text-[#f2d8b6]"
-                  type="submit"
-                >
-                  {text.go}
-                </button>
-              </form>
-            </div>
-          ) : (
-            <div
-              className="mt-3 mb-1 flex items-center justify-between gap-4 px-[clamp(4px,2vw,28px)]"
-              role="group"
-              aria-label={text.pageNavigation}
-            >
-              <button
-                className="grid size-[52px] shrink-0 cursor-pointer place-items-center rounded-full border border-line bg-card text-[25px] font-bold text-green-dark shadow-[0_4px_12px_rgba(39,54,43,0.09)] transition-[transform,background] hover:bg-soft-surface active:scale-[0.96] disabled:cursor-default disabled:opacity-40 max-compact:size-12"
-                type="button"
-                onClick={() =>
-                  layoutMode === "pages"
-                    ? goToSpread(-1)
-                    : goToPage(currentPage - 1)
-                }
-                disabled={
-                  layoutMode === "pages"
-                    ? spreadStartPage === 0
-                    : currentPage === 0
-                }
-                aria-label={text.previousPage}
-              >
-                {"\u2190"}
-              </button>
-              <span
-                className="text-center text-xs font-extrabold text-muted"
+            {completed &&
+              (layoutMode === "pages"
+                ? spreadEndPage === totalPages - 1
+                : currentPage === totalPages - 1) && (
+                <div className="mb-3 flex justify-center">
+                  <p
+                    className="m-0 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-[#bfe0c9] bg-[#ebf7ef] px-4 py-2 text-xs font-extrabold text-[#236943] dark:border-[#375c46] dark:bg-[#1f3b2e] dark:text-[#a6e0b8]"
+                    role="status"
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <SparklesIcon className="size-4" />
+                      {text.readerComplete}
+                    </span>
+                    {completionPoints?.storyId === story.id && (
+                      <span className="rounded-full bg-[#ffdc62] px-2.5 py-0.5 text-[11px] font-extrabold text-[#253b69]">
+                        {completionPoints.error
+                          ? text.pointsSaveError
+                          : `${completionPoints.awarded ? `${text.pointsEarned.replace("{points}", String(STORY_COMPLETION_POINTS))} · ` : ""}${text.pointsTotal.replace("{points}", String(completionPoints.totalPoints))}`}
+                      </span>
+                    )}
+                  </p>
+                </div>
+              )}
+
+            {layoutMode === "pages" ? (
+              <div
+                className="flex flex-wrap items-center justify-center gap-3"
                 aria-live="polite"
               >
-                {layoutMode === "pages"
-                  ? spreadLabel
-                  : `${text.page} ${pageNumber} ${text.of} ${totalPages}`}
-              </span>
-              <button
-                className="grid size-[52px] shrink-0 cursor-pointer place-items-center rounded-full border border-line bg-card text-[25px] font-bold text-green-dark shadow-[0_4px_12px_rgba(39,54,43,0.09)] transition-[transform,background] hover:bg-soft-surface active:scale-[0.96] disabled:cursor-default disabled:opacity-40 max-compact:size-12"
-                type="button"
-                onClick={() =>
-                  layoutMode === "pages"
-                    ? goToSpread(1)
-                    : goToPage(currentPage + 1)
-                }
-                disabled={
-                  layoutMode === "pages"
-                    ? spreadStartPage >= lastSpreadStart
-                    : currentPage === totalPages - 1
-                }
-                aria-label={text.nextPage}
+                <span className="text-xs font-extrabold text-[#6c5b4b] dark:text-[#b4c0d8]">
+                  {spreadLabel}
+                </span>
+                <form
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#dfcfb9] bg-[#fffaf2] py-1 pr-1.5 pl-2.5 shadow-[0_3px_10px_rgba(62,45,31,0.07)] transition-[border-color,box-shadow] focus-within:border-[#315fce] focus-within:ring-2 focus-within:ring-[#315fce]/20 dark:border-line dark:bg-[#1e273c] dark:focus-within:border-[#83a9ff]"
+                  onSubmit={submitPageJump}
+                  aria-label={text.pageNavigation}
+                >
+                  <label className="sr-only" htmlFor="reader-page-jump">
+                    {text.goToPage}
+                  </label>
+                  <input
+                    id="reader-page-jump"
+                    className="h-7 w-12 rounded-full border border-[#e3d5c3] bg-white px-2 text-center text-xs font-extrabold text-[#253b69] outline-none focus:outline-none focus-visible:outline-none dark:border-line dark:bg-[#141c2e] dark:text-[#eef3ff]"
+                    type="number"
+                    min="1"
+                    max={totalPages}
+                    step="1"
+                    required
+                    inputMode="numeric"
+                    value={pageJumpValue}
+                    onChange={(event) => setPageJumpValue(event.target.value)}
+                  />
+                  <span className="text-xs font-bold text-[#7c6550] dark:text-[#a8b6d1]">
+                    / {totalPages}
+                  </span>
+                  <button
+                    className="min-h-7 cursor-pointer rounded-full border-0 bg-[#315fce] px-3 text-xs font-extrabold text-white transition-colors hover:bg-[#264eaf] dark:bg-[#416fda] dark:hover:bg-[#527fe6]"
+                    type="submit"
+                  >
+                    {text.go}
+                  </button>
+                </form>
+              </div>
+            ) : (
+              <div
+                className="flex items-center justify-between gap-4 rounded-full border border-[#dfcfb9] bg-[#fffaf2] px-2 py-1.5 shadow-[0_4px_12px_rgba(62,45,31,0.08)] dark:border-line dark:bg-[#1e273c]"
+                role="group"
+                aria-label={text.pageNavigation}
               >
-                {"\u2192"}
-              </button>
-            </div>
-          )}
+                <button
+                  className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-[#dfcfb9] bg-white text-[#2b3c5e] shadow-[0_2px_0_rgba(92,64,39,0.12)] transition-[transform,background] hover:bg-[#f2f6ff] active:translate-y-px active:shadow-none disabled:cursor-default disabled:opacity-40 dark:border-line dark:bg-[#26324a] dark:text-[#eef3ff]"
+                  type="button"
+                  onClick={() => goToPage(currentPage - 1)}
+                  disabled={currentPage === 0}
+                  aria-label={text.previousPage}
+                >
+                  <ChevronLeftIcon className="size-5" />
+                </button>
+                <span
+                  className="text-center text-xs font-extrabold text-[#5d4b3c] dark:text-[#cad6ee]"
+                  aria-live="polite"
+                >
+                  {`${text.page} ${pageNumber} ${text.of} ${totalPages}`}
+                </span>
+                <button
+                  className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-[#dfcfb9] bg-white text-[#2b3c5e] shadow-[0_2px_0_rgba(92,64,39,0.12)] transition-[transform,background] hover:bg-[#f2f6ff] active:translate-y-px active:shadow-none disabled:cursor-default disabled:opacity-40 dark:border-line dark:bg-[#26324a] dark:text-[#eef3ff]"
+                  type="button"
+                  onClick={() => goToPage(currentPage + 1)}
+                  disabled={currentPage === totalPages - 1}
+                  aria-label={text.nextPage}
+                >
+                  <ChevronRightIcon className="size-5" />
+                </button>
+              </div>
+            )}
 
-          <div
-            className="mt-[19px] h-[7px] overflow-hidden rounded-full bg-[#e8ece3] dark:bg-[#344139]"
-            role="progressbar"
-            aria-label={text.progressTitle}
-            aria-valuemin="0"
-            aria-valuemax="100"
-            aria-valuenow={percent}
-          >
-            <span
-              className="block h-full rounded-[inherit] bg-[#75a783] transition-[width] duration-200"
-              style={{ width: `${percent}%` }}
-            />
+            <div
+              className="mt-3 h-2 overflow-hidden rounded-full bg-[#e6dfd3] dark:bg-[#28334a]"
+              role="progressbar"
+              aria-label={text.progressTitle}
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow={percent}
+            >
+              <span
+                className="block h-full rounded-[inherit] bg-[#315fce] transition-[width] duration-200 dark:bg-[#83a9ff]"
+                style={{ width: `${percent}%` }}
+              />
+            </div>
+
+            {activeMode === "readAlong" &&
+              (recordedAudio ? (
+                <RecordedAudioControls
+                  key={`${story.id}-${audioLanguage}-${activeMode}`}
+                  src={recordedAudio}
+                  labels={text}
+                  initialPosition={audioPosition}
+                  onPositionChange={handleRecordedAudioPosition}
+                  onPlaybackTime={handleRecordedAudioTime}
+                  onComplete={handleRecordedAudioComplete}
+                  onReadInstead={() => setActiveMode("read")}
+                  suspendAudio={suspendAudio}
+                  seekRequest={seekRequest}
+                  timingNotice={readAlongTimingNotice}
+                />
+              ) : (
+                <p
+                  className="mt-3 rounded-xl border border-[#dfcfb9] bg-[#fffaf2] px-4 py-3 text-center text-sm text-muted dark:border-line dark:bg-[#1e273c]"
+                  role="status"
+                >
+                  {text.storyReadAlongUnavailableHelp}
+                </p>
+              ))}
           </div>
         </div>
-
-
       </div>
       {storageError && (
-        <p className="mt-3 mb-0 text-xs text-[#9d5847]" role="status">
+        <p className="mt-3 mb-0 text-center text-xs text-[#9d5847]" role="status">
           {text.saveProgressError}
         </p>
       )}

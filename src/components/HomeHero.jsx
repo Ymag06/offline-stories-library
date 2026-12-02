@@ -1,4 +1,5 @@
 import { primaryButtonClasses, secondaryButtonClasses } from './buttonClasses.js'
+import { ArrowRightIcon, FeatherPenIcon } from './Icons.jsx'
 
 export default function HomeHero({ text, onExplore, onWrite }) {
   return (
@@ -22,11 +23,11 @@ export default function HomeHero({ text, onExplore, onWrite }) {
         </h1>
         <p className="mx-auto mt-5 mb-0 max-w-[580px] text-base leading-relaxed text-white max-compact:text-sm">{text.heroText}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <button className={`${primaryButtonClasses} min-w-[190px] rounded-xl bg-[#f16c61] text-white shadow-[0_5px_0_#c94749] hover:bg-[#e45c54] max-compact:w-full`} type="button" onClick={onExplore}>
-            {text.explore}<span className="text-lg" aria-hidden="true">→</span>
+          <button className={`${primaryButtonClasses} min-w-[190px] rounded-2xl bg-[#f16c61] text-white shadow-[0_5px_0_#c94749] hover:bg-[#e45c54] hover:shadow-[0_7px_0_#c94749] max-compact:w-full`} type="button" onClick={onExplore}>
+            {text.explore}<ArrowRightIcon className="size-4" />
           </button>
-          <button className={`${secondaryButtonClasses} min-w-[170px] rounded-xl border-2 border-white bg-white text-[#315fce] shadow-[0_5px_0_rgba(31,72,126,0.2)] hover:bg-[#fff5d5] max-compact:w-full`} type="button" onClick={onWrite}>
-            <span aria-hidden="true">✎</span>{text.createStory}
+          <button className={`${secondaryButtonClasses} min-w-[170px] rounded-2xl border-2 border-white bg-white text-[#315fce] shadow-[0_5px_0_rgba(31,72,126,0.2)] hover:bg-[#fff5d5] max-compact:w-full`} type="button" onClick={onWrite}>
+            <FeatherPenIcon className="size-4" />{text.createStory}
           </button>
         </div>
       </div>

@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import EmptyPage from '../components/EmptyPage.jsx'
+import { ClockBookIcon } from '../components/Icons.jsx'
 import ReadingProgressCard from '../components/ReadingProgressCard.jsx'
 import ScrollReveal from '../components/ScrollReveal.jsx'
 import { stories } from '../data/stories.js'
 import { getAllReadingProgress } from '../lib/readingProgress.js'
 import { getAllUserStories } from '../lib/userStories.js'
 
-export default function ProgressPage({ text, language, onContinueStory }) {
+export default function ProgressPage({ text, language, onContinueStory, onExplore }) {
   const [records, setRecords] = useState([])
   const [status, setStatus] = useState('loading')
 
@@ -35,11 +36,21 @@ export default function ProgressPage({ text, language, onContinueStory }) {
   }
 
   if (status === 'error') {
-    return <EmptyPage icon="◷" brand={text.brand} title={text.progressTitle} body={text.progressStorageError} note={text.startReading} />
+    return <EmptyPage icon={<ClockBookIcon className="size-7" />} brand={text.brand} title={text.progressTitle} body={text.progressStorageError} note={text.startReading} />
   }
 
   if (records.length === 0) {
-    return <EmptyPage icon="◷" brand={text.brand} title={text.progressTitle} body={text.progressText} note={text.startReading} />
+    return (
+      <EmptyPage
+        icon={<ClockBookIcon className="size-7" />}
+        brand={text.brand}
+        title={text.progressTitle}
+        body={text.progressText}
+        note={text.startReading}
+        actionLabel={text.explore}
+        onAction={onExplore}
+      />
+    )
   }
 
   return (

@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react'
 import StoryCard from '../components/StoryCard.jsx'
 import ScrollReveal from '../components/ScrollReveal.jsx'
+import { CloseIcon, SearchIcon } from '../components/Icons.jsx'
 import { categories, mainCategories, stories } from '../data/stories.js'
+import { suppliedStoryCards, toSuppliedStoryCard } from '../data/suppliedStoryCards.js'
 
 const mainCategoryColors = [
   'bg-[#dcecff] text-[#244d85] dark:bg-[#243c5e] dark:text-[#d7e7ff]',
@@ -13,20 +15,22 @@ export default function LibraryPage({ text, language, initialMainCategory = 'sto
   const [query, setQuery] = useState('')
   const [activeMainCategory, setActiveMainCategory] = useState(initialMainCategory)
   const [activeSubcategory, setActiveSubcategory] = useState('all')
+  const libraryStories = useMemo(() => [...stories, ...suppliedStoryCards.map(toSuppliedStoryCard)], [])
   const subcategories = categories.filter((category) => category.mainCategoryId === activeMainCategory)
   const selectedMainCategory = mainCategories.find((category) => category.id === activeMainCategory) || mainCategories[0]
 
   const visibleStories = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase(language === 'my' ? 'my' : 'en')
-    return stories.filter((story) => {
+    return libraryStories.filter((story) => {
       const category = categories.find((item) => item.id === story.category)
-      const matchesMainCategory = category?.mainCategoryId === activeMainCategory
-      const matchesSubcategory = activeSubcategory === 'all' || story.category === activeSubcategory
       const searchText = `${story.title[language]} ${story.description[language]}`
         .toLocaleLowerCase(language === 'my' ? 'my' : 'en')
-      return matchesMainCategory && matchesSubcategory && (!normalizedQuery || searchText.includes(normalizedQuery))
+      if (normalizedQuery) return searchText.includes(normalizedQuery)
+      const matchesMainCategory = category?.mainCategoryId === activeMainCategory
+      const matchesSubcategory = activeSubcategory === 'all' || story.category === activeSubcategory
+      return matchesMainCategory && matchesSubcategory
     })
-  }, [activeMainCategory, activeSubcategory, language, query])
+  }, [activeMainCategory, activeSubcategory, language, libraryStories, query])
 
   return (
     <section className="pt-[11px]">
@@ -37,22 +41,22 @@ export default function LibraryPage({ text, language, initialMainCategory = 'sto
         </div>
       </div>
 
-      <label className="mb-[22px] flex h-[52px] w-full max-w-[520px] items-center gap-[11px] rounded-[15px] border border-ink/12 bg-card px-[15px] text-[#7b8b82] dark:border-line dark:text-muted">
-        <span className="text-[25px] leading-none" aria-hidden="true">⌕</span>
+      <label className="mb-[22px] flex h-[52px] w-full max-w-[520px] items-center gap-[11px] rounded-2xl border border-ink/12 bg-card px-[15px] text-[#7b8b82] shadow-[0_3px_10px_rgba(35,51,77,0.05)] transition-[border-color,box-shadow] duration-150 focus-within:border-[#315fce] focus-within:ring-2 focus-within:ring-[#315fce]/20 dark:border-line dark:text-muted dark:focus-within:border-[#83a9ff] dark:focus-within:ring-[#83a9ff]/20">
+        <SearchIcon className="size-5 text-[#5b6f8e] dark:text-[#9eb0cc]" />
         <span className="sr-only">{text.searchTitle}</span>
         <input
-          className="w-full border-0 bg-transparent text-sm text-ink outline-none focus-visible:outline-none"
+          className="w-full border-0 bg-transparent text-sm text-ink outline-none focus:outline-none focus-visible:outline-none"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder={text.searchPlaceholder}
         />
         {query && (
           <button
-            className="grid size-7 cursor-pointer place-items-center rounded-full border-0 bg-[#edf0e9] text-lg dark:bg-[#2b3831] dark:text-[#d1ddd4]"
+            className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-[#edf0e9] text-[#495a78] transition-colors hover:bg-[#dfe6f4] dark:bg-[#2b3831] dark:text-[#d1ddd4]"
             type="button"
             onClick={() => setQuery('')}
             aria-label={text.clearSearch}
-          >×</button>
+          ><CloseIcon className="size-3.5" /></button>
         )}
       </label>
 
@@ -98,7 +102,7 @@ export default function LibraryPage({ text, language, initialMainCategory = 'sto
             {text.allInSection}
           </button>
           {subcategories.map((category) => {
-            const count = stories.filter((story) => story.category === category.id).length
+            const count = libraryStories.filter((story) => story.category === category.id).length
             const selected = activeSubcategory === category.id
             return (
               <button
@@ -117,7 +121,7 @@ export default function LibraryPage({ text, language, initialMainCategory = 'sto
       </section>
 
       {visibleStories.length ? (
-        <div className="grid grid-cols-3 gap-[17px] max-tablet:grid-cols-2 max-compact:grid-cols-1 max-compact:gap-[13px]">
+        <div className="grid grid-cols-4 gap-4 max-wide:grid-cols-3 max-tablet:grid-cols-2 max-compact:gap-3">
           {visibleStories.map((story, index) => (
             <ScrollReveal key={story.id} className="h-full" delay={Math.min(index * 70, 350)}>
               <StoryCard story={story} language={language} text={text} onChoose={onChooseStory} />
