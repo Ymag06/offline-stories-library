@@ -20,11 +20,20 @@ function offlineAppShell() {
         ...Object.values(story.audioFiles || {}),
         ...Object.values(story.timingFiles || {}),
       ]).filter((asset) => typeof asset === 'string' && asset.startsWith('/'))
+      const mascotAssets = [
+        '/mascot/owl-reading.svg',
+        '/mascot/owl-writing.svg',
+        '/mascot/owl-celebrating.svg',
+        '/mascot/owl-thinking.svg',
+        '/mascot/owl-searching.svg',
+        '/mascot/owl-pointing.svg',
+      ]
       const shellUrls = [...new Set([
         '/',
         '/index.html',
         '/manifest.webmanifest',
         '/storybook.svg',
+        ...mascotAssets,
         ...builtFiles,
       ])]
       const homeAssets = [
@@ -34,7 +43,8 @@ function offlineAppShell() {
         '/home/section-knowledge.webp',
         '/home/section-poem.webp',
         '/home/create-story-banner.webp',
-        '/home/offline-banner.webp',
+        '/home/offline-tortoise.webp',
+        '/home/offline-rabbit.webp',
         '/home/mascot-bunny.webp',
       ]
       const coverAssets = suppliedStoryCards.map((item) => item.image)

@@ -27,9 +27,9 @@ export default function StoryModeDialog({ story, language, text, onChoose, onCan
   ]
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[rgba(17,31,58,0.55)] p-5 backdrop-blur-[5px]" onMouseDown={(event) => { if (event.target === event.currentTarget) onCancel() }}>
+    <div className="dialog-backdrop-in fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[rgba(17,31,58,0.55)] p-5 backdrop-blur-[5px]" onMouseDown={(event) => { if (event.target === event.currentTarget) onCancel() }}>
       <section
-        className="w-full max-w-[490px] rounded-[24px] border border-[#d6e0f0] bg-card p-[clamp(22px,5vw,32px)] text-ink shadow-[0_24px_70px_rgba(17,31,58,0.28)] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] dark:border-line dark:shadow-[0_26px_72px_rgba(0,0,0,0.55)]"
+        className="dialog-panel-in w-full max-w-[490px] rounded-[24px] border border-[#d6e0f0] bg-card p-[clamp(22px,5vw,32px)] text-ink shadow-[0_24px_70px_rgba(17,31,58,0.28)] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] dark:border-line dark:shadow-[0_26px_72px_rgba(0,0,0,0.55)]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="story-mode-title"
@@ -39,7 +39,7 @@ export default function StoryModeDialog({ story, language, text, onChoose, onCan
         <div className="flex items-start justify-between gap-3">
           <div>
             <span className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#315fce] warm:text-[#73624E] dark:text-[#EAB952]">{text.brand}</span>
-            <h2 className="mt-[6px] mb-1.5 font-story text-[clamp(22px,5vw,28px)] leading-[1.25] text-green-dark" id="story-mode-title">{text.storyModeTitle}</h2>
+            <h2 className="mt-[6px] mb-1.5 font-story text-[clamp(22px,5vw,28px)] leading-[1.25] text-green-dark my:mb-2.5 my:leading-[1.58]" id="story-mode-title">{text.storyModeTitle}</h2>
           </div>
           <button
             className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-[#d6e0f0] bg-white text-[#4a5a75] shadow-[0_2px_0_rgba(35,51,77,0.08)] transition-[transform,background] hover:bg-[#edf2fb] active:translate-y-px active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#315fce] warm:border-[#C6A76E] warm:bg-[#E7D5B4] warm:text-[#3E3226] warm:hover:bg-[#DFCA9E] dark:border-line dark:bg-[#2B2723] dark:text-[#F3ECE1] dark:hover:bg-[#38322C]"

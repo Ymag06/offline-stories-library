@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <defs>
+    <radialGradient id="owlBodyC" cx="50%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#DCA069"/>
+      <stop offset="58%" stop-color="#BA7A45"/>
+      <stop offset="100%" stop-color="#8F562A"/>
+    </radialGradient>
+    <linearGradient id="owlWingC" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#C88750"/>
+      <stop offset="100%" stop-color="#8C5227"/>
+    </linearGradient>
+    <radialGradient id="owlCreamC" cx="50%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#FFFBF2"/>
+      <stop offset="72%" stop-color="#F6E6CA"/>
+      <stop offset="100%" stop-color="#E6CFA8"/>
+    </radialGradient>
+    <linearGradient id="owlGoldC" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE082"/>
+      <stop offset="48%" stop-color="#DFA030"/>
+      <stop offset="100%" stop-color="#9E6814"/>
+    </linearGradient>
+    <linearGradient id="owlBeakC" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#FFBF52"/>
+      <stop offset="100%" stop-color="#DF7C1D"/>
+    </linearGradient>
+    <radialGradient id="cheekC" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F39282" stop-opacity="0.78"/>
+      <stop offset="100%" stop-color="#F39282" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Celebratory golden stars & storybook confetti -->
+  <g stroke="#5C3D28" stroke-width="2" stroke-linejoin="round">
+    <path d="M40 44 L44 53 L54 55 L46 61 L48 71 L40 66 L32 71 L34 61 L26 55 L36 53 Z" fill="#FFD54F"/>
+    <path d="M198 40 L201 48 L210 50 L203 55 L205 64 L198 59 L191 64 L193 55 L186 50 L195 48 Z" fill="#FFD54F"/>
+    <path d="M120 12 L123 19 L130 21 L123 23 L120 30 L117 23 L110 21 L117 19 Z" fill="#FFE082"/>
+    <circle cx="64" cy="30" r="4" fill="#8AC4E8"/>
+    <circle cx="176" cy="32" r="4" fill="#88C498"/>
+    <circle cx="28" cy="112" r="3.5" fill="#F49B8C"/>
+    <circle cx="212" cy="112" r="3.5" fill="#8AC4E8"/>
+  </g>
+
+  <!-- Raised cheering wings behind body -->
+  <path d="M64 114 C34 102 22 72 34 60 C46 50 64 68 72 88" fill="url(#owlWingC)" stroke="#5C3D28" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M42 74 Q48 80 54 78" stroke="#E4AE79" stroke-width="2.5" stroke-linecap="round" opacity="0.75"/>
+  <path d="M176 114 C206 102 218 72 206 60 C194 50 176 68 168 88" fill="url(#owlWingC)" stroke="#5C3D28" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M198 74 Q192 80 186 78" stroke="#E4AE79" stroke-width="2.5" stroke-linecap="round" opacity="0.75"/>
+
+  <!-- Tail feathers -->
+  <path d="M98 186 Q120 206 142 186 L135 172 L105 172 Z" fill="#8B5228" stroke="#5C3D28" stroke-width="3.2" stroke-linejoin="round"/>
+
+  <!-- Happy bouncing feet -->
+  <g stroke="#5C3D28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M90 194 C84 203 77 205 80 210 C84 214 91 210 94 205 C95 211 101 213 103 209 C105 205 103 199 100 195 Z" fill="url(#owlBeakC)"/>
+    <path d="M150 194 C156 203 163 205 160 210 C156 214 149 210 146 205 C145 211 139 213 137 209 C135 205 137 199 140 195 Z" fill="url(#owlBeakC)"/>
+  </g>
+
+  <!-- Ear tufts -->
+  <path d="M70 64 C56 41 60 30 75 36 C83 39 91 47 96 54 Z" fill="url(#owlBodyC)" stroke="#5C3D28" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M72 57 C66 45 67 39 76 42" stroke="#E9B886" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+  <path d="M170 64 C184 41 180 30 165 36 C157 39 149 47 144 54 Z" fill="url(#owlBodyC)" stroke="#5C3D28" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M168 57 C174 45 173 39 164 42" stroke="#E9B886" stroke-width="3" stroke-linecap="round" opacity="0.75"/>
+
+  <!-- Main body (slightly lifted in joy) -->
+  <path d="M120 43 C165 43 184 74 184 121 C184 166 162 197 120 197 C78 197 56 166 56 121 C56 74 75 43 120 43 Z" fill="url(#owlBodyC)" stroke="#5C3D28" stroke-width="3.6"/>
+  <path d="M111 45 C114 37 120 35 122 43 C126 37 131 38 131 46" fill="#D4955D" stroke="#5C3D28" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Belly -->
+  <ellipse cx="120" cy="151" rx="45" ry="41" fill="url(#owlCreamC)"/>
+  <g stroke="#C69464" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.75">
+    <path d="M96 138 Q103 145 110 138"/>
+    <path d="M113 138 Q120 145 127 138"/>
+    <path d="M130 138 Q137 145 144 138"/>
+    <path d="M89 154 Q96 161 103 154"/>
+    <path d="M106 154 Q113 161 120 154"/>
+    <path d="M122 154 Q129 161 136 154"/>
+    <path d="M138 154 Q145 161 152 154"/>
+    <path d="M102 170 Q109 177 116 170"/>
+    <path d="M124 170 Q131 177 138 170"/>
+  </g>
+
+  <!-- Facial disc -->
+  <path d="M120 73 C106 59 73 63 68 92 C64 116 87 131 120 131 C153 131 176 116 172 92 C167 63 134 59 120 73 Z" fill="url(#owlCreamC)" stroke="#C8986A" stroke-width="2"/>
+
+  <!-- Extra rosy joyful cheeks -->
+  <ellipse cx="77" cy="113" rx="14" ry="9" fill="url(#cheekC)"/>
+  <ellipse cx="163" cy="113" rx="14" ry="9" fill="url(#cheekC)"/>
+
+  <!-- Joyful smiling eyes -->
+  <path d="M84 99 Q95 85 106 99" stroke="#2D1D14" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+  <path d="M134 99 Q145 85 156 99" stroke="#2D1D14" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+
+  <!-- Open happy beak -->
+  <path d="M112 106 Q120 101 128 106 L122 121 Q120 124 118 121 Z" fill="url(#owlBeakC)" stroke="#5C3D28" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M115 111 Q120 118 125 111 Z" fill="#C24B3B"/>
+
+  <!-- Signature round gold-rimmed glasses -->
+  <g>
+    <circle cx="95" cy="97" r="21" fill="#FFFFFF" fill-opacity="0.22"/>
+    <circle cx="145" cy="97" r="21" fill="#FFFFFF" fill-opacity="0.22"/>
+    <path d="M84 86 L92 80 M83 94 L98 82" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.55"/>
+    <path d="M134 86 L142 80 M133 94 L148 82" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.55"/>
+    <path d="M74 94 L62 89 M166 94 L178 89" stroke="#9E6814" stroke-width="3.6" stroke-linecap="round"/>
+    <circle cx="95" cy="97" r="21" stroke="#5C3D28" stroke-width="5.8"/>
+    <circle cx="145" cy="97" r="21" stroke="#5C3D28" stroke-width="5.8"/>
+    <circle cx="95" cy="97" r="21" stroke="url(#owlGoldC)" stroke-width="3.6"/>
+    <circle cx="145" cy="97" r="21" stroke="url(#owlGoldC)" stroke-width="3.6"/>
+    <path d="M116 96 Q120 91 124 96" stroke="#5C3D28" stroke-width="5.2" stroke-linecap="round"/>
+    <path d="M116 96 Q120 91 124 96" stroke="url(#owlGoldC)" stroke-width="3.2" stroke-linecap="round"/>
+  </g>
+</svg>

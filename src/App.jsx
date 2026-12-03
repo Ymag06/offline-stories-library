@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Header from './components/Header.jsx'
 import BackToTopButton from './components/BackToTopButton.jsx'
+import OwlGuideOverlay, { hasSeenHomeTour } from './components/OwlGuideOverlay.jsx'
 import PageFooter from './components/PageFooter.jsx'
+import PageLoader from './components/PageLoader.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LibraryPage from './pages/LibraryPage.jsx'
 import MyStoriesPage from './pages/MyStoriesPage.jsx'
 import ProgressPage from './pages/ProgressPage.jsx'
+import GardenPage from './pages/GardenPage.jsx'
 import ReaderPage from './pages/ReaderPage.jsx'
 import ChallengePage from './pages/ChallengePage.jsx'
 import QuizPage from './pages/QuizPage.jsx'
@@ -15,11 +18,24 @@ import StoryModeDialog from './components/StoryModeDialog.jsx'
 import { mainCategories, stories } from './data/stories.js'
 import { getStoryChallenge } from './data/storyChallenges/index.js'
 import {
+  LOCAL_DATA_CHANGED_EVENT,
+  readAccountPromptDismissed,
+  readLocalProfileId,
   readProfileAvatar,
   readProfileNickname,
+  saveAccountPromptDismissed,
   saveProfileAvatar,
   saveProfileNickname,
 } from './lib/localProfile.js'
+import {
+  createChildProfile,
+  getCurrentSession,
+  pullChildProfileIntoLocal,
+  signOutAccount,
+  subscribeAuthChanges,
+  syncActiveProfileWithCloud,
+} from './lib/cloudSync.js'
+import { isSupabaseConfigured } from './lib/supabaseClient.js'
 import { getAllUserStories } from './lib/userStories.js'
 import {
   FAVORITES_STORAGE_KEY,
@@ -35,6 +51,7 @@ const LEGACY_THEME_KEY = 'story-library-theme'
 const ROUTE_SESSION_KEY = 'story-library-route'
 const HISTORY_SESSION_KEY = 'story-library-history'
 const MAX_HISTORY_ENTRIES = 50
+const PAGE_TRANSITION_MS = 250
 const HOME_ROUTE = { section: 'home', libraryMainCategory: 'stories', storyId: null, readerMode: 'read' }
 const VALID_MAIN_CATEGORIES = new Set(mainCategories.map((category) => category.id))
 const BUILT_IN_STORY_MAP = new Map(stories.map((story) => [story.id, story]))
@@ -93,6 +110,9 @@ function parseHashRoute(hashValue) {
   if (first === 'progress') {
     return { section: 'progress', libraryMainCategory: 'stories', storyId: null, readerMode: 'read' }
   }
+  if (first === 'garden') {
+    return { section: 'garden', libraryMainCategory: 'stories', storyId: null, readerMode: 'read' }
+  }
   if (first === 'about') {
     return { section: 'about', libraryMainCategory: 'stories', storyId: null, readerMode: 'read' }
   }
@@ -137,6 +157,7 @@ function buildHashRoute({ section, libraryMainCategory, storyId, readerMode }) {
   if (section === 'quiz') return '#/quiz'
   if (section === 'myStories') return '#/my-stories'
   if (section === 'progress') return '#/progress'
+  if (section === 'garden') return '#/garden'
   if (section === 'about') return '#/about'
   return '#/'
 }
@@ -190,8 +211,15 @@ export default function App() {
   const [theme, setTheme] = useState(readSavedTheme)
   const [profileName, setProfileName] = useState(readProfileNickname)
   const [profileAvatar, setProfileAvatar] = useState(readProfileAvatar)
+  const [activeChildId, setActiveChildId] = useState(readLocalProfileId)
+  const [authUser, setAuthUser] = useState(null)
+  const [childProfiles, setChildProfiles] = useState([])
+  const [syncStatus, setSyncStatus] = useState('idle')
   const [profileOpen, setProfileOpen] = useState(false)
   const [accountDialogOpen, setAccountDialogOpen] = useState(false)
+  const [accountPromptMode, setAccountPromptMode] = useState(false)
+  const [pendingFirstVisitAuthPrompt, setPendingFirstVisitAuthPrompt] = useState(false)
+  const [owlTourOpen, setOwlTourOpen] = useState(false)
   const [librarySearchQuery, setLibrarySearchQuery] = useState('')
   const [searchFocusNonce, setSearchFocusNonce] = useState(0)
   const [section, setSection] = useState(initialRoute.section)
@@ -204,6 +232,7 @@ export default function App() {
   const [readerMode, setReaderMode] = useState(initialRoute.readerMode)
   const [offlineStatus, setOfflineStatus] = useState(null)
   const [favoriteEntries, setFavoriteEntries] = useState(readCachedFavorites)
+  const [isPageTransitioning, setIsPageTransitioning] = useState(false)
   const favoriteIds = new Set(favoriteEntries.map((entry) => entry.storyId))
   const historyStackRef = useRef(null)
   if (historyStackRef.current === null) {
@@ -217,9 +246,220 @@ export default function App() {
     storyId: activeStoryId,
     readerMode,
   }
+  const routeKey = buildHashRoute(currentRouteRef.current)
+  const previousRouteKeyRef = useRef(routeKey)
+
+  useEffect(() => {
+    if (previousRouteKeyRef.current === routeKey) return undefined
+    previousRouteKeyRef.current = routeKey
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+    if (prefersReducedMotion) {
+      setIsPageTransitioning(false)
+      return undefined
+    }
+    setIsPageTransitioning(true)
+    const timer = window.setTimeout(() => {
+      setIsPageTransitioning(false)
+    }, PAGE_TRANSITION_MS)
+    return () => window.clearTimeout(timer)
+  }, [routeKey])
   const text = messages[language]
   const closeProfileMenu = useCallback(() => setProfileOpen(false), [])
   const toggleProfileMenu = useCallback(() => setProfileOpen((open) => !open), [])
+  const runCloudSync = useCallback(async (targetUser, options) => {
+    if (!targetUser || !isSupabaseConfigured) return null
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setSyncStatus('offline')
+      return null
+    }
+    setSyncStatus('syncing')
+    try {
+      const result = await syncActiveProfileWithCloud(targetUser, options)
+      if (result) {
+        setChildProfiles(result.childProfiles || [])
+        if (result.activeProfile) {
+          setActiveChildId(result.activeProfile.id)
+          setProfileName(readProfileNickname())
+          setProfileAvatar(readProfileAvatar())
+        }
+        setFavoriteEntries(readCachedFavorites())
+        setSyncStatus('synced')
+      }
+      return result
+    } catch (syncError) {
+      if (syncError?.message === 'OFFLINE' || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+        setSyncStatus('offline')
+      } else {
+        setSyncStatus('error')
+      }
+      return null
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return undefined
+    let active = true
+
+    getCurrentSession().then((session) => {
+      if (!active) return
+      const nextUser = session?.user || null
+      setAuthUser(nextUser)
+      if (nextUser) {
+        runCloudSync(nextUser)
+      } else if (
+        typeof navigator !== 'undefined' &&
+        navigator.onLine !== false &&
+        !readAccountPromptDismissed()
+      ) {
+        setPendingFirstVisitAuthPrompt(true)
+      }
+    })
+
+    const unsubscribe = subscribeAuthChanges((session) => {
+      if (!active) return
+      const nextUser = session?.user || null
+      setAuthUser(nextUser)
+      if (nextUser) {
+        saveAccountPromptDismissed(true)
+        setPendingFirstVisitAuthPrompt(false)
+        setAccountPromptMode(false)
+        runCloudSync(nextUser)
+      } else {
+        setChildProfiles([])
+        setSyncStatus('idle')
+      }
+    })
+
+    return () => {
+      active = false
+      unsubscribe()
+    }
+  }, [runCloudSync])
+
+  // Wait until the first-visit Owl Tour finishes before showing the optional Sign-in prompt.
+  useEffect(() => {
+    if (!pendingFirstVisitAuthPrompt || authUser || accountDialogOpen || readAccountPromptDismissed()) {
+      return undefined
+    }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return undefined
+    }
+    if (owlTourOpen || isPageTransitioning || pendingStory || profileOpen) {
+      return undefined
+    }
+    const homeTourPending = section === 'home' && !activeStoryId && !selectedStory && !hasSeenHomeTour()
+    if (homeTourPending) {
+      return undefined
+    }
+
+    const promptTimer = window.setTimeout(() => {
+      setPendingFirstVisitAuthPrompt(false)
+      setAccountPromptMode(true)
+      setAccountDialogOpen(true)
+    }, 350)
+
+    return () => window.clearTimeout(promptTimer)
+  }, [
+    accountDialogOpen,
+    activeStoryId,
+    authUser,
+    isPageTransitioning,
+    owlTourOpen,
+    pendingFirstVisitAuthPrompt,
+    pendingStory,
+    profileOpen,
+    section,
+    selectedStory,
+  ])
+
+  useEffect(() => {
+    if (!authUser || !isSupabaseConfigured) return undefined
+    let debounceTimer = null
+
+    const scheduleSync = () => {
+      if (debounceTimer !== null) window.clearTimeout(debounceTimer)
+      debounceTimer = window.setTimeout(() => {
+        runCloudSync(authUser, { adoptExistingIfLocalEmpty: false })
+      }, 1400)
+    }
+
+    const handleOnline = () => {
+      runCloudSync(authUser, { adoptExistingIfLocalEmpty: false })
+    }
+    const handleOffline = () => {
+      setSyncStatus('offline')
+    }
+
+    window.addEventListener(LOCAL_DATA_CHANGED_EVENT, scheduleSync)
+    window.addEventListener('online', handleOnline)
+    window.addEventListener('offline', handleOffline)
+    return () => {
+      if (debounceTimer !== null) window.clearTimeout(debounceTimer)
+      window.removeEventListener(LOCAL_DATA_CHANGED_EVENT, scheduleSync)
+      window.removeEventListener('online', handleOnline)
+      window.removeEventListener('offline', handleOffline)
+    }
+  }, [authUser, runCloudSync])
+
+  const handleSyncNow = useCallback(() => {
+    if (!authUser) return
+    runCloudSync(authUser, { adoptExistingIfLocalEmpty: false })
+  }, [authUser, runCloudSync])
+
+  const handleSwitchChild = useCallback(async (childProfile) => {
+    if (!authUser || !childProfile?.id) return
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      throw new Error('OFFLINE')
+    }
+    setSyncStatus('syncing')
+    try {
+      await syncActiveProfileWithCloud(authUser, { adoptExistingIfLocalEmpty: false })
+      await pullChildProfileIntoLocal(childProfile)
+      setActiveChildId(childProfile.id)
+      setProfileName(readProfileNickname())
+      setProfileAvatar(readProfileAvatar())
+      setFavoriteEntries(readCachedFavorites())
+      setSyncStatus('synced')
+    } catch (error) {
+      setSyncStatus(typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'error')
+      throw error
+    }
+  }, [authUser])
+
+  const handleAddChild = useCallback(async ({ nickname, avatarId }) => {
+    if (!authUser) return
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      throw new Error('OFFLINE')
+    }
+    setSyncStatus('syncing')
+    try {
+      await syncActiveProfileWithCloud(authUser, { adoptExistingIfLocalEmpty: false })
+      const created = await createChildProfile(authUser.id, { nickname, avatarId })
+      await pullChildProfileIntoLocal(created)
+      setChildProfiles((current) => [...current, created])
+      setActiveChildId(created.id)
+      setProfileName(readProfileNickname())
+      setProfileAvatar(readProfileAvatar())
+      setFavoriteEntries(readCachedFavorites())
+      setSyncStatus('synced')
+    } catch (error) {
+      setSyncStatus(typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'error')
+      throw error
+    }
+  }, [authUser])
+
+  const handleSignOut = useCallback(async () => {
+    try {
+      await signOutAccount()
+    } finally {
+      setAuthUser(null)
+      setChildProfiles([])
+      setSyncStatus('idle')
+      closeProfileMenu()
+    }
+  }, [closeProfileMenu])
   const commitBrowserHash = useCallback((nextHash) => {
     if (typeof window === 'undefined') return
     saveSessionRoute(nextHash)
@@ -544,6 +784,7 @@ export default function App() {
 
   const openAccountDialog = () => {
     closeProfileMenu()
+    setAccountPromptMode(false)
     setAccountDialogOpen(true)
   }
 
@@ -584,19 +825,27 @@ export default function App() {
           onSearchInLibrary={openSearchInLibrary}
           onChooseStory={openStoryChoice}
           onOpenAccount={openAccountDialog}
+          authUser={authUser}
+          syncStatus={syncStatus}
+          childProfiles={childProfiles}
+          activeChildId={activeChildId}
+          onSyncNow={handleSyncNow}
+          onSwitchChild={handleSwitchChild}
+          onAddChild={handleAddChild}
+          onSignOut={handleSignOut}
           onNavigate={navigate}
         />
 
         <main className={`${contentSection === 'home' && !activeStoryId && !selectedStory ? 'min-h-[calc(100vh-76px)] w-full bg-white transition-colors duration-500 ease-in-out warm:bg-[#F5E6C8] dark:bg-[#10192f]' : 'mx-auto min-h-[calc(100vh-76px)] w-full max-w-[1240px] px-8 pt-8 pb-10 max-wide:px-6 max-tablet:min-h-[calc(100vh-112px)] max-tablet:px-5 max-tablet:py-6 max-compact:px-4 max-compact:pt-5 max-compact:pb-8'}`}>
-          {isResolvingStory ? (
-            <p className="grid min-h-[350px] place-content-center text-center text-muted" role="status">
-              {text.progressLoading}
-            </p>
+          {isPageTransitioning ? (
+            <PageLoader label={text.loadingPage} />
+          ) : isResolvingStory ? (
+            <PageLoader label={text.progressLoading} />
           ) : selectedStory ? (
             readerMode === 'challenge' ? (
               <ChallengePage key={selectedStory.id} story={selectedStory} language={language} text={text} onBack={goBack} />
             ) : (
-              <ReaderPage key={selectedStory.id} story={selectedStory} mode={readerMode} language={language} text={text} theme={theme} onLanguageChange={setLanguage} onThemeChange={handleThemeChange} onStartQuiz={startStoryQuiz} suspendAudio={profileOpen || accountDialogOpen} onBack={goBack} />
+              <ReaderPage key={selectedStory.id} story={selectedStory} mode={readerMode} language={language} text={text} theme={theme} onLanguageChange={setLanguage} onThemeChange={handleThemeChange} onStartQuiz={startStoryQuiz} onOpenGarden={() => navigate('garden')} suspendAudio={profileOpen || accountDialogOpen} onBack={goBack} />
             )
           ) : contentSection === 'home' ? (
             <HomePage
@@ -629,6 +878,7 @@ export default function App() {
               text={text}
               language={language}
               onChooseStory={openStoryChoice}
+              onOpenGarden={() => navigate('garden')}
               favoriteIds={favoriteIds}
               onToggleFavorite={handleToggleFavorite}
               onBack={goBack}
@@ -644,26 +894,59 @@ export default function App() {
               onToggleFavorite={handleToggleFavorite}
               onBack={goBack}
             />
+          ) : contentSection === 'garden' ? (
+            <GardenPage
+              text={text}
+              language={language}
+              onNavigate={navigate}
+              onChooseStory={openStoryChoice}
+              onBack={goBack}
+            />
           ) : contentSection === 'about' ? (
             <AboutPage text={text} onNavigate={navigate} onBack={goBack} />
           ) : null}
 
-          <PageFooter
-            text={text}
-            onBlue={contentSection === 'home' && !activeStoryId && !selectedStory}
-            onNavigate={navigate}
-          />
+          {!isPageTransitioning && (
+            <PageFooter
+              text={text}
+              onBlue={contentSection === 'home' && !activeStoryId && !selectedStory}
+              onNavigate={navigate}
+            />
+          )}
         </main>
+        {contentSection === 'home' && !activeStoryId && !selectedStory && !isPageTransitioning && (
+          <OwlGuideOverlay
+            text={text}
+            language={language}
+            onLanguageChange={setLanguage}
+            onNavigate={navigate}
+            suppressAutoOpen={Boolean(accountDialogOpen || pendingStory || profileOpen)}
+            onOpenChange={setOwlTourOpen}
+          />
+        )}
         {!activeStoryId && !selectedStory && (
           <BackToTopButton label={text.backToTop} />
         )}
         {accountDialogOpen && (
           <AccountDialog
             text={text}
-            onClose={() => setAccountDialogOpen(false)}
-            onCustomizeProfile={() => {
+            isFirstVisitPrompt={accountPromptMode}
+            onClose={() => {
+              setPendingFirstVisitAuthPrompt(false)
               setAccountDialogOpen(false)
-              setProfileOpen(true)
+              setAccountPromptMode(false)
+            }}
+            onSkipLocal={() => {
+              setPendingFirstVisitAuthPrompt(false)
+              saveAccountPromptDismissed(true)
+            }}
+            onAuthSuccess={(session) => {
+              setPendingFirstVisitAuthPrompt(false)
+              saveAccountPromptDismissed(true)
+              if (session?.user) {
+                setAuthUser(session.user)
+                runCloudSync(session.user)
+              }
             }}
           />
         )}

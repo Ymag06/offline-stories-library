@@ -1,0 +1,676 @@
+import { isSupabaseConfigured, supabase } from './supabaseClient.js'
+import {
+  clearFavoriteTombstones,
+  getAllFavorites,
+  readFavoriteTombstones,
+  replaceAllFavorites,
+} from './favorites.js'
+import {
+  generateUuid,
+  readLocalProfileId,
+  readProfileAvatar,
+  readProfileNickname,
+  saveLocalProfileId,
+  saveProfileAvatar,
+  saveProfileNickname,
+} from './localProfile.js'
+import {
+  createDefaultGardenState,
+  getGardenState,
+  isGardenStateCustomized,
+  normalizeGardenState,
+  replaceGardenState,
+} from './garden.js'
+import { getGardenPlantForStory, STORYTELLER_SEED_ID } from '../data/gardenCatalog.js'
+import { getPointsLedger, replacePointsLedger } from './points.js'
+import { getAllReadingProgress, replaceAllReadingProgress } from './readingProgress.js'
+import {
+  clearStoryTombstones,
+  getAllUserStories,
+  readStoryTombstones,
+  replaceAllUserStories,
+} from './userStories.js'
+
+let activeSyncPromise = null
+
+function parseTimestamp(value) {
+  const parsed = Date.parse(value || '')
+  return Number.isFinite(parsed) ? parsed : 0
+}
+
+function toIsoOrNow(value) {
+  return parseTimestamp(value) > 0 ? new Date(value).toISOString() : new Date().toISOString()
+}
+
+export async function getCurrentSession() {
+  if (!isSupabaseConfigured || !supabase) return null
+  const { data, error } = await supabase.auth.getSession()
+  if (error) return null
+  return data.session || null
+}
+
+export function subscribeAuthChanges(callback) {
+  if (!isSupabaseConfigured || !supabase) return () => {}
+  const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+    callback(session || null)
+  })
+  return () => data.subscription.unsubscribe()
+}
+
+export async function signInWithEmail(email, password) {
+  if (!isSupabaseConfigured || !supabase) {
+    throw new Error('SUPABASE_NOT_CONFIGURED')
+  }
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: String(email || '').trim(),
+    password: String(password || ''),
+  })
+  if (error) throw error
+  return data
+}
+
+export async function signUpWithEmail(email, password) {
+  if (!isSupabaseConfigured || !supabase) {
+    throw new Error('SUPABASE_NOT_CONFIGURED')
+  }
+  const redirectTo = typeof window !== 'undefined' ? window.location.origin : undefined
+  const { data, error } = await supabase.auth.signUp({
+    email: String(email || '').trim(),
+    password: String(password || ''),
+    options: redirectTo ? { emailRedirectTo: redirectTo } : undefined,
+  })
+  if (error) throw error
+  return {
+    user: data.user || null,
+    session: data.session || null,
+    needsEmailConfirmation: Boolean(data.user && !data.session),
+  }
+}
+
+export async function signInWithGoogle() {
+  if (!isSupabaseConfigured || !supabase) {
+    throw new Error('SUPABASE_NOT_CONFIGURED')
+  }
+  const redirectTo = typeof window !== 'undefined' ? window.location.origin : undefined
+  const { data, error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: redirectTo ? { redirectTo } : undefined,
+  })
+  if (error) throw error
+  return data
+}
+
+export async function signOutAccount() {
+  if (!isSupabaseConfigured || !supabase) return
+  const { error } = await supabase.auth.signOut()
+  if (error) throw error
+}
+
+export async function fetchChildProfiles(parentId) {
+  if (!isSupabaseConfigured || !supabase || !parentId) return []
+  const { data, error } = await supabase
+    .from('child_profiles')
+    .select('id, parent_id, nickname, avatar_id, created_at, updated_at')
+    .eq('parent_id', parentId)
+    .order('created_at', { ascending: true })
+  if (error) throw error
+  return data || []
+}
+
+function isMissingRelationError(error) {
+  if (!error) return false
+  const code = String(error.code || '')
+  const message = String(error.message || '')
+  return code === '42P01' || code === 'PGRST205' || /garden_state/i.test(message) && /does not exist|not find the table/i.test(message)
+}
+
+function mergeGardenStates(localState, remoteRow) {
+  const localNorm = normalizeGardenState(localState)
+  const localHasData = isGardenStateCustomized(localNorm)
+  const remoteRaw = remoteRow?.state && typeof remoteRow.state === 'object' ? remoteRow.state : null
+  const remoteNorm = remoteRaw ? normalizeGardenState({ ...remoteRaw, updatedAt: remoteRow.updated_at || remoteRaw.updatedAt }) : null
+
+  if (!remoteNorm) {
+    return {
+      merged: localNorm,
+      shouldPush: localHasData,
+    }
+  }
+  if (!localHasData) {
+    return {
+      merged: remoteNorm,
+      shouldPush: false,
+    }
+  }
+
+  const localTime = parseTimestamp(localNorm.updatedAt)
+  const remoteTime = parseTimestamp(remoteRow.updated_at || remoteNorm.updatedAt)
+  const primary = localTime >= remoteTime ? localNorm : remoteNorm
+  const secondary = localTime >= remoteTime ? remoteNorm : localNorm
+
+  const unionAwards = new Set([...primary.grantedAwards, ...secondary.grantedAwards])
+  const mergedBag = { ...primary.seedBag }
+  for (const awardKey of secondary.grantedAwards) {
+    if (!primary.grantedAwards.includes(awardKey)) {
+      if (awardKey.startsWith('story-seed:')) {
+        const plant = getGardenPlantForStory(awardKey.slice('story-seed:'.length))
+        if (plant) mergedBag[plant.id] = (mergedBag[plant.id] || 0) + 1
+      } else if (awardKey === 'writing-seed:first-story') {
+        mergedBag[STORYTELLER_SEED_ID] = (mergedBag[STORYTELLER_SEED_ID] || 0) + 1
+      }
+    }
+  }
+
+  const unionUnlocked = [...new Set([...primary.unlockedDecorations, ...secondary.unlockedDecorations])]
+  const merged = normalizeGardenState({
+    ...primary,
+    grantedAwards: [...unionAwards],
+    seedBag: mergedBag,
+    unlockedDecorations: unionUnlocked,
+    placedDecorations: primary.placedDecorations,
+    spentPoints: Math.max(primary.spentPoints, secondary.spentPoints),
+    updatedAt: localTime >= remoteTime ? localNorm.updatedAt : (remoteRow.updated_at || remoteNorm.updatedAt),
+  })
+
+  const shouldPush =
+    localTime > remoteTime ||
+    merged.grantedAwards.length > remoteNorm.grantedAwards.length ||
+    merged.unlockedDecorations.length > remoteNorm.unlockedDecorations.length ||
+    merged.spentPoints > remoteNorm.spentPoints
+
+  return { merged, shouldPush }
+}
+
+async function hasAnyLocalData() {
+  const [progress, favorites, stories, ledger, garden] = await Promise.all([
+    getAllReadingProgress().catch(() => []),
+    getAllFavorites().catch(() => []),
+    getAllUserStories().catch(() => []),
+    getPointsLedger().catch(() => ({ totalPoints: 0, awards: {} })),
+    getGardenState().catch(() => null),
+  ])
+  return (
+    progress.length > 0 ||
+    favorites.length > 0 ||
+    stories.length > 0 ||
+    Object.keys(ledger.awards || {}).length > 0 ||
+    isGardenStateCustomized(garden) ||
+    Boolean(readProfileNickname().trim())
+  )
+}
+
+export async function createChildProfile(parentId, { nickname = '', avatarId = 'owl' } = {}) {
+  if (!isSupabaseConfigured || !supabase || !parentId) {
+    throw new Error('SUPABASE_NOT_CONFIGURED')
+  }
+  const now = new Date().toISOString()
+  const profile = {
+    id: generateUuid(),
+    parent_id: parentId,
+    nickname: String(nickname || '').trim().slice(0, 24),
+    avatar_id: avatarId || 'owl',
+    created_at: now,
+    updated_at: now,
+  }
+  const { data, error } = await supabase
+    .from('child_profiles')
+    .insert(profile)
+    .select('id, parent_id, nickname, avatar_id, created_at, updated_at')
+    .single()
+  if (error) throw error
+  return data
+}
+
+function remoteProgressToLocal(row) {
+  const record = {
+    storyId: row.story_id,
+    pageIndex: Number(row.page_index) || 0,
+    completed: Boolean(row.completed),
+    lastOpenedAt: toIsoOrNow(row.last_opened_at || row.updated_at),
+  }
+  if (Number.isFinite(row.text_offset)) record.textOffset = Number(row.text_offset)
+  if (Number.isFinite(row.audio_position) && Number(row.audio_position) > 0) {
+    record.audioPosition = Number(row.audio_position)
+  }
+  if (row.audio_language) record.audioLanguage = row.audio_language
+  return record
+}
+
+function localProgressToRemote(childId, record) {
+  const lastOpenedAt = toIsoOrNow(record.lastOpenedAt)
+  return {
+    child_id: childId,
+    story_id: record.storyId,
+    page_index: Number(record.pageIndex) || 0,
+    text_offset: Number.isFinite(record.textOffset) ? Number(record.textOffset) : null,
+    audio_position: Number.isFinite(record.audioPosition) ? Number(record.audioPosition) : 0,
+    audio_language: record.audioLanguage || null,
+    completed: Boolean(record.completed),
+    last_opened_at: lastOpenedAt,
+    updated_at: new Date().toISOString(),
+  }
+}
+
+function remoteStoryToLocal(row) {
+  return {
+    id: row.id,
+    title: row.title || '',
+    description: row.description || '',
+    category: row.category || '',
+    coverImage: row.cover_image || '',
+    language: row.language === 'my' ? 'my' : 'en',
+    pages: Array.isArray(row.pages) ? row.pages : [],
+    userCreated: true,
+    icon: '✍️',
+    art: 'written',
+    createdAt: toIsoOrNow(row.created_at),
+    updatedAt: toIsoOrNow(row.updated_at),
+  }
+}
+
+function localStoryToRemote(childId, story) {
+  return {
+    id: story.id,
+    child_id: childId,
+    title: story.title || '',
+    description: story.description || '',
+    category: story.category || '',
+    cover_image: story.coverImage || '',
+    language: story.language === 'my' ? 'my' : 'en',
+    pages: Array.isArray(story.pages) ? story.pages : [],
+    created_at: toIsoOrNow(story.createdAt),
+    updated_at: toIsoOrNow(story.updatedAt),
+    deleted_at: null,
+  }
+}
+
+export async function pullChildProfileIntoLocal(childProfile) {
+  if (!isSupabaseConfigured || !supabase || !childProfile?.id) {
+    throw new Error('SUPABASE_NOT_CONFIGURED')
+  }
+  const childId = childProfile.id
+
+  const [progressRes, favoritesRes, awardsRes, storiesRes, gardenRes] = await Promise.all([
+    supabase.from('reading_progress').select('*').eq('child_id', childId),
+    supabase.from('favorite_stories').select('*').eq('child_id', childId).is('deleted_at', null),
+    supabase.from('points_awards').select('*').eq('child_id', childId),
+    supabase.from('user_stories').select('*').eq('child_id', childId).is('deleted_at', null),
+    supabase.from('garden_state').select('*').eq('child_id', childId).maybeSingle(),
+  ])
+
+  if (progressRes.error) throw progressRes.error
+  if (favoritesRes.error) throw favoritesRes.error
+  if (awardsRes.error) throw awardsRes.error
+  if (storiesRes.error) throw storiesRes.error
+  if (gardenRes.error && !isMissingRelationError(gardenRes.error)) throw gardenRes.error
+
+  saveLocalProfileId(childId)
+  saveProfileNickname(childProfile.nickname || '', { silent: true })
+  saveProfileAvatar(childProfile.avatar_id || 'owl', { silent: true })
+  clearFavoriteTombstones(null)
+  clearStoryTombstones(null)
+
+  const progressRecords = (progressRes.data || []).map(remoteProgressToLocal)
+  const favoriteEntries = (favoritesRes.data || []).map((row) => ({
+    storyId: row.story_id,
+    addedAt: toIsoOrNow(row.added_at),
+  }))
+  const awardsMap = {}
+  for (const row of awardsRes.data || []) {
+    awardsMap[row.award_id] = Number(row.points) || 0
+  }
+  const userStories = (storiesRes.data || []).map(remoteStoryToLocal)
+  const remoteGarden = gardenRes.data?.state
+    ? normalizeGardenState({ ...gardenRes.data.state, updatedAt: gardenRes.data.updated_at || gardenRes.data.state.updatedAt })
+    : createDefaultGardenState()
+
+  await Promise.all([
+    replaceAllReadingProgress(progressRecords),
+    replaceAllFavorites(favoriteEntries),
+    replacePointsLedger(awardsMap),
+    replaceAllUserStories(userStories),
+    replaceGardenState(remoteGarden),
+  ])
+
+  return {
+    activeProfile: childProfile,
+    favoriteEntries,
+  }
+}
+
+async function runSync(user, { adoptExistingIfLocalEmpty = true } = {}) {
+  if (!isSupabaseConfigured || !supabase || !user?.id) return null
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    throw new Error('OFFLINE')
+  }
+
+  const parentId = user.id
+  let childProfiles = await fetchChildProfiles(parentId)
+  let localId = readLocalProfileId()
+  let activeProfile = childProfiles.find((profile) => profile.id === localId) || null
+
+  if (!activeProfile && adoptExistingIfLocalEmpty && childProfiles.length > 0 && !(await hasAnyLocalData())) {
+    activeProfile = childProfiles[0]
+    await pullChildProfileIntoLocal(activeProfile)
+    return {
+      syncedAt: new Date().toISOString(),
+      childProfiles,
+      activeProfile,
+    }
+  }
+
+  const localNickname = readProfileNickname()
+  const localAvatar = readProfileAvatar()
+  const now = new Date().toISOString()
+
+  // Ensure the active child profile exists & reflects latest local nickname/avatar
+  const profileUpsert = {
+    id: activeProfile ? activeProfile.id : localId,
+    parent_id: parentId,
+    nickname: localNickname || activeProfile?.nickname || '',
+    avatar_id: localAvatar || activeProfile?.avatar_id || 'owl',
+    updated_at: now,
+  }
+  const { data: upsertedProfile, error: profileError } = await supabase
+    .from('child_profiles')
+    .upsert(profileUpsert, { onConflict: 'id' })
+    .select('id, parent_id, nickname, avatar_id, created_at, updated_at')
+    .single()
+  if (profileError) throw profileError
+
+  activeProfile = upsertedProfile
+  saveLocalProfileId(activeProfile.id)
+  if (!localNickname && activeProfile.nickname) {
+    saveProfileNickname(activeProfile.nickname, { silent: true })
+  }
+
+  const childId = activeProfile.id
+
+  // Fetch remote and local datasets in parallel
+  const [
+    remoteProgressRes,
+    remoteFavoritesRes,
+    remoteAwardsRes,
+    remoteStoriesRes,
+    remoteGardenRes,
+    localProgress,
+    localFavorites,
+    localLedger,
+    localStories,
+    localGarden,
+  ] = await Promise.all([
+    supabase.from('reading_progress').select('*').eq('child_id', childId),
+    supabase.from('favorite_stories').select('*').eq('child_id', childId),
+    supabase.from('points_awards').select('*').eq('child_id', childId),
+    supabase.from('user_stories').select('*').eq('child_id', childId),
+    supabase.from('garden_state').select('*').eq('child_id', childId).maybeSingle(),
+    getAllReadingProgress().catch(() => []),
+    getAllFavorites().catch(() => []),
+    getPointsLedger().catch(() => ({ totalPoints: 0, awards: {} })),
+    getAllUserStories().catch(() => []),
+    getGardenState().catch(() => createDefaultGardenState()),
+  ])
+
+  if (remoteProgressRes.error) throw remoteProgressRes.error
+  if (remoteFavoritesRes.error) throw remoteFavoritesRes.error
+  if (remoteAwardsRes.error) throw remoteAwardsRes.error
+  if (remoteStoriesRes.error) throw remoteStoriesRes.error
+  const gardenTableAvailable = !isMissingRelationError(remoteGardenRes.error)
+  if (remoteGardenRes.error && gardenTableAvailable) throw remoteGardenRes.error
+
+  // 1. Merge reading progress
+  const remoteProgressById = new Map((remoteProgressRes.data || []).map((row) => [row.story_id, remoteProgressToLocal(row)]))
+  const localProgressById = new Map(localProgress.map((item) => [item.storyId, item]))
+  const allProgressStoryIds = new Set([...remoteProgressById.keys(), ...localProgressById.keys()])
+  const mergedProgress = []
+  const progressUpserts = []
+
+  for (const storyId of allProgressStoryIds) {
+    const local = localProgressById.get(storyId)
+    const remote = remoteProgressById.get(storyId)
+    if (local && !remote) {
+      mergedProgress.push(local)
+      progressUpserts.push(localProgressToRemote(childId, local))
+    } else if (remote && !local) {
+      mergedProgress.push(remote)
+    } else if (local && remote) {
+      const localTime = parseTimestamp(local.lastOpenedAt)
+      const remoteTime = parseTimestamp(remote.lastOpenedAt)
+      const newer = localTime >= remoteTime ? local : remote
+      const completed = Boolean(local.completed || remote.completed)
+      const merged = {
+        ...newer,
+        completed,
+        pageIndex: completed
+          ? Math.max(Number(local.pageIndex) || 0, Number(remote.pageIndex) || 0)
+          : (Number(newer.pageIndex) || 0),
+      }
+      mergedProgress.push(merged)
+      if (
+        localTime > remoteTime ||
+        merged.completed !== remote.completed ||
+        merged.pageIndex !== remote.pageIndex
+      ) {
+        progressUpserts.push(localProgressToRemote(childId, merged))
+      }
+    }
+  }
+
+  // 2. Merge points awards (conflict-free set union)
+  const mergedAwards = { ...(localLedger.awards || {}) }
+  const remoteAwardsSet = new Set()
+  for (const row of remoteAwardsRes.data || []) {
+    remoteAwardsSet.add(row.award_id)
+    mergedAwards[row.award_id] = Math.max(Number(mergedAwards[row.award_id]) || 0, Number(row.points) || 0)
+  }
+  const awardUpserts = Object.entries(mergedAwards)
+    .filter(([awardId, points]) => !remoteAwardsSet.has(awardId) && Number(points) > 0)
+    .map(([awardId, points]) => ({
+      child_id: childId,
+      award_id: awardId,
+      points: Number(points),
+      earned_at: now,
+    }))
+
+  // 3. Merge favorites (using timestamps & soft-delete tombstones)
+  const localFavoriteTombstones = readFavoriteTombstones()
+  const localFavById = new Map(localFavorites.map((entry) => [entry.storyId, entry]))
+  const remoteFavById = new Map((remoteFavoritesRes.data || []).map((row) => [row.story_id, row]))
+  const allFavIds = new Set([
+    ...localFavById.keys(),
+    ...remoteFavById.keys(),
+    ...Object.keys(localFavoriteTombstones),
+  ])
+  const mergedFavorites = []
+  const favoriteUpserts = []
+  const clearedFavTombstones = []
+
+  for (const storyId of allFavIds) {
+    const localFav = localFavById.get(storyId)
+    const localDel = localFavoriteTombstones[storyId]
+    const remoteFav = remoteFavById.get(storyId)
+    const localAddTime = parseTimestamp(localFav?.addedAt)
+    const localDelTime = parseTimestamp(localDel)
+    const remoteUpdateTime = parseTimestamp(remoteFav?.updated_at || remoteFav?.deleted_at || remoteFav?.added_at)
+    const remoteDeleted = Boolean(remoteFav?.deleted_at)
+
+    if (localDelTime > 0 && localDelTime >= localAddTime) {
+      if (!remoteFav || !remoteDeleted || localDelTime > remoteUpdateTime) {
+        favoriteUpserts.push({
+          child_id: childId,
+          story_id: storyId,
+          added_at: remoteFav?.added_at || localDel,
+          deleted_at: localDel,
+          updated_at: localDel,
+        })
+      }
+      clearedFavTombstones.push(storyId)
+      continue
+    }
+
+    if (localFav && !remoteFav) {
+      mergedFavorites.push(localFav)
+      favoriteUpserts.push({
+        child_id: childId,
+        story_id: storyId,
+        added_at: toIsoOrNow(localFav.addedAt),
+        deleted_at: null,
+        updated_at: toIsoOrNow(localFav.addedAt),
+      })
+    } else if (!localFav && remoteFav) {
+      if (!remoteDeleted) {
+        mergedFavorites.push({
+          storyId,
+          addedAt: toIsoOrNow(remoteFav.added_at),
+        })
+      }
+    } else if (localFav && remoteFav) {
+      if (remoteDeleted && remoteUpdateTime > localAddTime) {
+        continue
+      }
+      const winnerAddedAt = localAddTime >= remoteUpdateTime
+        ? toIsoOrNow(localFav.addedAt)
+        : toIsoOrNow(remoteFav.added_at)
+      mergedFavorites.push({ storyId, addedAt: winnerAddedAt })
+      if (remoteDeleted || localAddTime > remoteUpdateTime) {
+        favoriteUpserts.push({
+          child_id: childId,
+          story_id: storyId,
+          added_at: winnerAddedAt,
+          deleted_at: null,
+          updated_at: winnerAddedAt,
+        })
+      }
+    }
+  }
+
+  // 4. Merge user-written stories (last-write-wins + delete tombstones)
+  const localStoryTombstones = readStoryTombstones()
+  const localStoryById = new Map(localStories.map((story) => [story.id, story]))
+  const remoteStoryById = new Map((remoteStoriesRes.data || []).map((row) => [row.id, row]))
+  const allStoryIds = new Set([
+    ...localStoryById.keys(),
+    ...remoteStoryById.keys(),
+    ...Object.keys(localStoryTombstones),
+  ])
+  const mergedStories = []
+  const storyUpserts = []
+  const clearedStoryTombstones = []
+
+  for (const storyId of allStoryIds) {
+    const localStory = localStoryById.get(storyId)
+    const localDel = localStoryTombstones[storyId]
+    const remoteRow = remoteStoryById.get(storyId)
+    const localUpdTime = parseTimestamp(localStory?.updatedAt)
+    const localDelTime = parseTimestamp(localDel)
+    const remoteUpdTime = parseTimestamp(remoteRow?.updated_at || remoteRow?.deleted_at)
+    const remoteDeleted = Boolean(remoteRow?.deleted_at)
+
+    if (localDelTime > 0 && localDelTime >= localUpdTime) {
+      if (remoteRow && (!remoteDeleted || localDelTime > remoteUpdTime)) {
+        storyUpserts.push({
+          ...remoteRow,
+          child_id: childId,
+          deleted_at: localDel,
+          updated_at: localDel,
+        })
+      }
+      clearedStoryTombstones.push(storyId)
+      continue
+    }
+
+    if (localStory && !remoteRow) {
+      mergedStories.push(localStory)
+      storyUpserts.push(localStoryToRemote(childId, localStory))
+    } else if (!localStory && remoteRow) {
+      if (!remoteDeleted) {
+        mergedStories.push(remoteStoryToLocal(remoteRow))
+      }
+    } else if (localStory && remoteRow) {
+      if (remoteDeleted && remoteUpdTime > localUpdTime) {
+        continue
+      }
+      if (localUpdTime >= remoteUpdTime) {
+        mergedStories.push(localStory)
+        if (remoteDeleted || localUpdTime > remoteUpdTime) {
+          storyUpserts.push(localStoryToRemote(childId, localStory))
+        }
+      } else {
+        mergedStories.push(remoteStoryToLocal(remoteRow))
+      }
+    }
+  }
+
+  // 5. Merge Story Garden state
+  const { merged: mergedGarden, shouldPush: shouldPushGarden } = mergeGardenStates(
+    localGarden,
+    gardenTableAvailable ? remoteGardenRes.data : null,
+  )
+
+  // Push remote upserts in parallel
+  const pushPromises = []
+  if (progressUpserts.length > 0) {
+    pushPromises.push(
+      supabase.from('reading_progress').upsert(progressUpserts, { onConflict: 'child_id,story_id' }),
+    )
+  }
+  if (awardUpserts.length > 0) {
+    pushPromises.push(
+      supabase.from('points_awards').upsert(awardUpserts, { onConflict: 'child_id,award_id' }),
+    )
+  }
+  if (favoriteUpserts.length > 0) {
+    pushPromises.push(
+      supabase.from('favorite_stories').upsert(favoriteUpserts, { onConflict: 'child_id,story_id' }),
+    )
+  }
+  if (storyUpserts.length > 0) {
+    pushPromises.push(
+      supabase.from('user_stories').upsert(storyUpserts, { onConflict: 'child_id,id' }),
+    )
+  }
+  if (gardenTableAvailable && shouldPushGarden) {
+    pushPromises.push(
+      supabase.from('garden_state').upsert(
+        {
+          child_id: childId,
+          state: mergedGarden,
+          updated_at: toIsoOrNow(mergedGarden.updatedAt),
+        },
+        { onConflict: 'child_id' },
+      ),
+    )
+  }
+
+  const pushResults = await Promise.all(pushPromises)
+  for (const res of pushResults) {
+    if (res.error && !isMissingRelationError(res.error)) throw res.error
+  }
+
+  // Write merged results back to local offline storage
+  await Promise.all([
+    replaceAllReadingProgress(mergedProgress),
+    replacePointsLedger(mergedAwards),
+    replaceAllFavorites(mergedFavorites),
+    replaceAllUserStories(mergedStories),
+    replaceGardenState(mergedGarden),
+  ])
+
+  if (clearedFavTombstones.length > 0) clearFavoriteTombstones(clearedFavTombstones)
+  if (clearedStoryTombstones.length > 0) clearStoryTombstones(clearedStoryTombstones)
+
+  childProfiles = await fetchChildProfiles(parentId)
+  return {
+    syncedAt: new Date().toISOString(),
+    childProfiles,
+    activeProfile,
+  }
+}
+
+export function syncActiveProfileWithCloud(user, options) {
+  if (activeSyncPromise) return activeSyncPromise
+  activeSyncPromise = runSync(user, options).finally(() => {
+    activeSyncPromise = null
+  })
+  return activeSyncPromise
+}

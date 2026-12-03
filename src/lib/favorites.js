@@ -1,8 +1,10 @@
 import { FAVORITES_STORE, openLocalDatabase } from './localDatabase.js'
+import { notifyLocalDataChanged } from './localProfile.js'
 
 export const FAVORITES_UPDATED_EVENT = 'story-library-favorites-updated'
 export const FAVORITES_STORAGE_KEY = 'story-library-favorites'
 const FAVORITES_DIRTY_KEY = 'story-library-favorites-dirty'
+const FAVORITES_TOMBSTONES_KEY = 'story-library-favorite-tombstones'
 
 function normalizeEntries(items) {
   if (!Array.isArray(items)) return []
@@ -40,6 +42,48 @@ function writeCachedFavorites(entries) {
   }
 }
 
+export function readFavoriteTombstones() {
+  if (typeof window === 'undefined') return {}
+  try {
+    const raw = window.localStorage.getItem(FAVORITES_TOMBSTONES_KEY)
+    const parsed = raw ? JSON.parse(raw) : {}
+    return parsed && typeof parsed === 'object' ? parsed : {}
+  } catch {
+    return {}
+  }
+}
+
+function writeFavoriteTombstones(tombstones) {
+  if (typeof window === 'undefined') return
+  try {
+    if (Object.keys(tombstones).length === 0) {
+      window.localStorage.removeItem(FAVORITES_TOMBSTONES_KEY)
+    } else {
+      window.localStorage.setItem(FAVORITES_TOMBSTONES_KEY, JSON.stringify(tombstones))
+    }
+  } catch {
+    // Ignore storage errors for tombstones.
+  }
+}
+
+export function clearFavoriteTombstones(storyIds = null) {
+  if (storyIds === null) {
+    writeFavoriteTombstones({})
+    return
+  }
+  const current = readFavoriteTombstones()
+  for (const id of storyIds) {
+    delete current[id]
+  }
+  writeFavoriteTombstones(current)
+}
+
+function recordFavoriteTombstone(storyId, deletedAt = new Date().toISOString()) {
+  const current = readFavoriteTombstones()
+  current[storyId] = deletedAt
+  writeFavoriteTombstones(current)
+}
+
 function readFavoritesDirty() {
   if (typeof window === 'undefined') return false
   try {
@@ -69,6 +113,7 @@ export function removeCachedFavorite(storyId) {
   const next = current.filter((entry) => entry.storyId !== storyId)
   if (next.length !== current.length) {
     writeCachedFavorites(next)
+    recordFavoriteTombstone(storyId)
   }
   return next
 }
@@ -97,6 +142,19 @@ async function readDatabaseFavorites() {
     request.onerror = () => reject(request.error || new Error('Could not load favorite stories.'))
     transaction.onabort = () => reject(transaction.error || new Error('Loading favorite stories was interrupted.'))
   })
+}
+
+export async function replaceAllFavorites(entries) {
+  const normalized = normalizeEntries(entries)
+  writeCachedFavorites(normalized)
+  setFavoritesDirty(false)
+  try {
+    await replaceDatabaseFavorites(normalized)
+  } catch {
+    setFavoritesDirty(true)
+  }
+  dispatchFavoritesUpdated({ entries: normalized })
+  return normalized
 }
 
 export async function getAllFavorites() {
@@ -129,9 +187,16 @@ export async function toggleFavorite(storyId) {
   const current = readCachedFavorites()
   const exists = current.some((entry) => entry.storyId === storyId)
   const favorited = !exists
+  const now = new Date().toISOString()
   const nextEntries = favorited
-    ? normalizeEntries([{ storyId, addedAt: new Date().toISOString() }, ...current])
+    ? normalizeEntries([{ storyId, addedAt: now }, ...current])
     : current.filter((entry) => entry.storyId !== storyId)
+
+  if (favorited) {
+    clearFavoriteTombstones([storyId])
+  } else {
+    recordFavoriteTombstone(storyId, now)
+  }
 
   // Persist synchronously first so immediate refreshes or blocked DB upgrades never lose favorites.
   writeCachedFavorites(nextEntries)
@@ -145,5 +210,6 @@ export async function toggleFavorite(storyId) {
   }
 
   dispatchFavoritesUpdated({ storyId, favorited, entries: nextEntries })
+  notifyLocalDataChanged('favorites')
   return { storyId, favorited, entries: nextEntries }
 }

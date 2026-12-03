@@ -338,7 +338,40 @@ export const suppliedStoryCards = [
   }
 ]
 
-export function toSuppliedStoryCard(item) {
+const CURATED_PREVIEW_POPULARITY = {
+  // Stories classics
+  'The Shepherd Boy and the Wolf': 101,
+  'The Crow and the Water Pot': 102,
+  'The Woodcutter and the Golden Axe': 103,
+  'Unity Is Strength': 104,
+  "Dwe Mae Naw's Journey to the Silver Mountain Kingdom": 105,
+  'The Monkey King and the Golden Mango': 106,
+  'Phoe La Min and the Little Rabbit': 107,
+  'The Clever Little Frog and the Big Well': 108,
+  'The Sweet-Spoken Bull': 109,
+  'The Tittira Jataka': 110,
+  'The Golden Cup Merchant': 111,
+  'Htamane Festival and the Strength of Unity': 112,
+  "Thanaka Patterns and a Mother's Love": 113,
+  // Knowledge Corner classics
+  'The History of the Shwedagon Pagoda': 120,
+  'Ancient Stories of Bagan, the Golden City': 121,
+  'A Wonderful Journey Through the Solar System': 122,
+  'The Mystery of How the Egyptian Pyramids Were Built': 123,
+  'The Wonderful World of Rainbows': 124,
+  'The Secrets of the Moon': 125,
+  'Why Are Bees Important to the Environment?': 126,
+  'Secrets of the Rainforest': 127,
+  // Poem classics
+  'Twinkle, Twinkle, Little Star': 140,
+  'Mary Had a Little Lamb': 141,
+  'Phoe La Min': 142,
+  'The Owl and the Pussy-Cat': 143,
+  'My Shadow': 144,
+  'Who Has Seen the Wind?': 145,
+}
+
+export function toSuppliedStoryCard(item, index = 0) {
   const titleMy = (item.titleMy || decodeURIComponent(item.id))
     .replace(/\s*\([A-Za-z][^)]*\)\s*$/, '')
     .trim()
@@ -350,5 +383,7 @@ export function toSuppliedStoryCard(item) {
     coverImage: item.image,
     audioFiles: {},
     canRead: false,
+    popularityRank: CURATED_PREVIEW_POPULARITY[item.titleEn] ?? (200 + index),
+    addedOrder: index + 1,
   }
 }
