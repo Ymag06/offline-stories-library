@@ -3,7 +3,7 @@ import AudioAvailabilityBadge from '../components/AudioAvailabilityBadge.jsx'
 import BackButton from '../components/BackButton.jsx'
 import CelebrationBurst from '../components/CelebrationBurst.jsx'
 import FavoriteButton from '../components/FavoriteButton.jsx'
-import OwlMascot from '../components/OwlMascot.jsx'
+import FoxMascot from '../components/FoxMascot.jsx'
 import PageLoader from '../components/PageLoader.jsx'
 import { primaryButtonClasses, secondaryButtonClasses, textButtonClasses } from '../components/buttonClasses.js'
 import {
@@ -16,14 +16,11 @@ import {
   ImageIcon,
   PlusIcon,
   SparklesIcon,
-  SproutIcon,
   TrashIcon,
   UploadIcon,
 } from '../components/Icons.jsx'
 import { getStoryArtClass } from '../components/storyArtClasses.js'
 import { categories as allLibraryCategories, getStoryCategory } from '../data/stories.js'
-import { grantStorytellerSeed } from '../lib/garden.js'
-import { awardUserStoryWritingPoints, USER_STORY_WRITING_POINTS } from '../lib/points.js'
 import { getStoryDescription } from '../lib/storyContent.js'
 import { compressCoverImageFile, isPresetCoverImage, PRESET_STORY_COVERS } from '../lib/storyCovers.js'
 import { getAllUserStories, removeUserStory, saveUserStory, USER_STORIES_UPDATED_EVENT } from '../lib/userStories.js'
@@ -98,7 +95,7 @@ function newStoryId() {
   return `written-${randomId || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`}`
 }
 
-export default function MyStoriesPage({ text, language, onChooseStory, onOpenGarden, favoriteIds, onToggleFavorite, onBack }) {
+export default function MyStoriesPage({ text, language, onChooseStory, favoriteIds, onToggleFavorite, onBack }) {
   const [stories, setStories] = useState([])
   const [status, setStatus] = useState('loading')
   const [editorOpen, setEditorOpen] = useState(false)
@@ -110,7 +107,6 @@ export default function MyStoriesPage({ text, language, onChooseStory, onOpenGar
   const [coverError, setCoverError] = useState('')
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
-  const [gardenRewardEarned, setGardenRewardEarned] = useState(false)
   const [deleteId, setDeleteId] = useState(null)
 
   const titleInputRef = useRef(null)
@@ -292,29 +288,7 @@ export default function MyStoriesPage({ text, language, onChooseStory, onOpenGar
       setEditorOpen(false)
       setEditingId(null)
 
-      let rewardMessage = text.storySaved
-      let earnedGardenReward = false
-      try {
-        const [pointsRes, seedRes] = await Promise.all([
-          awardUserStoryWritingPoints(),
-          grantStorytellerSeed(),
-        ])
-        const seedName = seedRes?.seed ? (seedRes.seed.name[language] || seedRes.seed.name.en) : ''
-        if (pointsRes?.awarded && seedRes?.granted && seedName) {
-          rewardMessage = text.gardenWritingRewardBanner
-            .replace('{points}', String(USER_STORY_WRITING_POINTS))
-            .replace('{plant}', seedName)
-          earnedGardenReward = true
-        } else if (seedRes?.granted && seedName) {
-          rewardMessage = text.gardenWritingSeedOnlyBanner.replace('{plant}', seedName)
-          earnedGardenReward = true
-        }
-      } catch {
-        // Keep story save successful even if garden reward check fails.
-      }
-
-      setGardenRewardEarned(earnedGardenReward)
-      setMessage(rewardMessage)
+      setMessage(text.storySaved)
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch {
       setError(text.storySaveError)
@@ -349,7 +323,7 @@ export default function MyStoriesPage({ text, language, onChooseStory, onOpenGar
           <div className="rounded-[clamp(18px,3vw,26px)] border border-[rgba(28,48,43,0.1)] bg-card p-[clamp(14px,2.8vw,24px)] shadow-[0_12px_30px_rgba(44,57,47,0.06)] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:shadow-[0_10px_24px_rgba(115,98,78,0.12)] dark:border-line dark:shadow-[0_14px_30px_rgba(0,0,0,0.3)]">
             <div className="mb-[clamp(14px,2.4vw,20px)] flex flex-wrap items-center justify-between gap-2.5 border-b border-ink/10 pb-[clamp(12px,2vw,16px)] dark:border-line">
               <div className="flex items-center gap-[clamp(8px,1.6vw,12px)]">
-                <OwlMascot pose="writing" className="size-[clamp(44px,7vw,64px)] shrink-0" />
+                <FoxMascot pose="writing" className="size-[clamp(44px,7vw,64px)] shrink-0" />
                 <div>
                   <span className={eyebrowClasses}>{text.writtenByYou}</span>
                   <h1 className="mt-1 mb-0 font-story text-[clamp(20px,3vw,32px)] font-semibold leading-[1.2] text-green-dark my:mb-1 my:leading-[1.55]">
@@ -803,7 +777,7 @@ export default function MyStoriesPage({ text, language, onChooseStory, onOpenGar
       {onBack && <BackButton label={text.back} onClick={onBack} className="mb-4" />}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-[clamp(10px,2vw,16px)]">
         <div className="flex min-w-0 flex-1 items-center gap-4 max-compact:gap-3">
-          <OwlMascot pose="writing" className="size-20 shrink-0 max-compact:size-14" />
+          <FoxMascot pose="writing" className="size-20 shrink-0 max-compact:size-14" />
           <div className="min-w-0">
             <span className={eyebrowClasses}>{text.brand}</span>
             <h1 className={headingTitleClasses}>{text.myStoriesTitle}</h1>
@@ -829,21 +803,11 @@ export default function MyStoriesPage({ text, language, onChooseStory, onOpenGar
           className="ui-fade-up relative my-4 flex flex-wrap items-center justify-between gap-2.5 overflow-hidden rounded-2xl border border-[#b8d8bd] bg-[#e9f4ea] px-4 py-3 text-xs font-bold leading-[1.5] text-[#2f6440] warm:border-[#9AB589] warm:bg-[#D4E4C8] warm:text-[#3E3226] dark:border-[#3A5C44] dark:bg-[#23372A] dark:text-[#d6ebd8]"
           role="status"
         >
-          {gardenRewardEarned && <CelebrationBurst />}
+          <CelebrationBurst />
           <span className="relative z-[1] flex items-center gap-2">
             <CheckCircleIcon className="size-4 shrink-0" />
             <span>{message}</span>
           </span>
-          {gardenRewardEarned && typeof onOpenGarden === 'function' && (
-            <button
-              type="button"
-              onClick={onOpenGarden}
-              className="relative z-[1] inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-[#2a8c4a] px-3.5 py-1 text-[11px] font-extrabold text-white transition-colors hover:bg-[#21703b] warm:bg-[#6b4e24] warm:text-[#F7EBD3] dark:bg-[#6FA684] dark:text-[#142018]"
-            >
-              <SproutIcon className="size-3.5 shrink-0" />
-              <span>{text.gardenPlantInGardenCta}</span>
-            </button>
-          )}
         </div>
       )}
       {error && (

@@ -11,10 +11,15 @@ import {
   PlusIcon,
   SparklesIcon,
   SproutIcon,
-  StarIcon,
   SunIcon,
   UserIcon,
 } from './Icons.jsx'
+import { GARDEN_REWARD_PROGRESSION } from '../data/gardenCatalog.js'
+
+const FONT_PREVIEW_FAMILIES = {
+  sans: '"Nunito", "Noto Sans Myanmar", system-ui, -apple-system, "Segoe UI", "Myanmar Text", "Pyidaungsu", sans-serif',
+  serif: '"Lora", "Noto Serif Myanmar", Georgia, "Myanmar Text", "Pyidaungsu", serif',
+}
 
 export default function ProfileMenu({
   text,
@@ -22,10 +27,12 @@ export default function ProfileMenu({
   onLanguageChange,
   theme,
   onThemeChange,
+  fontStyle = 'sans',
+  onFontChange,
   nickname,
   avatarId = DEFAULT_AVATAR_ID,
-  availablePoints = 0,
-  pointsUnavailable = false,
+  completedLearningCount = 0,
+  gardenUnavailable = false,
   onSaveNickname,
   onSelectAvatar,
   authUser = null,
@@ -280,32 +287,35 @@ export default function ProfileMenu({
         </p>
       )}
 
-      <div className="mt-[clamp(10px,2vw,14px)] grid gap-[clamp(6px,1.2vw,8px)] rounded-[clamp(14px,2.4vw,16px)] border border-[#f2d68a] bg-[#fff3cf] px-[clamp(10px,2.2vw,16px)] py-[clamp(8px,1.8vw,12px)] text-[#5b4111] warm:border-[#C6A76E] warm:bg-[#E7D5B4] warm:text-[#3E3226] dark:border-[#6A5226] dark:bg-[#332A1B] dark:text-[#F6D78F]">
+      <div className="mt-[clamp(10px,2vw,14px)] grid gap-[clamp(6px,1.2vw,8px)] rounded-[clamp(14px,2.4vw,16px)] border border-[#b9e1c4] bg-[#ecf9ef] px-[clamp(10px,2.2vw,16px)] py-[clamp(8px,1.8vw,12px)] text-[#1f5836] warm:border-[#95B185] warm:bg-[#DFCA9E]/80 warm:text-[#3E3226] dark:border-[#3A5C44] dark:bg-[#223226] dark:text-[#A9DFBA]">
         <div className="flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2">
-            <span className="grid size-[clamp(24px,4vw,28px)] place-items-center rounded-full bg-[#ffdc62] text-[#4a330a] warm:bg-[#DBC282] warm:text-[#3E3226] dark:bg-[#4F3F20] dark:text-[#F6D78F]" aria-hidden="true">
-              <StarIcon className="size-[clamp(13px,2vw,16px)]" />
+            <span className="grid size-[clamp(24px,4vw,28px)] place-items-center rounded-full bg-[#c9efd3] text-[#1f6a3c] warm:bg-[#C6D8B9] warm:text-[#2F3E28] dark:bg-[#2E4836] dark:text-[#A9DFBA]" aria-hidden="true">
+              <SproutIcon className="size-[clamp(13px,2vw,16px)]" />
             </span>
             <span className="block text-[clamp(11px,1.7vw,12px)] font-extrabold leading-tight">
-              {text.pointsTitle}
+              {text.profileLearningGardenTitle}
             </span>
           </div>
-          <strong className="font-story text-[clamp(18px,3vw,24px)] font-extrabold leading-none">{availablePoints}</strong>
+          <strong className="font-story text-[clamp(17px,3vw,22px)] font-extrabold leading-none">
+            {Math.min(completedLearningCount, GARDEN_REWARD_PROGRESSION.length)}
+            <span className="text-xs font-bold opacity-70"> / {GARDEN_REWARD_PROGRESSION.length}</span>
+          </strong>
         </div>
         {typeof onOpenGarden === 'function' && (
           <button
             type="button"
             onClick={onOpenGarden}
-            className="inline-flex min-h-[clamp(28px,4.4vw,32px)] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#e3c36f] bg-white/80 px-2.5 py-1 text-[clamp(10.5px,1.6vw,11px)] font-extrabold text-[#3c623d] transition-colors hover:bg-white warm:border-[#B3934E] warm:bg-[#F2E6CE] warm:text-[#3E3226] warm:hover:bg-[#FAF1DE] dark:border-[#6A5226] dark:bg-[#241E17] dark:text-[#A9DFBA] dark:hover:bg-[#2D261D]"
+            className="inline-flex min-h-[clamp(28px,4.4vw,32px)] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#9fd4ae] bg-white/85 px-2.5 py-1 text-[clamp(10.5px,1.6vw,11px)] font-extrabold text-[#1f623a] transition-colors hover:bg-white warm:border-[#8BA879] warm:bg-[#F2E6CE] warm:text-[#3E3226] warm:hover:bg-[#FAF1DE] dark:border-[#3A5C44] dark:bg-[#19241C] dark:text-[#A9DFBA] dark:hover:bg-[#202F24]"
           >
             <SproutIcon className="size-3.5 shrink-0" />
-            <span>{text.gardenOpenCta}</span>
+            <span>{text.visitYourGarden}</span>
           </button>
         )}
       </div>
-      {pointsUnavailable && (
+      {gardenUnavailable && (
         <p className="mt-1.5 mb-0 text-[11px] text-[#a14d44] dark:text-[#ffaaa0]" role="status">
-          {text.profilePointsError}
+          {text.gardenLoadError}
         </p>
       )}
 
@@ -348,6 +358,40 @@ export default function ProfileMenu({
             </button>
           </div>
         </div>
+
+        {typeof onFontChange === 'function' && (
+          <div className="grid gap-1.5 border-t border-[#e2e8f4] pt-[clamp(8px,1.6vw,12px)] warm:border-[#C6A76E] dark:border-line" aria-labelledby="profile-font-label">
+            <strong className="text-[clamp(11px,1.7vw,12px)] font-extrabold" id="profile-font-label">{text.fontPreference}</strong>
+            <div className="grid grid-cols-2 gap-[clamp(4px,1vw,6px)]" role="group" aria-label={text.fontPreference}>
+              <button
+                type="button"
+                style={{ fontFamily: FONT_PREVIEW_FAMILIES.sans }}
+                className={`inline-flex min-h-[clamp(32px,4.8vw,40px)] cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-xl border px-[clamp(6px,1.4vw,10px)] text-[clamp(10.5px,1.6vw,12px)] font-bold transition-[transform,background,border-color,box-shadow] active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#315fce] ${
+                  fontStyle === 'sans'
+                    ? 'border-[#315fce] bg-[#e6eeff] text-[#22459c] shadow-[0_3px_0_rgba(49,95,206,0.2)] warm:border-[#95B185] warm:bg-[#C6D8B9] warm:text-[#3E3226] warm:shadow-[0_3px_0_#95B185] dark:border-[#EAB952] dark:bg-[#3B301C] dark:text-[#F6D78F] dark:shadow-[0_3px_0_#A87B22]'
+                    : 'border-[#d6e0f0] bg-white text-[#586884] hover:bg-[#edf2fb] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] warm:hover:bg-[#DFCA9E] dark:border-line dark:bg-[#221F1C] dark:text-[#D5C9BA] dark:hover:bg-[#35302B]'
+                }`}
+                onClick={() => onFontChange('sans')}
+                aria-pressed={fontStyle === 'sans'}
+              >
+                {text.fontSans}
+              </button>
+              <button
+                type="button"
+                style={{ fontFamily: FONT_PREVIEW_FAMILIES.serif }}
+                className={`inline-flex min-h-[clamp(32px,4.8vw,40px)] cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-xl border px-[clamp(6px,1.4vw,10px)] text-[clamp(10.5px,1.6vw,12px)] font-bold transition-[transform,background,border-color,box-shadow] active:translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#315fce] ${
+                  fontStyle === 'serif'
+                    ? 'border-[#315fce] bg-[#e6eeff] text-[#22459c] shadow-[0_3px_0_rgba(49,95,206,0.2)] warm:border-[#95B185] warm:bg-[#C6D8B9] warm:text-[#3E3226] warm:shadow-[0_3px_0_#95B185] dark:border-[#EAB952] dark:bg-[#3B301C] dark:text-[#F6D78F] dark:shadow-[0_3px_0_#A87B22]'
+                    : 'border-[#d6e0f0] bg-white text-[#586884] hover:bg-[#edf2fb] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] warm:hover:bg-[#DFCA9E] dark:border-line dark:bg-[#221F1C] dark:text-[#D5C9BA] dark:hover:bg-[#35302B]'
+                }`}
+                onClick={() => onFontChange('serif')}
+                aria-pressed={fontStyle === 'serif'}
+              >
+                {text.fontSerif}
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {authUser ? (

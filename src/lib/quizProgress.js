@@ -1,3 +1,5 @@
+import { notifyLocalDataChanged } from './localProfile.js'
+
 const QUIZ_PROGRESS_KEY = 'story-library-quiz-progress-v1'
 
 export const QUIZ_PROGRESS_UPDATED_EVENT = 'story-library-quiz-progress-updated'
@@ -14,14 +16,37 @@ function readAllRawProgress() {
   }
 }
 
-function writeAllRawProgress(records) {
+function writeAllRawProgress(records, { notifySync = true } = {}) {
   if (typeof window === 'undefined') return
   try {
     window.localStorage.setItem(QUIZ_PROGRESS_KEY, JSON.stringify(records))
     window.dispatchEvent(new CustomEvent(QUIZ_PROGRESS_UPDATED_EVENT))
+    if (notifySync) notifyLocalDataChanged('quiz')
   } catch {
     // Ignore localStorage quota/privacy errors.
   }
+}
+
+export function getAllStoryQuizProgress() {
+  return readAllRawProgress()
+}
+
+export function replaceAllStoryQuizProgress(records = {}, { notifySync = false } = {}) {
+  const clean = {}
+  if (records && typeof records === 'object') {
+    for (const [storyId, record] of Object.entries(records)) {
+      if (!storyId || !record || typeof record !== 'object') continue
+      clean[storyId] = {
+        activeQuestionIds: Array.isArray(record.activeQuestionIds) ? record.activeQuestionIds : [],
+        correctQuestionIds: Array.isArray(record.correctQuestionIds) ? record.correctQuestionIds : [],
+        questionIndex: Math.max(0, Number(record.questionIndex) || 0),
+        finished: Boolean(record.finished),
+        updatedAt: Number(record.updatedAt) || Date.now(),
+      }
+    }
+  }
+  writeAllRawProgress(clean, { notifySync })
+  return clean
 }
 
 export function readStoryQuizProgress(storyId) {

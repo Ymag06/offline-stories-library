@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { getStoryTitle } from '../lib/storyContent.js'
+import CompanionBanner from './CompanionBanner.jsx'
 import {
   ArrowRightIcon,
   BookOpenIcon,
@@ -51,7 +52,18 @@ export default function StoryModeDialog({ story, language, text, onChoose, onCan
           </button>
         </div>
         <p className="m-0 text-[13px] leading-[1.6] text-muted" id="story-mode-description">{text.storyModeDescription}</p>
-        <strong className="mt-4 mb-3 block font-story text-[16px] text-ink">{getStoryTitle(story, language)}</strong>
+        <strong className="mt-3.5 mb-2.5 block font-story text-[16px] text-ink">{getStoryTitle(story, language)}</strong>
+        <CompanionBanner
+          pose="curious"
+          name={text.companionName}
+          message={(recordedAvailable ? text.companionStoryStartAudio : text.companionStoryStartRead).replace(
+            '{title}',
+            getStoryTitle(story, language),
+          )}
+          tone="warm"
+          compact
+          className="mb-3.5"
+        />
         <div className="grid gap-[10px]">
           {options.map((option, index) => {
             const unavailable = !option.enabled

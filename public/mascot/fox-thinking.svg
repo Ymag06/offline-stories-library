@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <defs>
+    <radialGradient id="foxFurT" cx="48%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#F59652"/>
+      <stop offset="58%" stop-color="#DD6B2C"/>
+      <stop offset="100%" stop-color="#AD4618"/>
+    </radialGradient>
+    <linearGradient id="foxTailT" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#EE8542"/>
+      <stop offset="100%" stop-color="#B94E1C"/>
+    </linearGradient>
+    <radialGradient id="foxCreamT" cx="50%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#FFFDF7"/>
+      <stop offset="72%" stop-color="#F6E6CC"/>
+      <stop offset="100%" stop-color="#E7CFA8"/>
+    </radialGradient>
+    <linearGradient id="foxGoldT" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE48A"/>
+      <stop offset="50%" stop-color="#DFA030"/>
+      <stop offset="100%" stop-color="#9E6814"/>
+    </linearGradient>
+    <radialGradient id="foxCheekT" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F28C7E" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#F28C7E" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Floating curiosity thought bubble with friendly ? -->
+  <g>
+    <circle cx="176" cy="59" r="4.5" fill="#FFFDF7" stroke="#5C3D28" stroke-width="2.4"/>
+    <circle cx="187" cy="48" r="6.5" fill="#FFFDF7" stroke="#5C3D28" stroke-width="2.4"/>
+    <circle cx="204" cy="34" r="19" fill="#FFF6D6" stroke="#5C3D28" stroke-width="2.8"/>
+    <path d="M198 29 C198 24 202 22 206 23 C210 24 211 28 208 31 C206 33 204 34 204 37" stroke="#D98B1F" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+    <circle cx="204" cy="43" r="2.2" fill="#D98B1F"/>
+  </g>
+
+  <!-- Fluffy sweeping tail on left -->
+  <path d="M76 185 C36 190 12 158 22 122 C29 98 54 100 64 122 C71 137 72 157 84 168 Z" fill="url(#foxTailT)" stroke="#5C3D28" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M48 105 C34 102 23 112 22 126 C21 135 25 143 30 148 C35 140 41 144 45 135 C51 138 55 130 56 122 C55 115 52 109 48 105 Z" fill="url(#foxCreamT)" stroke="#5C3D28" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Seated paws -->
+  <ellipse cx="88" cy="201" rx="14" ry="9" fill="#5D3A26" stroke="#422617" stroke-width="3"/>
+  <ellipse cx="144" cy="201" rx="14" ry="9" fill="#5D3A26" stroke="#422617" stroke-width="3"/>
+
+  <!-- Slight curious head & body tilt -->
+  <g transform="rotate(4 116 140)">
+    <!-- Body -->
+    <path d="M115 126 C151 126 165 152 163 183 C161 198 144 204 115 204 C86 204 69 198 67 183 C65 152 79 126 115 126 Z" fill="url(#foxFurT)" stroke="#5C3D28" stroke-width="3.4"/>
+    <path d="M89 134 Q101 128 115 132 Q129 128 141 134 C145 154 135 176 115 180 C95 176 85 154 89 134 Z" fill="url(#foxCreamT)"/>
+
+    <!-- Left & Right Fox Ears -->
+    <path d="M69 78 L59 26 C58 21 64 19 68 22 L101 52 Z" fill="url(#foxFurT)" stroke="#5C3D28" stroke-width="3.4" stroke-linejoin="round"/>
+    <path d="M63 46 L59 26 C58 21 64 19 68 22 L78 32 C73 37 68 42 63 46 Z" fill="#5A3623"/>
+    <path d="M73 68 L68 39 L90 55 Z" fill="url(#foxCreamT)"/>
+
+    <path d="M161 78 L171 26 C172 21 166 19 162 22 L129 52 Z" fill="url(#foxFurT)" stroke="#5C3D28" stroke-width="3.4" stroke-linejoin="round"/>
+    <path d="M167 46 L171 26 C172 21 166 19 162 22 L152 32 C157 37 162 42 167 46 Z" fill="#5A3623"/>
+    <path d="M157 68 L162 39 L140 55 Z" fill="url(#foxCreamT)"/>
+
+    <!-- Fox head -->
+    <path d="M115 48 C145 48 165 68 167 94 C173 99 173 106 165 111 C155 125 135 134 115 134 C95 134 75 125 65 111 C57 106 57 99 63 94 C65 68 85 48 115 48 Z" fill="url(#foxFurT)" stroke="#5C3D28" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M108 49 C111 41 117 41 118 48 C121 43 126 44 126 50" fill="#F2934E" stroke="#5C3D28" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Cream cheeks & muzzle -->
+    <path d="M64 101 C78 96 97 101 115 112 C133 101 152 96 166 101 C167 106 165 111 161 115 C149 128 132 134 115 134 C98 134 81 128 69 115 C65 111 63 106 64 101 Z" fill="url(#foxCreamT)"/>
+    <ellipse cx="115" cy="113" rx="18" ry="13" fill="url(#foxCreamT)"/>
+
+    <!-- Rosy cheeks -->
+    <ellipse cx="78" cy="111" rx="11" ry="7" fill="url(#foxCheekT)"/>
+    <ellipse cx="152" cy="111" rx="11" ry="7" fill="url(#foxCheekT)"/>
+
+    <!-- Eyes glancing thoughtfully upward-right toward the ? -->
+    <g>
+      <circle cx="95" cy="89" r="9.5" fill="#2D1D14"/>
+      <path d="M88.5 93 A7.5 7.5 0 0 0 101.5 93" fill="#9A5C2D" opacity="0.6"/>
+      <circle cx="98" cy="85.5" r="3.4" fill="#FFFFFF"/>
+      <circle cx="92" cy="92" r="1.5" fill="#FFFFFF" opacity="0.85"/>
+
+      <circle cx="139" cy="89" r="9.5" fill="#2D1D14"/>
+      <path d="M132.5 93 A7.5 7.5 0 0 0 145.5 93" fill="#9A5C2D" opacity="0.6"/>
+      <circle cx="142" cy="85.5" r="3.4" fill="#FFFFFF"/>
+      <circle cx="136" cy="92" r="1.5" fill="#FFFFFF" opacity="0.85"/>
+    </g>
+
+    <!-- Button nose & thoughtful hmm smile -->
+    <ellipse cx="115" cy="108" rx="6.8" ry="5" fill="#3B2317"/>
+    <ellipse cx="113" cy="106.5" rx="2.2" ry="1.1" fill="#8C6755" opacity="0.7"/>
+    <path d="M108 118 Q115 121 122 117" stroke="#5C3D28" stroke-width="2.6" stroke-linecap="round"/>
+
+    <!-- Signature round gold-rimmed reading glasses -->
+    <g>
+      <circle cx="93" cy="91" r="18" fill="#FFFFFF" fill-opacity="0.22"/>
+      <circle cx="137" cy="91" r="18" fill="#FFFFFF" fill-opacity="0.22"/>
+      <path d="M83 81 L90 76 M82 88 L95 78" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+      <path d="M127 81 L134 76 M126 88 L139 78" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+      <path d="M75 89 L65 85 M155 89 L165 85" stroke="#9E6814" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="93" cy="91" r="18" stroke="#5C3D28" stroke-width="5.2"/>
+      <circle cx="137" cy="91" r="18" stroke="#5C3D28" stroke-width="5.2"/>
+      <circle cx="93" cy="91" r="18" stroke="url(#foxGoldT)" stroke-width="3.2"/>
+      <circle cx="137" cy="91" r="18" stroke="url(#foxGoldT)" stroke-width="3.2"/>
+      <path d="M111 90 Q115 86 119 90" stroke="#5C3D28" stroke-width="4.6" stroke-linecap="round"/>
+      <path d="M111 90 Q115 86 119 90" stroke="url(#foxGoldT)" stroke-width="2.8" stroke-linecap="round"/>
+    </g>
+
+    <!-- Left arm resting softly at side -->
+    <path d="M74 139 C60 152 60 172 72 178 C80 181 86 173 84 164 C82 156 79 149 81 143" fill="url(#foxFurT)" stroke="#5C3D28" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="75" cy="171" rx="9" ry="7.5" fill="#5D3A26" stroke="#422617" stroke-width="2.6"/>
+
+    <!-- Right paw tucked thoughtfully up near chin -->
+    <path d="M156 142 C170 156 164 176 147 174 C135 172 128 158 122 142 C119 134 128 127 136 132 C142 137 146 147 154 148" fill="url(#foxFurT)" stroke="#5C3D28" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="127" cy="134" rx="10" ry="8" transform="rotate(-24 127 134)" fill="#5D3A26" stroke="#422617" stroke-width="2.8"/>
+  </g>
+</svg>

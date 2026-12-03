@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <defs>
+    <radialGradient id="foxFurR" cx="48%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#F59652"/>
+      <stop offset="58%" stop-color="#DD6B2C"/>
+      <stop offset="100%" stop-color="#AD4618"/>
+    </radialGradient>
+    <linearGradient id="foxTailR" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EE8542"/>
+      <stop offset="100%" stop-color="#B94E1C"/>
+    </linearGradient>
+    <radialGradient id="foxCreamR" cx="50%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#FFFDF7"/>
+      <stop offset="72%" stop-color="#F6E6CC"/>
+      <stop offset="100%" stop-color="#E7CFA8"/>
+    </radialGradient>
+    <linearGradient id="foxGoldR" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE48A"/>
+      <stop offset="50%" stop-color="#DFA030"/>
+      <stop offset="100%" stop-color="#9E6814"/>
+    </linearGradient>
+    <linearGradient id="bookCoverR" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9BD1F2"/>
+      <stop offset="100%" stop-color="#5D9FD0"/>
+    </linearGradient>
+    <linearGradient id="bookPageR" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="100%" stop-color="#EFE3CC"/>
+    </linearGradient>
+    <radialGradient id="foxCheekR" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F28C7E" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#F28C7E" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Fluffy sweeping tail -->
+  <path d="M150 185 C192 192 222 162 214 128 C208 106 184 106 172 126 C164 139 162 158 148 168 Z" fill="url(#foxTailR)" stroke="#5C3D28" stroke-width="3.4" stroke-linejoin="round"/>
+  <!-- Cream tail tip -->
+  <path d="M188 112 C202 108 214 118 215 132 C216 141 212 149 207 154 C202 146 196 150 192 141 C186 144 182 136 181 128 C182 121 184 116 188 112 Z" fill="url(#foxCreamR)" stroke="#5C3D28" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Seated paws -->
+  <ellipse cx="86" cy="201" rx="14" ry="9" fill="#5D3A26" stroke="#422617" stroke-width="3"/>
+  <ellipse cx="142" cy="201" rx="14" ry="9" fill="#5D3A26" stroke="#422617" stroke-width="3"/>
+
+  <!-- Cozy seated body -->
+  <path d="M114 126 C150 126 164 152 162 183 C160 198 143 204 114 204 C85 204 68 198 66 183 C64 152 78 126 114 126 Z" fill="url(#foxFurR)" stroke="#5C3D28" stroke-width="3.4"/>
+  <!-- Fluffy cream chest ruff -->
+  <path d="M88 134 Q100 128 114 132 Q128 128 140 134 C144 154 134 176 114 180 C94 176 84 154 88 134 Z" fill="url(#foxCreamR)"/>
+
+  <!-- Left & Right Fox Ears -->
+  <path d="M68 78 L58 26 C57 21 63 19 67 22 L100 52 Z" fill="url(#foxFurR)" stroke="#5C3D28" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M62 46 L58 26 C57 21 63 19 67 22 L77 32 C72 37 67 42 62 46 Z" fill="#5A3623"/>
+  <path d="M72 68 L67 39 L89 55 Z" fill="url(#foxCreamR)"/>
+
+  <path d="M160 78 L170 26 C171 21 165 19 161 22 L128 52 Z" fill="url(#foxFurR)" stroke="#5C3D28" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M166 46 L170 26 C171 21 165 19 161 22 L151 32 C156 37 161 42 166 46 Z" fill="#5A3623"/>
+  <path d="M156 68 L161 39 L139 55 Z" fill="url(#foxCreamR)"/>
+
+  <!-- Fox head with fluffy cheek tufts -->
+  <path d="M114 48 C144 48 164 68 166 94 C172 99 172 106 164 111 C154 125 134 134 114 134 C94 134 74 125 64 111 C56 106 56 99 62 94 C64 68 84 48 114 48 Z" fill="url(#foxFurR)" stroke="#5C3D28" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Forehead tuft -->
+  <path d="M107 49 C110 41 116 41 117 48 C120 43 125 44 125 50" fill="#F2934E" stroke="#5C3D28" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Cream fox cheek masks & muzzle -->
+  <path d="M63 101 C77 96 96 101 114 112 C132 101 151 96 165 101 C166 106 164 111 160 115 C148 128 131 134 114 134 C97 134 80 128 68 115 C64 111 62 106 63 101 Z" fill="url(#foxCreamR)"/>
+  <ellipse cx="114" cy="113" rx="18" ry="13" fill="url(#foxCreamR)"/>
+
+  <!-- Rosy cheeks -->
+  <ellipse cx="77" cy="111" rx="11" ry="7" fill="url(#foxCheekR)"/>
+  <ellipse cx="151" cy="111" rx="11" ry="7" fill="url(#foxCheekR)"/>
+
+  <!-- Expressive eyes looking warmly toward the book -->
+  <g>
+    <circle cx="92" cy="91" r="9.5" fill="#2D1D14"/>
+    <path d="M85.5 95 A7.5 7.5 0 0 0 98.5 95" fill="#9A5C2D" opacity="0.6"/>
+    <circle cx="89" cy="87.5" r="3.4" fill="#FFFFFF"/>
+    <circle cx="95" cy="93.5" r="1.5" fill="#FFFFFF" opacity="0.85"/>
+
+    <circle cx="136" cy="91" r="9.5" fill="#2D1D14"/>
+    <path d="M129.5 95 A7.5 7.5 0 0 0 142.5 95" fill="#9A5C2D" opacity="0.6"/>
+    <circle cx="133" cy="87.5" r="3.4" fill="#FFFFFF"/>
+    <circle cx="139" cy="93.5" r="1.5" fill="#FFFFFF" opacity="0.85"/>
+  </g>
+
+  <!-- Button nose & warm smile -->
+  <ellipse cx="114" cy="108" rx="6.8" ry="5" fill="#3B2317"/>
+  <ellipse cx="112" cy="106.5" rx="2.2" ry="1.1" fill="#8C6755" opacity="0.7"/>
+  <path d="M105 117 Q110 122 114 117 Q118 122 123 117" stroke="#5C3D28" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Signature round gold-rimmed reading glasses -->
+  <g>
+    <circle cx="92" cy="91" r="18" fill="#FFFFFF" fill-opacity="0.22"/>
+    <circle cx="136" cy="91" r="18" fill="#FFFFFF" fill-opacity="0.22"/>
+    <path d="M82 81 L89 76 M81 88 L94 78" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+    <path d="M126 81 L133 76 M125 88 L138 78" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+    <path d="M74 89 L64 85 M154 89 L164 85" stroke="#9E6814" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="92" cy="91" r="18" stroke="#5C3D28" stroke-width="5.2"/>
+    <circle cx="136" cy="91" r="18" stroke="#5C3D28" stroke-width="5.2"/>
+    <circle cx="92" cy="91" r="18" stroke="url(#foxGoldR)" stroke-width="3.2"/>
+    <circle cx="136" cy="91" r="18" stroke="url(#foxGoldR)" stroke-width="3.2"/>
+    <path d="M110 90 Q114 86 118 90" stroke="#5C3D28" stroke-width="4.6" stroke-linecap="round"/>
+    <path d="M110 90 Q114 86 118 90" stroke="url(#foxGoldR)" stroke-width="2.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- Open pastel sky-blue storybook held in front -->
+  <g>
+    <path d="M116 184 L116 203 L121 198 L126 203 L126 184 Z" fill="#F2AE30" stroke="#5C3D28" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M56 146 Q85 138 114 149 Q143 138 172 146 L167 190 Q140 182 114 193 Q88 182 61 190 Z" fill="url(#bookCoverR)" stroke="#5C3D28" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M62 141 Q88 134 114 145 Q140 134 166 141 L162 183 Q138 175 114 186 Q90 175 66 183 Z" fill="url(#bookPageR)" stroke="#5C3D28" stroke-width="2.8" stroke-linejoin="round"/>
+    <path d="M114 145 L114 186" stroke="#B69F80" stroke-width="2.2" stroke-linecap="round"/>
+    <g stroke="#C6B59B" stroke-width="2" stroke-linecap="round">
+      <path d="M72 151 Q89 147 104 153"/>
+      <path d="M73 161 Q89 157 104 163"/>
+      <path d="M74 170 Q88 167 102 172"/>
+      <path d="M124 153 Q139 147 156 151"/>
+      <path d="M124 163 Q139 157 155 161"/>
+      <path d="M126 172 Q140 167 154 170"/>
+    </g>
+  </g>
+
+  <!-- Fox paws holding the sides of the book -->
+  <path d="M58 148 C48 153 48 168 60 172 C68 175 74 167 71 159 C69 153 64 149 58 148 Z" fill="#5D3A26" stroke="#422617" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M170 148 C180 153 180 168 168 172 C160 175 154 167 157 159 C159 153 164 149 170 148 Z" fill="#5D3A26" stroke="#422617" stroke-width="3" stroke-linejoin="round"/>
+</svg>

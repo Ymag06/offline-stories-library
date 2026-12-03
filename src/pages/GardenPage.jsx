@@ -1,1103 +1,655 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import BackButton from '../components/BackButton.jsx'
+import FoxMascot from '../components/FoxMascot.jsx'
+import { GardenRewardVisual } from '../components/GardenArt.jsx'
+import GardenScene2D from '../components/GardenScene2D.jsx'
 import {
-  GardenDecorationSvg,
-  GardenPlantSvg,
-  IsometricIslandBackdrop,
-  IsometricSoilPlotSvg,
-  SeedPacketSvg,
-} from '../components/GardenArt.jsx'
-import {
+  ArrowRightIcon,
   BookOpenIcon,
   CheckCircleIcon,
-  FeatherPenIcon,
   HelpCircleIcon,
-  PlusIcon,
   SparklesIcon,
   SproutIcon,
-  StarIcon,
-  WaterDropIcon,
 } from '../components/Icons.jsx'
 import PageLoader from '../components/PageLoader.jsx'
-import OwlMascot from '../components/OwlMascot.jsx'
 import {
-  GARDEN_DECORATIONS,
-  GARDEN_PLANTS,
-  GARDEN_PLOT_COUNT,
-  getGardenPlant,
-  MAX_GROWTH_STAGE,
-  WATER_COST_POINTS,
+  COMPANION_GENERAL_MESSAGES,
+  GARDEN_REWARD_PROGRESSION,
+  getGardenRewardById,
+  getLocalizedGardenText,
+  pickRewardTapMessage,
 } from '../data/gardenCatalog.js'
 import { stories as builtInStories } from '../data/stories.js'
+import { getStoryChallenge } from '../data/storyChallenges/index.js'
 import {
-  buyDecoration,
-  buyExtraSeed,
+  clearPendingRewardAnimation,
   GARDEN_UPDATED_EVENT,
-  getDiscoveredPlantIds,
   getGardenState,
-  plantSeedInPlot,
-  returnPlotPlantToBag,
-  toggleDecorationPlacement,
-  waterPlot,
 } from '../lib/garden.js'
-import { POINTS_UPDATED_EVENT } from '../lib/points.js'
-import { usePointsSummary } from '../lib/usePointsSummary.js'
+import { getStoryTitle } from '../lib/storyContent.js'
 
 const BUILT_IN_STORY_MAP = new Map(builtInStories.map((story) => [story.id, story]))
+const TOTAL_BUILT_IN_STORIES = builtInStories.length
+const TOTAL_STORY_QUIZZES = builtInStories.filter((story) => Boolean(getStoryChallenge(story.id))).length
 
-// 2.5D isometric diamond positions around the 3x3 raised planter beds
-const ISO_DECORATION_LAYOUT = {
-  birdhouse: { left: 28.5, top: 31, widthClass: 'w-[9%] min-w-[34px]', zIndex: 14, burst: '♪ ♫', reactionKey: 'gardenTapBirdhouse' },
-  lantern: { left: 71.5, top: 31, widthClass: 'w-[8.5%] min-w-[32px]', zIndex: 14, burst: '✦ ✧', reactionKey: 'gardenTapLantern' },
-  butterflies: { left: 50, top: 22.5, widthClass: 'w-[12%] min-w-[44px]', zIndex: 48, burst: '✨ 🌸', reactionKey: 'gardenTapButterflies' },
-  bench: { left: 16.5, top: 52.5, widthClass: 'w-[11.5%] min-w-[42px]', zIndex: 28, burst: '📖 ✨', reactionKey: 'gardenTapBench' },
-  pond: { left: 83, top: 53.5, widthClass: 'w-[13%] min-w-[48px]', zIndex: 28, burst: '💧 〰', reactionKey: 'gardenTapPond' },
-  ladybug: { left: 32.5, top: 75.5, widthClass: 'w-[8.5%] min-w-[32px]', zIndex: 44, burst: '♥ ✦', reactionKey: 'gardenTapLadybug' },
-}
+// Default to real live progress; keep the 0–10 Preview bar available for testing.
+const DEFAULT_TEST_PREVIEW_COUNT = null
 
-const AMBIENT_MOTES = [
-  { left: '18%', top: '26%', delay: '0s' },
-  { left: '37%', top: '18%', delay: '-1.4s' },
-  { left: '63%', top: '20%', delay: '-2.7s' },
-  { left: '82%', top: '34%', delay: '-0.8s' },
-  { left: '24%', top: '66%', delay: '-2.1s' },
-  { left: '76%', top: '68%', delay: '-3.2s' },
-]
-
-function getIsoPlotPosition(plotId) {
-  const row = Math.floor(plotId / 3)
-  const col = plotId % 3
-  return {
-    row,
-    col,
-    leftPct: 50 + (col - row) * 11,
-    topPct: 37.5 + (col + row) * 8.8,
-    zIndex: 20 + (row + col) * 4,
-  }
-}
-
-function getLocalizedText(obj, language) {
-  if (!obj) return ''
-  return obj[language] || obj.en || ''
+function buildPreviewEntries(count) {
+  return GARDEN_REWARD_PROGRESSION.slice(0, Math.max(0, count)).map((reward) => ({
+    rewardId: reward.id,
+    learningNumber: reward.learningNumber,
+    storyId: null,
+    unlockedAt: '',
+    reward,
+    story: null,
+  }))
 }
 
 export default function GardenPage({
   text,
   language,
   onNavigate,
-  onChooseStory,
   onBack,
 }) {
   const [garden, setGarden] = useState(null)
-  const pointsSummary = usePointsSummary()
   const [status, setStatus] = useState('loading')
-  const [selectedPlotId, setSelectedPlotId] = useState(4)
-  const [activeTab, setActiveTab] = useState('seeds')
-  const [feedback, setFeedback] = useState(null)
-  const [wateringPlotId, setWateringPlotId] = useState(null)
-  const [justPlantedPlotId, setJustPlantedPlotId] = useState(null)
-  const [sparklingPlotId, setSparklingPlotId] = useState(null)
-  const [activeCritterId, setActiveCritterId] = useState(null)
+  const [previewCount, setPreviewCount] = useState(DEFAULT_TEST_PREVIEW_COUNT)
+  const [selectedRewardId, setSelectedRewardId] = useState(
+    DEFAULT_TEST_PREVIEW_COUNT > 0
+      ? GARDEN_REWARD_PROGRESSION[DEFAULT_TEST_PREVIEW_COUNT - 1]?.id || null
+      : null,
+  )
+  const [gardenMessage, setGardenMessage] = useState('')
+  const [tappedRewardId, setTappedRewardId] = useState(null)
+  const [tapBurstNonce, setTapBurstNonce] = useState(0)
+  const [newlyArrivedRewardId, setNewlyArrivedRewardId] = useState(null)
   const [skySparkle, setSkySparkle] = useState(false)
-  const [sceneBubble, setSceneBubble] = useState('')
-  const [busy, setBusy] = useState(false)
-
-  const waterTimerRef = useRef(null)
-  const plantTimerRef = useRef(null)
-  const sparkleTimerRef = useRef(null)
-  const critterTimerRef = useRef(null)
-  const bubbleTimerRef = useRef(null)
+  const [soilSparkle, setSoilSparkle] = useState(false)
+  const tapCountsRef = useRef({})
+  const tapTimerRef = useRef(null)
   const skyTimerRef = useRef(null)
+  const soilTimerRef = useRef(null)
 
-  const loadGardenData = useCallback(async ({ syncEarned = false } = {}) => {
+  const loadGarden = useCallback(async ({ syncHistory = false } = {}) => {
     try {
-      const nextGarden = await getGardenState({ syncEarnedRewards: syncEarned })
+      const nextGarden = await getGardenState({ syncFromLocalHistory: syncHistory })
       setGarden(nextGarden)
       setStatus('ready')
+      return nextGarden
     } catch {
       setStatus('error')
+      return null
     }
   }, [])
 
   useEffect(() => {
-    loadGardenData({ syncEarned: true })
-  }, [loadGardenData])
+    let active = true
+    loadGarden({ syncHistory: true }).then((loaded) => {
+      if (!active || !loaded) return
+      if (DEFAULT_TEST_PREVIEW_COUNT !== null) {
+        if (DEFAULT_TEST_PREVIEW_COUNT > 0) {
+          const latest = GARDEN_REWARD_PROGRESSION[DEFAULT_TEST_PREVIEW_COUNT - 1]
+          setSelectedRewardId(latest.id)
+          setGardenMessage(pickRewardTapMessage(latest, language, 0))
+        } else {
+          setSelectedRewardId(null)
+          setGardenMessage(getLocalizedGardenText(COMPANION_GENERAL_MESSAGES.emptyGarden, language))
+        }
+        return
+      }
+      if (loaded.pendingAnimationRewardId) {
+        const reward = getGardenRewardById(loaded.pendingAnimationRewardId)
+        setNewlyArrivedRewardId(loaded.pendingAnimationRewardId)
+        setSelectedRewardId(loaded.pendingAnimationRewardId)
+        if (reward) {
+          setGardenMessage(getLocalizedGardenText(reward.celebrationMessage, language))
+        }
+        clearPendingRewardAnimation().catch(() => {})
+      } else if (loaded.gardenItems.length > 0) {
+        const latestItem = loaded.gardenItems[loaded.gardenItems.length - 1]
+        const latestReward = getGardenRewardById(latestItem.rewardId)
+        setSelectedRewardId(latestItem.rewardId)
+        if (latestReward) {
+          setGardenMessage(pickRewardTapMessage(latestReward, language, 0))
+        }
+      } else {
+        setGardenMessage(getLocalizedGardenText(COMPANION_GENERAL_MESSAGES.emptyGarden, language))
+      }
+    })
+    return () => {
+      active = false
+    }
+    // Only run initial arrival sync once on mount; language changes handled below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loadGarden])
 
   useEffect(() => {
-    const refresh = () => loadGardenData({ syncEarned: false })
+    const refresh = () => loadGarden({ syncHistory: false })
     window.addEventListener(GARDEN_UPDATED_EVENT, refresh)
-    window.addEventListener(POINTS_UPDATED_EVENT, refresh)
-    return () => {
-      window.removeEventListener(GARDEN_UPDATED_EVENT, refresh)
-      window.removeEventListener(POINTS_UPDATED_EVENT, refresh)
-    }
-  }, [loadGardenData])
+    return () => window.removeEventListener(GARDEN_UPDATED_EVENT, refresh)
+  }, [loadGarden])
 
-  useEffect(() => {
-    return () => {
-      if (waterTimerRef.current) window.clearTimeout(waterTimerRef.current)
-      if (plantTimerRef.current) window.clearTimeout(plantTimerRef.current)
-      if (sparkleTimerRef.current) window.clearTimeout(sparkleTimerRef.current)
-      if (critterTimerRef.current) window.clearTimeout(critterTimerRef.current)
-      if (bubbleTimerRef.current) window.clearTimeout(bubbleTimerRef.current)
-      if (skyTimerRef.current) window.clearTimeout(skyTimerRef.current)
-    }
-  }, [])
+  const isPreviewMode = previewCount !== null
 
-  const discoveredIds = useMemo(() => getDiscoveredPlantIds(garden), [garden])
-
-  const seedBagEntries = useMemo(() => {
-    if (!garden?.seedBag) return []
-    return Object.entries(garden.seedBag)
-      .filter(([, count]) => count > 0)
-      .map(([plantId, count]) => ({ plant: getGardenPlant(plantId), count }))
-      .filter((entry) => Boolean(entry.plant))
+  const realUnlockedEntries = useMemo(() => {
+    return (garden?.gardenItems || [])
+      .map((item) => {
+        const reward = getGardenRewardById(item.rewardId)
+        if (!reward) return null
+        return {
+          ...item,
+          reward,
+          story: item.storyId ? BUILT_IN_STORY_MAP.get(item.storyId) || null : null,
+        }
+      })
+      .filter(Boolean)
   }, [garden])
 
-  const totalBagSeeds = useMemo(
-    () => seedBagEntries.reduce((sum, entry) => sum + entry.count, 0),
-    [seedBagEntries],
-  )
+  const unlockedEntries = useMemo(() => {
+    if (isPreviewMode) {
+      return buildPreviewEntries(previewCount)
+    }
+    return realUnlockedEntries
+  }, [isPreviewMode, previewCount, realUnlockedEntries])
 
-  const bloomCount = useMemo(
-    () => (garden?.plots || []).filter((plot) => plot.plantId && plot.stage >= MAX_GROWTH_STAGE).length,
-    [garden],
-  )
+  const unlockedMap = useMemo(() => {
+    const map = new Map()
+    for (const entry of unlockedEntries) {
+      map.set(entry.rewardId, entry)
+    }
+    return map
+  }, [unlockedEntries])
 
-  const plantedCount = useMemo(
-    () => (garden?.plots || []).filter((plot) => Boolean(plot.plantId)).length,
-    [garden],
-  )
+  const activeCompletedCount = isPreviewMode
+    ? previewCount
+    : unlockedEntries.length
 
-  const selectedPlot = garden?.plots?.find((plot) => plot.plotId === selectedPlotId) || garden?.plots?.[0] || null
-  const selectedPlant = selectedPlot?.plantId ? getGardenPlant(selectedPlot.plantId) : null
+  // Keep message bar synced when switching app language (EN <-> MY).
+  useEffect(() => {
+    if (!garden) return
+    if (selectedRewardId) {
+      const reward = getGardenRewardById(selectedRewardId)
+      if (reward) {
+        const tapCount = tapCountsRef.current[reward.id] || 0
+        setGardenMessage(
+          newlyArrivedRewardId === reward.id
+            ? getLocalizedGardenText(reward.celebrationMessage, language)
+            : pickRewardTapMessage(reward, language, tapCount),
+        )
+        return
+      }
+    }
+    if (activeCompletedCount === 0) {
+      setGardenMessage(getLocalizedGardenText(COMPANION_GENERAL_MESSAGES.emptyGarden, language))
+    } else {
+      setGardenMessage(getLocalizedGardenText(COMPANION_GENERAL_MESSAGES.lockedHint, language))
+    }
+  }, [activeCompletedCount, garden, language, newlyArrivedRewardId, selectedRewardId])
 
-  const showToast = (tone, message) => {
-    setFeedback({ tone, message })
-  }
+  useEffect(() => {
+    return () => {
+      if (tapTimerRef.current) window.clearTimeout(tapTimerRef.current)
+      if (skyTimerRef.current) window.clearTimeout(skyTimerRef.current)
+      if (soilTimerRef.current) window.clearTimeout(soilTimerRef.current)
+    }
+  }, [])
 
-  const showSceneBubble = (message) => {
-    setSceneBubble(message)
-    if (bubbleTimerRef.current) window.clearTimeout(bubbleTimerRef.current)
-    bubbleTimerRef.current = window.setTimeout(() => setSceneBubble(''), 2800)
-  }
+  const completedReadsCount = garden?.completedStoryReads?.length || 0
+  const completedQuizzesCount = garden?.completedStoryQuizzes?.length || 0
+  const allGardenStagesUnlocked = realUnlockedEntries.length >= GARDEN_REWARD_PROGRESSION.length
 
-  const handleSelectPlot = (plot, plant) => {
-    setSelectedPlotId(plot.plotId)
-    if (plant && plot.stage >= MAX_GROWTH_STAGE) {
-      setSparklingPlotId(plot.plotId)
-      if (sparkleTimerRef.current) window.clearTimeout(sparkleTimerRef.current)
-      sparkleTimerRef.current = window.setTimeout(() => setSparklingPlotId(null), 900)
-      showSceneBubble(
-        text.gardenTapBloom.replace('{plant}', getLocalizedText(plant.name, language)),
+  const selectedEntry = useMemo(() => {
+    if (!selectedRewardId) return null
+    return unlockedEntries.find((entry) => entry.rewardId === selectedRewardId) || null
+  }, [selectedRewardId, unlockedEntries])
+
+  const handleSelectPreviewStage = (nextCount) => {
+    setPreviewCount(nextCount)
+    if (nextCount === null) {
+      const latest = realUnlockedEntries[realUnlockedEntries.length - 1] || null
+      setSelectedRewardId(latest?.rewardId || null)
+      setNewlyArrivedRewardId(null)
+      setGardenMessage(
+        latest
+          ? pickRewardTapMessage(latest.reward, language, 0)
+          : getLocalizedGardenText(COMPANION_GENERAL_MESSAGES.emptyGarden, language),
       )
+      return
+    }
+    if (nextCount === 0) {
+      setSelectedRewardId(null)
+      setNewlyArrivedRewardId(null)
+      setGardenMessage(getLocalizedGardenText(COMPANION_GENERAL_MESSAGES.emptyGarden, language))
+      return
+    }
+    const latestReward = GARDEN_REWARD_PROGRESSION[nextCount - 1]
+    setSelectedRewardId(latestReward.id)
+    setNewlyArrivedRewardId(latestReward.id)
+    setGardenMessage(getLocalizedGardenText(latestReward.celebrationMessage, language))
+  }
+
+  const handleTapReward = (entry, { fromTimeline = false } = {}) => {
+    const { reward } = entry
+    const nextTapCount = (tapCountsRef.current[reward.id] || 0) + 1
+    tapCountsRef.current[reward.id] = nextTapCount
+
+    setSelectedRewardId(reward.id)
+    setNewlyArrivedRewardId(fromTimeline ? reward.id : null)
+    setGardenMessage(pickRewardTapMessage(reward, language, nextTapCount - 1))
+    setTappedRewardId(fromTimeline ? null : reward.id)
+    if (!fromTimeline) {
+      setTapBurstNonce((n) => n + 1)
+    }
+
+    if (tapTimerRef.current) window.clearTimeout(tapTimerRef.current)
+    if (!fromTimeline) {
+      tapTimerRef.current = window.setTimeout(() => setTappedRewardId(null), 1350)
     }
   }
 
-  const handleTapDecoration = (decoId) => {
-    const config = ISO_DECORATION_LAYOUT[decoId]
-    setActiveCritterId(decoId)
-    if (critterTimerRef.current) window.clearTimeout(critterTimerRef.current)
-    critterTimerRef.current = window.setTimeout(() => setActiveCritterId(null), 950)
-    if (config && text[config.reactionKey]) {
-      showSceneBubble(text[config.reactionKey])
-    }
+  const handleTapEmptySoil = () => {
+    setSelectedRewardId(null)
+    setNewlyArrivedRewardId(null)
+    setGardenMessage(getLocalizedGardenText(COMPANION_GENERAL_MESSAGES.emptyGarden, language))
+    setSoilSparkle(true)
+    if (soilTimerRef.current) window.clearTimeout(soilTimerRef.current)
+    soilTimerRef.current = window.setTimeout(() => setSoilSparkle(false), 700)
+  }
+
+  const handleTapLockedMilestone = () => {
+    setSelectedRewardId(null)
+    setNewlyArrivedRewardId(null)
+    setGardenMessage(getLocalizedGardenText(COMPANION_GENERAL_MESSAGES.lockedHint, language))
   }
 
   const handleTapSky = () => {
     setSkySparkle(true)
     if (skyTimerRef.current) window.clearTimeout(skyTimerRef.current)
-    skyTimerRef.current = window.setTimeout(() => setSkySparkle(false), 950)
-    showSceneBubble(text.gardenTapSky)
-  }
-
-  const handleTapOwl = () => {
-    setActiveCritterId('garden-owl')
-    if (critterTimerRef.current) window.clearTimeout(critterTimerRef.current)
-    critterTimerRef.current = window.setTimeout(() => setActiveCritterId(null), 950)
-    showSceneBubble(text.gardenTapOwl)
-  }
-
-  const handlePlantSeed = async (plantId) => {
-    if (!selectedPlot || busy) return
-    setBusy(true)
-    try {
-      const result = await plantSeedInPlot(selectedPlot.plotId, plantId)
-      if (result.ok) {
-        setGarden(result.state)
-        setJustPlantedPlotId(selectedPlot.plotId)
-        if (plantTimerRef.current) window.clearTimeout(plantTimerRef.current)
-        plantTimerRef.current = window.setTimeout(() => setJustPlantedPlotId(null), 700)
-        const plantName = getLocalizedText(result.plant.name, language)
-        showToast('success', text.gardenPlantedFeedback.replace('{plant}', plantName))
-      }
-    } catch {
-      showToast('error', text.gardenSaveError)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const handleWaterSelectedPlot = async () => {
-    if (!selectedPlot || !selectedPlant || busy) return
-    setBusy(true)
-    try {
-      const result = await waterPlot(selectedPlot.plotId)
-      if (result.ok) {
-        setGarden(result.state)
-        setWateringPlotId(selectedPlot.plotId)
-        if (waterTimerRef.current) window.clearTimeout(waterTimerRef.current)
-        waterTimerRef.current = window.setTimeout(() => setWateringPlotId(null), 900)
-        const plantName = getLocalizedText(selectedPlant.name, language)
-        if (result.nextStage >= MAX_GROWTH_STAGE) {
-          setSparklingPlotId(selectedPlot.plotId)
-          if (sparkleTimerRef.current) window.clearTimeout(sparkleTimerRef.current)
-          sparkleTimerRef.current = window.setTimeout(() => setSparklingPlotId(null), 1100)
-        }
-        showToast(
-          'success',
-          result.nextStage >= MAX_GROWTH_STAGE
-            ? text.gardenBloomedFeedback.replace('{plant}', plantName)
-            : text.gardenWateredFeedback.replace('{plant}', plantName),
-        )
-      } else if (result.reason === 'not-enough-points') {
-        showToast('warn', text.gardenNeedMorePoints.replace('{cost}', String(WATER_COST_POINTS)))
-      }
-    } catch {
-      showToast('error', text.gardenSaveError)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const handleReturnToBag = async () => {
-    if (!selectedPlot || !selectedPlant || busy) return
-    setBusy(true)
-    try {
-      const result = await returnPlotPlantToBag(selectedPlot.plotId)
-      if (result.ok) {
-        setGarden(result.state)
-        const plantName = getLocalizedText(selectedPlant.name, language)
-        showToast('info', text.gardenMovedToBagFeedback.replace('{plant}', plantName))
-      }
-    } catch {
-      showToast('error', text.gardenSaveError)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const handleBuyDecoration = async (decorationId) => {
-    if (busy) return
-    setBusy(true)
-    try {
-      const result = await buyDecoration(decorationId)
-      if (result.ok) {
-        setGarden(result.state)
-        const itemName = getLocalizedText(result.decoration.name, language)
-        showToast('success', text.gardenDecorationBought.replace('{item}', itemName))
-        handleTapDecoration(decorationId)
-      } else if (result.reason === 'not-enough-points') {
-        showToast('warn', text.gardenNotEnoughCoins)
-      }
-    } catch {
-      showToast('error', text.gardenSaveError)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const handleToggleDecoration = async (decorationId) => {
-    if (busy) return
-    setBusy(true)
-    try {
-      const result = await toggleDecorationPlacement(decorationId)
-      if (result.ok) {
-        setGarden(result.state)
-      }
-    } catch {
-      showToast('error', text.gardenSaveError)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const handleBuyExtraSeed = async (plantId) => {
-    if (busy) return
-    setBusy(true)
-    try {
-      const result = await buyExtraSeed(plantId)
-      if (result.ok) {
-        setGarden(result.state)
-        const plantName = getLocalizedText(result.plant.name, language)
-        showToast('success', text.gardenSeedBought.replace('{plant}', plantName))
-      } else if (result.reason === 'not-enough-points') {
-        showToast('warn', text.gardenNotEnoughCoins)
-      }
-    } catch {
-      showToast('error', text.gardenSaveError)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const stageLabel = (stage) => {
-    if (stage <= 1) return text.gardenStageSeed
-    if (stage === 2) return text.gardenStageSprout
-    return text.gardenStageBloom
+    skyTimerRef.current = window.setTimeout(() => setSkySparkle(false), 900)
   }
 
   if (status === 'loading') {
-    return <PageLoader label={text.gardenLoading} />
+    return (
+      <section className="mx-auto max-w-[1200px] pt-1 pb-6">
+        <PageLoader label={text.gardenLoading} />
+      </section>
+    )
   }
 
   if (status === 'error' || !garden) {
     return (
-      <section className="mx-auto max-w-[960px] pt-1 pb-6">
+      <section className="mx-auto max-w-[1200px] pt-1 pb-6">
         <div className="mb-4">
           <BackButton label={text.back} onClick={onBack} />
         </div>
-        <div className="rounded-3xl border border-[#e7b9ae] bg-[#fdf0ec] p-6 text-sm font-semibold text-[#934234] warm:border-[#C98F7D] warm:bg-[#F3DFD6] warm:text-[#7E3428] dark:border-[#633630] dark:bg-[#3A2322] dark:text-[#ffd9cc]">
-          {text.gardenLoadError}
+        <div className="rounded-[24px] border border-line bg-card p-6 text-center warm:border-[#C6A76E] warm:bg-[#F2E6CE] dark:bg-[#221F1C]">
+          <p className="m-0 text-sm font-bold text-ink">{text.gardenLoadError}</p>
         </div>
       </section>
     )
   }
 
-  const placedSet = new Set(garden.placedDecorations || [])
-  const unlockedDecoSet = new Set(garden.unlockedDecorations || [])
+  const totalConfiguredRewards = GARDEN_REWARD_PROGRESSION.length
+  const progressPct = Math.min(100, Math.round((activeCompletedCount / totalConfiguredRewards) * 100))
 
   return (
-    <section className="mx-auto max-w-[1060px] pt-1 pb-8">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-[clamp(6px,1.4vw,12px)]">
+    <section className="mx-auto max-w-[1180px] pt-1 pb-12 max-compact:pb-8">
+      {/* Slim Airy Top Row: Back + Compact Learning Progress Pill */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5 max-compact:mb-2.5 max-compact:flex-nowrap max-compact:gap-2">
         <BackButton label={text.back} onClick={onBack} />
-        <div className="flex flex-wrap items-center gap-[clamp(5px,1.1vw,8px)]">
-          <div className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#f2d68a] bg-[#fff4cf] px-[clamp(8px,1.6vw,14px)] py-[clamp(4px,0.9vw,6px)] text-[clamp(10.5px,1.6vw,12px)] font-extrabold text-[#6b4610] shadow-[0_2px_0_rgba(196,143,36,0.12)] warm:border-[#C6A76E] warm:bg-[#E7D3A3] warm:text-[#3E3226] dark:border-[#6A5226] dark:bg-[#332A1B] dark:text-[#F6D78F]">
-            <StarIcon className="size-[clamp(13px,1.8vw,16px)] shrink-0 text-[#c98312] dark:text-[#F5D284]" />
-            <span>{text.gardenCoinsAvailable.replace('{points}', String(pointsSummary.availablePoints))}</span>
-          </div>
-          <div className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#c8e4ce] bg-[#ecf9ef] px-[clamp(8px,1.5vw,12px)] py-[clamp(4px,0.9vw,6px)] text-[clamp(10.5px,1.6vw,12px)] font-extrabold text-[#24633c] warm:border-[#95B185] warm:bg-[#D4E4C8] warm:text-[#3E3226] dark:border-[#3A5C44] dark:bg-[#223428] dark:text-[#A9DFBA]">
-            <SproutIcon className="size-3.5 shrink-0" />
-            <span>{text.gardenBloomsStat.replace('{blooms}', String(bloomCount)).replace('{total}', String(GARDEN_PLOT_COUNT))}</span>
-          </div>
-          <div className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#d6e2f5] bg-[#f2f6ff] px-[clamp(8px,1.5vw,12px)] py-[clamp(4px,0.9vw,6px)] text-[clamp(10.5px,1.6vw,12px)] font-extrabold text-[#284d9e] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] dark:border-line dark:bg-[#2B2723] dark:text-[#E7DDD0]">
-            <SparklesIcon className="size-3.5 shrink-0" />
-            <span>{text.gardenSeedsStat.replace('{found}', String(discoveredIds.size)).replace('{total}', String(GARDEN_PLANTS.length))}</span>
+
+        <div className="inline-flex min-w-0 items-center gap-2.5 rounded-full border border-[#c7e4ce] bg-white/90 py-1.5 pr-4 pl-2.5 shadow-[0_6px_18px_rgba(32,94,54,0.08)] backdrop-blur-xs warm:border-[#C6A76E] warm:bg-[#F2E6CE]/95 dark:border-[#395340] dark:bg-[#202621]/95 max-compact:gap-2 max-compact:py-1 max-compact:pr-3 max-compact:pl-1.5">
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#e3f7e9] text-[#1f6a3c] warm:bg-[#C6D8B9] warm:text-[#2F3E28] dark:bg-[#273C2E] dark:text-[#A9DFBA] max-compact:size-7">
+            <SproutIcon className="size-4.5 max-compact:size-4" />
+          </span>
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="min-w-0 leading-tight">
+              <span className="block font-story text-sm font-extrabold text-[#19442e] warm:text-[#3E3226] dark:text-[#F7EFE2] max-compact:text-[13px]">
+                {activeCompletedCount}
+                <span className="font-bold opacity-55"> / {totalConfiguredRewards}</span>
+              </span>
+              <span className="block truncate text-[10.5px] font-bold text-[#4a6e58] warm:text-[#6B5A45] dark:text-[#B9AEA0] max-compact:text-[10px]">
+                {text.gardenLearningsCompletedLabel}
+              </span>
+            </div>
+            <div
+              className="h-2 w-16 shrink-0 overflow-hidden rounded-full bg-[#e0f0e4] warm:bg-[#DFCA9E] dark:bg-[#2E3B32] max-compact:hidden"
+              aria-hidden="true"
+            >
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-[#45a866] to-[#2f8f5b] transition-[width] duration-500 warm:from-[#7B996B] warm:to-[#4F784E] dark:from-[#6FA684] dark:to-[#EAB952]"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Page heading */}
-      <header className="mb-5 flex items-center gap-4 max-compact:gap-3">
-        <OwlMascot
-          pose={bloomCount > 0 ? 'celebrating' : 'reading'}
-          className="size-20 max-compact:size-14"
-          loading="eager"
-        />
-        <div className="min-w-0">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#4c7a56] warm:text-[#6b4e24] dark:text-[#EAB952]">
-            <SproutIcon className="size-3.5" />
-            {text.gardenEyebrow}
+      {/* Editorial Storybook Title + Single-Row Scrollable 0–10 Preview Bar */}
+      <header className="mb-4 flex flex-col gap-3 wide:flex-row wide:items-end wide:justify-between max-compact:mb-3 max-compact:gap-2.5">
+        <div className="min-w-0 flex-1">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#c3e3cb] bg-[#eaf8ee] px-2.5 py-0.5 text-[10.5px] font-extrabold tracking-wider text-[#1f6a3c] uppercase warm:border-[#9AB587] warm:bg-[#C6D8B9]/85 warm:text-[#2F3E28] dark:border-[#3A5943] dark:bg-[#223327] dark:text-[#A9DFBA]">
+            <SproutIcon className="size-3 shrink-0" />
+            <span>{text.gardenEyebrow}</span>
           </span>
-          <h1 className="mt-1 mb-1 font-story text-[clamp(28px,3.3vw,40px)] font-bold leading-[1.15] tracking-[-0.03em] text-green-dark">
+          <h1 className="mt-1.5 mb-0.5 font-story text-[clamp(22px,3.4vw,36px)] leading-[1.15] font-extrabold tracking-[-0.015em] text-[#173f2a] my:leading-[1.5] warm:text-[#3A2E22] dark:text-[#F7EFE2]">
             {text.gardenTitle}
           </h1>
-          <p className="m-0 max-w-[66ch] text-sm font-medium leading-relaxed text-muted">
+          <p className="m-0 max-w-[680px] text-[clamp(12px,1.7vw,15px)] leading-relaxed font-semibold text-[#476855] my:leading-[1.75] warm:text-[#6B5A45] dark:text-[#C5B9A8]">
             {text.gardenSubtitle}
           </p>
         </div>
-      </header>
 
-      {/* Feedback toast */}
-      {feedback && (
-        <div
-          role="status"
-          aria-live="polite"
-          className={`mb-4 flex items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 text-xs font-bold ${
-            feedback.tone === 'success'
-              ? 'border-[#b9e1c4] bg-[#eaf9ee] text-[#1f623a] warm:border-[#8BA879] warm:bg-[#D4E4C8] warm:text-[#3E3226] dark:border-[#3A5C44] dark:bg-[#213327] dark:text-[#A9DFBA]'
-              : feedback.tone === 'warn'
-                ? 'border-[#f0cf88] bg-[#fff7df] text-[#7c4d0f] warm:border-[#B3934E] warm:bg-[#EBD5A5] warm:text-[#3E3226] dark:border-[#6A5226] dark:bg-[#362B1A] dark:text-[#F6D78F]'
-                : feedback.tone === 'error'
-                  ? 'border-[#e7b9ae] bg-[#fdf0ec] text-[#934234] dark:border-[#633630] dark:bg-[#3A2322] dark:text-[#ffd9cc]'
-                  : 'border-[#d4e0f2] bg-[#f3f7ff] text-[#284a91] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] dark:border-line dark:bg-[#2B2723] dark:text-[#E7DDD0]'
-          }`}
-        >
-          <span>{feedback.message}</span>
-          <button
-            type="button"
-            onClick={() => setFeedback(null)}
-            className="shrink-0 cursor-pointer rounded-full border-0 bg-transparent px-2 py-0.5 text-xs font-extrabold opacity-75 hover:opacity-100"
-          >
-            ✕
-          </button>
-        </div>
-      )}
-
-      {/* 2.5D Isometric Storybook Garden Diorama */}
-      <div className="relative overflow-hidden rounded-[30px] border border-[#c8e1d5] bg-gradient-to-b from-[#bfe6ff] via-[#dff4ff] to-[#d9f2d0] p-2 shadow-[0_18px_40px_rgba(32,68,58,0.14)] warm:border-[#C6A76E] warm:from-[#f3dfb0] warm:via-[#f5ebd2] warm:to-[#dce4be] warm:shadow-[0_16px_36px_rgba(115,98,78,0.16)] dark:border-[#3D352B] dark:from-[#12192d] dark:via-[#1b273b] dark:to-[#182921] dark:shadow-[0_22px_48px_rgba(0,0,0,0.5)] sm:p-4">
-        {/* Interactive Sun (Light/Warm) or Moon (Dark) */}
-        <button
-          type="button"
-          onClick={handleTapSky}
-          aria-label={text.gardenSkyButtonLabel}
-          className="absolute top-3 right-4 z-30 cursor-pointer rounded-full border-0 bg-transparent p-1 transition-transform hover:scale-110 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:top-5 sm:right-7"
-        >
-          <span className={`block size-10 rounded-full bg-[#ffe066] shadow-[0_0_26px_rgba(255,212,71,0.85)] dark:hidden sm:size-12 ${skySparkle ? 'garden-hop' : ''}`} />
-          <span className={`relative hidden size-10 rounded-full bg-[#f8e39b] shadow-[0_0_26px_rgba(248,227,155,0.5)] dark:block sm:size-11 ${skySparkle ? 'garden-hop' : ''}`}>
-            <span className="absolute -top-1 -left-2 size-9 rounded-full bg-[#151e34]" />
+        {/* Sleek Compact 0–10 Preview Tester Bar (1 clean horizontal row; swipeable on phones) */}
+        <div className="no-scrollbar flex w-fit max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto rounded-full border border-[#cde4d3] bg-white/85 px-2.5 py-1.5 shadow-[0_4px_14px_rgba(32,94,54,0.06)] backdrop-blur-xs warm:border-[#C6A76E] warm:bg-[#F2E6CE]/92 dark:border-[#38503E] dark:bg-[#1E2520]/90 max-compact:w-full max-compact:px-2">
+          <span className="shrink-0 rounded-full bg-[#2f8f5b]/12 px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-[#1f6a3c] uppercase warm:bg-[#6B5028]/14 warm:text-[#5B411E] dark:bg-[#EAB952]/18 dark:text-[#EAB952]">
+            {isPreviewMode ? 'Preview' : 'Live'}
           </span>
-        </button>
-
-        {/* Soft sky clouds (day) / twinkling stars (night) */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-28" aria-hidden="true">
-          <div className="dark:hidden">
-            <div className="absolute top-5 left-8 h-5 w-18 rounded-full bg-white/75 warm:bg-[#fff7e2]/75" />
-            <div className="absolute top-3 left-12 h-6 w-11 rounded-full bg-white/85 warm:bg-[#fff7e2]/85" />
-            <div className="absolute top-9 right-28 hidden h-4 w-16 rounded-full bg-white/70 sm:block warm:bg-[#fff7e2]/70" />
-          </div>
-          <div className="hidden dark:block">
-            <span className="absolute top-5 left-12 size-1.5 rounded-full bg-[#fff3c4]" />
-            <span className="absolute top-12 left-28 size-1 rounded-full bg-[#fff3c4]/80" />
-            <span className="absolute top-6 left-[42%] size-1.5 rounded-full bg-[#fff3c4]/90" />
-            <span className="absolute top-14 right-32 size-1 rounded-full bg-[#fff3c4]/75" />
-            <span className="absolute top-4 left-[28%] size-1 rounded-full bg-[#fff3c4]/70" />
-          </div>
-        </div>
-
-        {/* Playful floating reaction pill when tapping critters, sun/moon, or blooms */}
-        {sceneBubble && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="garden-pop-in pointer-events-none absolute top-3 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-full border border-[#f2d68a] bg-white/95 px-3.5 py-1.5 text-[11px] font-extrabold text-[#2b442f] shadow-[0_8px_20px_rgba(24,52,40,0.16)] warm:border-[#C6A76E] warm:bg-[#FAF1DE]/95 warm:text-[#3E3226] dark:border-[#6A5226] dark:bg-[#241F19]/95 dark:text-[#F6D78F] sm:top-4 sm:text-xs"
-          >
-            {sceneBubble}
-          </div>
-        )}
-
-        {/* Isometric Coordinate Stage (fixed 1000:620 aspect ratio keeps 2.5D alignment exact on every screen) */}
-        <div className="relative mx-auto aspect-[1000/620] w-full max-w-[940px]">
-          {/* Ambient drifting sunlit motes (day) / glowing fireflies (night) */}
-          <div className="pointer-events-none absolute inset-0 z-40" aria-hidden="true">
-            {AMBIENT_MOTES.map((mote, idx) => (
-              <span
-                key={idx}
-                style={{ left: mote.left, top: mote.top, animationDelay: mote.delay }}
-                className="garden-mote absolute size-1.5 rounded-full bg-[#fff5b8]/80 shadow-[0_0_8px_rgba(255,235,140,0.9)] dark:size-2 dark:bg-[#ffe785] dark:shadow-[0_0_12px_rgba(255,220,100,0.95)]"
-              />
-            ))}
-          </div>
-
-          {/* 2.5D Floating Isometric Island Base & Fence */}
-          <IsometricIslandBackdrop className="absolute inset-0 size-full" />
-
-          {/* 9 Interactive 2.5D Raised Isometric Soil Planters */}
-          {garden.plots.map((plot) => {
-            const plant = plot.plantId ? getGardenPlant(plot.plantId) : null
-            const isSelected = selectedPlot?.plotId === plot.plotId
-            const isWatering = wateringPlotId === plot.plotId
-            const isJustPlanted = justPlantedPlotId === plot.plotId
-            const isSparkling = sparklingPlotId === plot.plotId
-            const pos = getIsoPlotPosition(plot.plotId)
-
-            return (
-              <button
-                key={plot.plotId}
-                type="button"
-                onClick={() => handleSelectPlot(plot, plant)}
-                aria-pressed={isSelected}
-                aria-label={
-                  plant
-                    ? `${getLocalizedText(plant.name, language)} — ${stageLabel(plot.stage)}`
-                    : text.gardenEmptyPlotLabel.replace('{number}', String(plot.plotId + 1))
-                }
-                style={{
-                  left: `${pos.leftPct}%`,
-                  top: `${pos.topPct}%`,
-                  zIndex: isSelected ? pos.zIndex + 2 : pos.zIndex,
-                }}
-                className={`group absolute w-[17.5%] -translate-x-1/2 -translate-y-1/2 cursor-pointer border-0 bg-transparent p-0 transition-transform duration-150 hover:-translate-y-[54%] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus ${
-                  isSelected ? '-translate-y-[54%]' : ''
-                }`}
-              >
-                {/* Raised 2.5D Isometric Wooden Planter Diamond */}
-                <IsometricSoilPlotSvg selected={isSelected} occupied={Boolean(plant)} className="w-full h-auto" />
-
-                {/* Upright Plant Rising Out of the 2.5D Planter */}
-                {plant ? (
-                  <div
-                    className={`pointer-events-none absolute bottom-[36%] left-1/2 w-[78%] -translate-x-1/2 ${
-                      isJustPlanted ? 'garden-pop-in' : isSparkling ? 'garden-hop' : ''
-                    }`}
-                  >
-                    <GardenPlantSvg plantId={plant.id} stage={plot.stage} hideSoilMound />
-                  </div>
-                ) : (
-                  <span
-                    className="pointer-events-none absolute top-[43%] left-1/2 grid size-5 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white/80 text-[#6e4622] shadow-[0_2px_4px_rgba(0,0,0,0.16)] transition-transform group-hover:scale-115 warm:bg-[#FAF1DE]/90 dark:bg-[#2B251C]/90 dark:text-[#F6D78F] sm:size-7"
-                    aria-hidden="true"
-                  >
-                    <PlusIcon className="size-3 sm:size-4" />
-                  </span>
-                )}
-
-                {/* Watering Droplet Splash */}
-                {isWatering && (
-                  <div
-                    className="pointer-events-none absolute -top-8 left-1/2 z-30 flex -translate-x-1/2 gap-1 text-[#2d9cdb] dark:text-[#7cd4ff]"
-                    aria-hidden="true"
-                  >
-                    <WaterDropIcon className="garden-water-drop size-3.5 sm:size-4" />
-                    <WaterDropIcon className="garden-water-drop size-4 sm:size-5" />
-                    <WaterDropIcon className="garden-water-drop size-3.5 sm:size-4" />
-                  </div>
-                )}
-
-                {/* Celebratory Bloom Sparkle Burst */}
-                {isSparkling && (
-                  <span
-                    className="garden-sparkle-float pointer-events-none absolute -top-8 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap text-xs font-extrabold text-[#f59f00] drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)] sm:text-sm"
-                    aria-hidden="true"
-                  >
-                    ✦ ✨ ✦
-                  </span>
-                )}
-
-                {/* Compact Stage Dots / Name Pill on Selected or Hover */}
-                {plant && (
-                  <span
-                    className={`pointer-events-none absolute -bottom-1 left-1/2 flex -translate-x-1/2 items-center gap-0.5 rounded-full px-1.5 py-0.5 transition-opacity ${
-                      isSelected
-                        ? 'bg-white/95 shadow-[0_2px_6px_rgba(0,0,0,0.18)] warm:bg-[#FAF1DE]/95 dark:bg-[#1E1A15]/95 opacity-100'
-                        : 'bg-white/75 opacity-85 group-hover:opacity-100 dark:bg-[#1A1714]/80'
-                    }`}
-                    aria-hidden="true"
-                  >
-                    {[1, 2, 3].map((step) => (
-                      <span
-                        key={step}
-                        className={`size-1.5 rounded-full ${
-                          plot.stage >= step
-                            ? 'bg-[#2a8c4a] dark:bg-[#82d49b]'
-                            : 'bg-[#24442f]/25 dark:bg-white/25'
-                        }`}
-                      />
-                    ))}
-                  </span>
-                )}
-              </button>
-            )
-          })}
-
-          {/* Tappable perched Owl companion on the lower-right meadow */}
-          <button
-            type="button"
-            onClick={handleTapOwl}
-            aria-label={text.gardenOwlButtonLabel}
-            title={text.gardenOwlButtonLabel}
-            style={{
-              left: '69%',
-              top: '71.5%',
-              zIndex: 44,
-            }}
-            className="absolute w-[10.5%] min-w-[40px] -translate-x-1/2 -translate-y-1/2 cursor-pointer border-0 bg-transparent p-0 transition-transform duration-150 hover:scale-110 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-          >
-            <div className={activeCritterId === 'garden-owl' ? 'garden-hop' : ''}>
-              <OwlMascot
-                pose={activeCritterId === 'garden-owl' ? 'celebrating' : 'reading'}
-                className="h-auto w-full drop-shadow-[0_6px_8px_rgba(24,52,32,0.24)]"
-                loading="eager"
-              />
-            </div>
-            <span
-              className="pointer-events-none mx-auto -mt-1.5 block h-2 w-[62%] rounded-full bg-[#24442f]/25 blur-[1.5px] dark:bg-black/40"
-              aria-hidden="true"
-            />
-            {activeCritterId === 'garden-owl' && (
-              <span
-                className="garden-sparkle-float pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-extrabold text-[#d97706] drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)] dark:text-[#ffe082] sm:text-sm"
-                aria-hidden="true"
-              >
-                ✨ ✦ ✨
-              </span>
-            )}
-          </button>
-
-          {/* Tappable Interactive Decorations & Critters Positioned on the 2.5D Terrace */}
-          {Object.entries(ISO_DECORATION_LAYOUT).map(([decoId, layout]) => {
-            if (!placedSet.has(decoId)) return null
-            const decoMeta = GARDEN_DECORATIONS.find((item) => item.id === decoId)
-            const isReacting = activeCritterId === decoId
-
-            return (
-              <button
-                key={decoId}
-                type="button"
-                onClick={() => handleTapDecoration(decoId)}
-                aria-label={decoMeta ? getLocalizedText(decoMeta.name, language) : decoId}
-                title={decoMeta ? getLocalizedText(decoMeta.name, language) : decoId}
-                style={{
-                  left: `${layout.left}%`,
-                  top: `${layout.top}%`,
-                  zIndex: layout.zIndex,
-                }}
-                className={`absolute ${layout.widthClass} -translate-x-1/2 -translate-y-1/2 cursor-pointer border-0 bg-transparent p-0 transition-transform duration-150 hover:scale-110 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus`}
-              >
-                <div className={isReacting ? 'garden-hop' : ''}>
-                  <GardenDecorationSvg decorationId={decoId} className="h-auto w-full drop-shadow-[0_5px_6px_rgba(24,52,32,0.22)]" />
-                </div>
-                {isReacting && (
-                  <span
-                    className="garden-sparkle-float pointer-events-none absolute -top-6 left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-extrabold text-[#d97706] drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)] dark:text-[#ffe082] sm:text-sm"
-                    aria-hidden="true"
-                  >
-                    {layout.burst}
-                  </span>
-                )}
-              </button>
-            )
-          })}
-        </div>
-
-        {/* Tiny friendly interaction hint inside the diorama frame */}
-        <p className="mt-1 mb-0 text-center text-[11px] font-bold text-[#355a40]/85 warm:text-[#5B4631]/85 dark:text-[#B9CEBE]/85">
-          {text.gardenIsoHint}
-        </p>
-      </div>
-
-      {/* Selected Plot Action Panel */}
-      {selectedPlot && (
-        <div className="mt-5 rounded-[clamp(18px,3vw,24px)] border border-[#dce6f5] bg-card p-[clamp(12px,2.4vw,20px)] shadow-[0_10px_24px_rgba(32,56,96,0.08)] warm:border-[#C6A76E] warm:shadow-[0_10px_22px_rgba(115,98,78,0.12)] dark:border-line dark:shadow-[0_12px_28px_rgba(0,0,0,0.34)]">
-          {!selectedPlant ? (
-            <div>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 className="m-0 font-story text-[clamp(15px,2.2vw,18px)] font-bold text-green-dark">
-                    {text.gardenPlantInPlotTitle.replace('{number}', String(selectedPlot.plotId + 1))}
-                  </h2>
-                  <p className="mt-0.5 mb-0 text-[clamp(11px,1.6vw,12px)] font-medium text-muted">
-                    {totalBagSeeds > 0 ? text.gardenPickSeedPrompt : text.gardenNoSeedsPrompt}
-                  </p>
-                </div>
-                {totalBagSeeds > 0 && (
-                  <span className="rounded-full bg-[#e9f5ec] px-[clamp(8px,1.6vw,12px)] py-1 text-[clamp(10.5px,1.5vw,12px)] font-extrabold text-[#266942] warm:bg-[#D4E4C8] warm:text-[#3E3226] dark:bg-[#223428] dark:text-[#A9DFBA]">
-                    {text.gardenSeedsInBagCount.replace('{count}', String(totalBagSeeds))}
-                  </span>
-                )}
-              </div>
-
-              {seedBagEntries.length > 0 ? (
-                <div className="mt-3.5 flex flex-wrap gap-[clamp(6px,1.4vw,10px)]">
-                  {seedBagEntries.map(({ plant, count }) => (
-                    <button
-                      key={plant.id}
-                      type="button"
-                      disabled={busy}
-                      onClick={() => handlePlantSeed(plant.id)}
-                      className="inline-flex cursor-pointer items-center gap-[clamp(6px,1.4vw,10px)] rounded-[clamp(12px,2vw,16px)] border border-[#d6e4d8] bg-[#f6fbf7] px-[clamp(9px,1.8vw,14px)] py-[clamp(6px,1.2vw,8px)] text-left shadow-[0_3px_0_rgba(45,102,68,0.12)] transition-[transform,background,border-color] hover:-translate-y-0.5 hover:border-[#4b9a63] hover:bg-[#ebf8ee] active:translate-y-0 disabled:opacity-55 warm:border-[#C6A76E] warm:bg-[#E7D5B4] warm:hover:border-[#8BA879] warm:hover:bg-[#D4E4C8] dark:border-[#3A5C44] dark:bg-[#223026] dark:hover:border-[#6FA684] dark:hover:bg-[#2A3D30]"
-                    >
-                      <SeedPacketSvg plantId={plant.id} className="size-[clamp(28px,4.5vw,40px)] shrink-0" />
-                      <div className="min-w-0">
-                        <span className="block text-[clamp(11px,1.6vw,12px)] font-extrabold text-ink">
-                          {getLocalizedText(plant.name, language)}
-                        </span>
-                        <span className="mt-0.5 inline-flex items-center gap-1.5 text-[clamp(10px,1.4vw,11px)] font-bold text-[#2b6f45] warm:text-[#6b4e24] dark:text-[#A9DFBA]">
-                          <span>×{count}</span>
-                          <span>·</span>
-                          <span>{text.gardenPlantAction}</span>
-                        </span>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <div className="mt-4 flex flex-wrap gap-[clamp(6px,1.4vw,10px)]">
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('library')}
-                    className="inline-flex min-h-[clamp(34px,5vw,40px)] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border-0 bg-[#315fce] px-[clamp(10px,2vw,16px)] py-1.5 text-[clamp(11px,1.6vw,12px)] font-extrabold text-white shadow-[0_3px_0_#224499] transition-[transform,background] hover:-translate-y-px hover:bg-[#264eaf] warm:bg-[#DBC282] warm:text-[#3E3226] warm:shadow-[0_3px_0_#B3934E] warm:hover:bg-[#D1B46D] dark:bg-[#EAB952] dark:text-[#1D1710] dark:shadow-[0_3px_0_#A87B22]"
-                  >
-                    <BookOpenIcon className="size-[clamp(13px,1.8vw,16px)] shrink-0" />
-                    <span>{text.gardenReadToEarn}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('myStories')}
-                    className="inline-flex min-h-[clamp(34px,5vw,40px)] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[#d6e0f0] bg-white px-[clamp(10px,2vw,16px)] py-1.5 text-[clamp(11px,1.6vw,12px)] font-extrabold text-[#2f4b7c] transition-colors hover:bg-[#f2f6ff] warm:border-[#C6A76E] warm:bg-[#E7D5B4] warm:text-[#3E3226] warm:hover:bg-[#DFCA9E] dark:border-line dark:bg-[#2B2723] dark:text-[#F3ECE1] dark:hover:bg-[#35302B]"
-                  >
-                    <FeatherPenIcon className="size-[clamp(13px,1.8vw,16px)] shrink-0" />
-                    <span>{text.gardenWriteToEarn}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('shed')}
-                    className="inline-flex min-h-[clamp(34px,5vw,40px)] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[#c8e4ce] bg-[#eef9f1] px-[clamp(10px,2vw,16px)] py-1.5 text-[clamp(11px,1.6vw,12px)] font-extrabold text-[#24633c] transition-colors hover:bg-[#dff4e5] warm:border-[#95B185] warm:bg-[#C6D8B9] warm:text-[#3E3226] dark:border-[#3A5C44] dark:bg-[#223428] dark:text-[#A9DFBA]"
-                  >
-                    <SproutIcon className="size-[clamp(13px,1.8vw,16px)] shrink-0" />
-                    <span>{text.gardenOpenShed}</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="flex flex-wrap items-center justify-between gap-[clamp(10px,2vw,16px)]">
-              <div className="flex min-w-0 flex-1 items-center gap-[clamp(10px,2vw,16px)]">
-                <div className="size-[clamp(56px,9vw,80px)] shrink-0 rounded-[clamp(12px,2vw,16px)] border border-[#dce6d8] bg-[#f3faf4] p-[clamp(6px,1.2vw,8px)] warm:border-[#C6A76E] warm:bg-[#E7D5B4] dark:border-[#3A5C44] dark:bg-[#1e2c22]">
-                  <GardenPlantSvg plantId={selectedPlant.id} stage={selectedPlot.stage} />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <h2 className="m-0 font-story text-[clamp(16px,2.4vw,20px)] font-bold text-green-dark">
-                      {getLocalizedText(selectedPlant.name, language)}
-                    </h2>
-                    <span className="rounded-full bg-[#e9f5ec] px-2.5 py-0.5 text-[clamp(10px,1.4vw,11px)] font-extrabold text-[#24633c] warm:bg-[#C6D8B9] warm:text-[#3E3226] dark:bg-[#223428] dark:text-[#A9DFBA]">
-                      {stageLabel(selectedPlot.stage)} ({selectedPlot.stage}/{MAX_GROWTH_STAGE})
-                    </span>
-                  </div>
-                  <p className="mt-1 mb-0 text-[clamp(11px,1.6vw,12px)] font-medium leading-relaxed text-muted">
-                    {getLocalizedText(selectedPlant.description, language)}
-                  </p>
-                  <p className="mt-1 mb-0 text-[clamp(10px,1.5vw,11px)] font-bold text-[#4d6c57] warm:text-[#73624E] dark:text-[#B9AEA0]">
-                    {getLocalizedText(selectedPlant.unlockHint, language)}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-[clamp(6px,1.4vw,10px)]">
-                {selectedPlot.stage < MAX_GROWTH_STAGE ? (
-                  <button
-                    type="button"
-                    disabled={busy || pointsSummary.availablePoints < WATER_COST_POINTS}
-                    onClick={handleWaterSelectedPlot}
-                    className="inline-flex min-h-[clamp(36px,5.4vw,44px)] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full border-0 bg-[#2589bd] px-[clamp(12px,2.2vw,20px)] py-1.5 text-[clamp(11px,1.6vw,12px)] font-extrabold text-white shadow-[0_3px_0_#1a658d] transition-[transform,background] hover:-translate-y-px hover:bg-[#1e76a4] active:translate-y-px active:shadow-none disabled:cursor-not-allowed disabled:opacity-55 warm:bg-[#6d9a63] warm:text-white warm:shadow-[0_3px_0_#4c7344] warm:hover:bg-[#5e8a54] dark:bg-[#58a6c9] dark:text-[#111b22] dark:shadow-[0_3px_0_#377591]"
-                  >
-                    <WaterDropIcon className="size-[clamp(13px,1.8vw,16px)] shrink-0" />
-                    <span>{text.gardenWaterAction.replace('{cost}', String(WATER_COST_POINTS))}</span>
-                  </button>
-                ) : (
-                  <span className="inline-flex min-h-[clamp(36px,5.4vw,44px)] items-center gap-1.5 whitespace-nowrap rounded-full border border-[#b9e1c4] bg-[#eaf9ee] px-[clamp(10px,2vw,16px)] py-1.5 text-[clamp(11px,1.6vw,12px)] font-extrabold text-[#1f623a] warm:border-[#8BA879] warm:bg-[#C6D8B9] warm:text-[#3E3226] dark:border-[#3A5C44] dark:bg-[#223428] dark:text-[#A9DFBA]">
-                    <CheckCircleIcon className="size-[clamp(13px,1.8vw,16px)] shrink-0" />
-                    <span>{text.gardenFullyBloomed}</span>
-                  </span>
-                )}
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={handleReturnToBag}
-                  className="inline-flex min-h-[clamp(34px,5vw,40px)] cursor-pointer items-center justify-center whitespace-nowrap rounded-full border border-[#d6e0f0] bg-white px-[clamp(10px,1.8vw,14px)] py-1.5 text-[clamp(11px,1.6vw,12px)] font-bold text-[#4a5a75] transition-colors hover:bg-[#f2f6ff] disabled:opacity-50 warm:border-[#C6A76E] warm:bg-[#E7D5B4] warm:text-[#3E3226] warm:hover:bg-[#DFCA9E] dark:border-line dark:bg-[#2B2723] dark:text-[#D5C9BA] dark:hover:bg-[#35302B]"
-                >
-                  {text.gardenMoveToBag}
-                </button>
-              </div>
-
-              {selectedPlot.stage < MAX_GROWTH_STAGE && pointsSummary.availablePoints < WATER_COST_POINTS && (
-                <div className="flex w-full flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#f0d48d] bg-[#fff8e2] px-3.5 py-2 text-xs font-bold text-[#75490f] warm:border-[#C6A76E] warm:bg-[#E7D5B4] warm:text-[#3E3226] dark:border-[#6A5226] dark:bg-[#332A1B] dark:text-[#F6D78F]">
-                  <span>{text.gardenNeedMorePoints.replace('{cost}', String(WATER_COST_POINTS))}</span>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('library')}
-                      className="cursor-pointer rounded-full border-0 bg-[#315fce] px-3 py-1 text-[11px] font-extrabold text-white warm:bg-[#6b4e24] warm:text-[#F7EBD3] dark:bg-[#EAB952] dark:text-[#1D1710]"
-                    >
-                      {text.readNav}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onNavigate('quiz')}
-                      className="cursor-pointer rounded-full border border-[#c8b07b] bg-white px-3 py-1 text-[11px] font-extrabold text-[#5b4111] warm:bg-[#F2E6CE] warm:text-[#3E3226] dark:border-[#6A5226] dark:bg-[#241E17] dark:text-[#F6D78F]"
-                    >
-                      {text.quizNav}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Lower Tabs: Seed Guide vs. Garden Shed */}
-      <div className="mt-7">
-        <div
-          className="inline-flex rounded-full border border-[#dce6f5] bg-[#f3f7fc] p-1 warm:border-[#C6A76E] warm:bg-[#DFCA9E] dark:border-line dark:bg-[#221F1C]"
-          role="tablist"
-          aria-label={text.gardenTabsLabel}
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'seeds'}
-            onClick={() => setActiveTab('seeds')}
-            className={`inline-flex min-h-[clamp(34px,5vw,40px)] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border-0 px-[clamp(10px,2vw,16px)] py-1.5 text-[clamp(11px,1.6vw,12px)] font-extrabold transition-[background,color,box-shadow] ${
-              activeTab === 'seeds'
-                ? 'bg-[#315fce] text-white shadow-[0_2px_0_#224499] warm:bg-[#C6D8B9] warm:text-[#3E3226] warm:shadow-[0_2px_0_#95B185] dark:bg-[#EAB952] dark:text-[#1D1710] dark:shadow-[0_2px_0_#A87B22]'
-                : 'bg-transparent text-[#465c80] hover:text-[#1e355e] warm:text-[#3E3226] dark:text-[#D5C9BA]'
-            }`}
-          >
-            <SproutIcon className="size-[clamp(13px,1.8vw,16px)] shrink-0" />
-            <span>{text.gardenTabSeeds}</span>
-            <span className="rounded-full bg-black/10 px-2 py-0.5 text-[10px]">
-              {discoveredIds.size}/{GARDEN_PLANTS.length}
-            </span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'shed'}
-            onClick={() => setActiveTab('shed')}
-            className={`inline-flex min-h-[clamp(34px,5vw,40px)] cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border-0 px-[clamp(10px,2vw,16px)] py-1.5 text-[clamp(11px,1.6vw,12px)] font-extrabold transition-[background,color,box-shadow] ${
-              activeTab === 'shed'
-                ? 'bg-[#315fce] text-white shadow-[0_2px_0_#224499] warm:bg-[#C6D8B9] warm:text-[#3E3226] warm:shadow-[0_2px_0_#95B185] dark:bg-[#EAB952] dark:text-[#1D1710] dark:shadow-[0_2px_0_#A87B22]'
-                : 'bg-transparent text-[#465c80] hover:text-[#1e355e] warm:text-[#3E3226] dark:text-[#D5C9BA]'
-            }`}
-          >
-            <SparklesIcon className="size-[clamp(13px,1.8vw,16px)] shrink-0" />
-            <span>{text.gardenTabShed}</span>
-          </button>
-        </div>
-
-        {activeTab === 'seeds' ? (
-          <div className="mt-4 grid grid-cols-2 gap-[clamp(8px,1.6vw,14px)] lg:grid-cols-3">
-            {GARDEN_PLANTS.map((plant) => {
-              const isDiscovered = discoveredIds.has(plant.id)
-              const bagCount = garden.seedBag?.[plant.id] || 0
-              const linkedStory = plant.storyId ? BUILT_IN_STORY_MAP.get(plant.storyId) : null
-              const isPlantedInGarden = garden.plots.some((plot) => plot.plantId === plant.id)
-
+          <div className="flex flex-nowrap items-center gap-1" role="group" aria-label="Preview garden stage">
+            {Array.from({ length: totalConfiguredRewards + 1 }, (_, stage) => {
+              const active = isPreviewMode && previewCount === stage
               return (
-                <article
-                  key={plant.id}
-                  className={`flex min-w-0 flex-col justify-between gap-[clamp(8px,1.5vw,12px)] rounded-[clamp(14px,2vw,16px)] border p-[clamp(10px,2vw,16px)] transition-colors ${
-                    isDiscovered
-                      ? 'border-[#d6e4d8] bg-card shadow-[0_4px_14px_rgba(32,68,48,0.06)] warm:border-[#C6A76E] dark:border-line'
-                      : 'border-dashed border-[#cfd8e6] bg-[#f7f9fd]/80 opacity-90 warm:border-[#C6A76E]/75 warm:bg-[#EBDCC0]/65 dark:border-line/70 dark:bg-[#1E1B18]/70'
+                <button
+                  key={stage}
+                  type="button"
+                  onClick={() => handleSelectPreviewStage(stage)}
+                  aria-pressed={active}
+                  className={`grid size-6.5 shrink-0 cursor-pointer place-items-center rounded-full border text-[11px] font-extrabold transition-[transform,background,border-color,color] hover:-translate-y-0.5 max-compact:size-7 ${
+                    active
+                      ? 'border-[#1f6a3c] bg-[#2f8f5b] text-white shadow-[0_2px_6px_rgba(31,106,60,0.28)] warm:border-[#6B5028] warm:bg-[#6B5028] warm:text-[#FAF1DE] dark:border-[#EAB952] dark:bg-[#EAB952] dark:text-[#1D1710]'
+                      : 'border-transparent bg-[#eef7f0] text-[#326144] hover:border-[#a7d4b3] hover:bg-white warm:bg-[#E7D5B4] warm:text-[#4D3B26] warm:hover:bg-[#FAF1DE] dark:bg-[#263129] dark:text-[#C8DACD] dark:hover:bg-[#2E3C32]'
                   }`}
                 >
-                  <div className="flex items-start gap-[clamp(8px,1.6vw,12px)] max-compact:flex-col">
-                    {isDiscovered ? (
-                      <div className="size-[clamp(44px,7vw,64px)] shrink-0 rounded-[clamp(12px,2vw,16px)] border border-[#dce8dc] bg-[#f2faf3] p-1.5 warm:border-[#C6A76E] warm:bg-[#E7D5B4] dark:border-[#3A5C44] dark:bg-[#1d2b22]">
-                        <GardenPlantSvg plantId={plant.id} stage={3} />
-                      </div>
-                    ) : (
-                      <SeedPacketSvg plantId={plant.id} className="size-[clamp(40px,6.5vw,56px)] shrink-0" locked />
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <h3 className="m-0 font-story text-[clamp(12.5px,1.8vw,15px)] font-bold leading-snug text-ink">
-                          {getLocalizedText(plant.name, language)}
-                        </h3>
-                        {bagCount > 0 && (
-                          <span className="rounded-full bg-[#e8f6ec] px-2 py-0.5 text-[10px] font-extrabold text-[#24633c] warm:bg-[#C6D8B9] warm:text-[#3E3226] dark:bg-[#223428] dark:text-[#A9DFBA]">
-                            {text.gardenInBagPill.replace('{count}', String(bagCount))}
-                          </span>
-                        )}
-                      </div>
-                      <p className="mt-1 mb-0 text-[clamp(11px,1.6vw,12px)] leading-[1.55] text-muted">
-                        {isDiscovered
-                          ? getLocalizedText(plant.description, language)
-                          : getLocalizedText(plant.unlockHint, language)}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line/60 pt-2">
-                    {isDiscovered ? (
-                      <>
-                        <span className="inline-flex items-center gap-1 text-[clamp(10px,1.5vw,11px)] font-bold text-[#2b6f45] warm:text-[#5b4631] dark:text-[#A9DFBA]">
-                          <CheckCircleIcon className="size-3.5 shrink-0" />
-                          <span>{isPlantedInGarden ? text.gardenGrowingBadge : text.gardenUnlockedBadge}</span>
-                        </span>
-                        {bagCount > 0 && plantedCount < GARDEN_PLOT_COUNT && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const emptyPlot = garden.plots.find((plot) => !plot.plantId)
-                              if (emptyPlot) {
-                                setSelectedPlotId(emptyPlot.plotId)
-                                window.scrollTo({ top: 0, behavior: 'smooth' })
-                              }
-                            }}
-                            className="cursor-pointer rounded-full border-0 bg-[#2a8c4a] px-[clamp(8px,1.6vw,12px)] py-1 text-[clamp(10.5px,1.5vw,11px)] font-extrabold text-white transition-colors hover:bg-[#22743d] warm:bg-[#6d9a63] dark:bg-[#6FA684] dark:text-[#142018]"
-                          >
-                            {text.gardenPlantAction}
-                          </button>
-                        )}
-                      </>
-                    ) : linkedStory && typeof onChooseStory === 'function' ? (
-                      <button
-                        type="button"
-                        onClick={() => onChooseStory(linkedStory)}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#cddaf0] bg-white px-[clamp(8px,1.6vw,12px)] py-1 text-[clamp(10.5px,1.5vw,11px)] font-extrabold text-[#2a52b0] transition-colors hover:bg-[#ebf2ff] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] warm:hover:bg-[#DBC282] dark:border-line dark:bg-[#2B2723] dark:text-[#F5D284] dark:hover:bg-[#38322A]"
-                      >
-                        <BookOpenIcon className="size-3.5 shrink-0" />
-                        <span>{text.gardenReadStoryToUnlock}</span>
-                      </button>
-                    ) : plant.source === 'writing' ? (
-                      <button
-                        type="button"
-                        onClick={() => onNavigate('myStories')}
-                        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#cddaf0] bg-white px-[clamp(8px,1.6vw,12px)] py-1 text-[clamp(10.5px,1.5vw,11px)] font-extrabold text-[#2a52b0] transition-colors hover:bg-[#ebf2ff] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] warm:hover:bg-[#DBC282] dark:border-line dark:bg-[#2B2723] dark:text-[#F5D284] dark:hover:bg-[#38322A]"
-                      >
-                        <FeatherPenIcon className="size-3.5 shrink-0" />
-                        <span>{text.gardenWriteToEarn}</span>
-                      </button>
-                    ) : null}
-                  </div>
-                </article>
+                  {stage}
+                </button>
               )
             })}
+            <button
+              type="button"
+              onClick={() => handleSelectPreviewStage(null)}
+              aria-pressed={!isPreviewMode}
+              className={`ml-0.5 shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-2 py-0.5 text-[10.5px] font-extrabold transition-colors max-compact:px-2.5 max-compact:py-1 ${
+                !isPreviewMode
+                  ? 'border-[#1f6a3c] bg-[#2f8f5b] text-white warm:border-[#6B5028] warm:bg-[#6B5028] dark:border-[#EAB952] dark:bg-[#EAB952] dark:text-[#1D1710]'
+                  : 'border-[#cde4d3] bg-white text-[#2b5b3e] hover:border-[#85bf95] warm:border-[#C6A76E] warm:bg-[#FAF1DE] warm:text-[#4D3B26] dark:border-[#395240] dark:bg-[#232D26] dark:text-[#D1DFD4]'
+              }`}
+            >
+              Real ({realUnlockedEntries.length})
+            </button>
           </div>
-        ) : (
-          <div className="mt-4 grid gap-[clamp(16px,3vw,24px)]">
-            {/* Decorations & Visitors */}
-            <div>
-              <h2 className="m-0 font-story text-[clamp(16px,2.2vw,18px)] font-bold text-green-dark">
-                {text.gardenDecorationsTitle}
-              </h2>
-              <p className="mt-0.5 mb-3 text-[clamp(11px,1.6vw,12px)] font-medium text-muted">
-                {text.gardenDecorationsSubtitle}
-              </p>
-              <div className="grid grid-cols-2 gap-[clamp(8px,1.6vw,14px)] lg:grid-cols-3">
-                {GARDEN_DECORATIONS.map((item) => {
-                  const owned = unlockedDecoSet.has(item.id)
-                  const placed = placedSet.has(item.id)
-                  const canAfford = pointsSummary.availablePoints >= item.cost
+        </div>
+      </header>
 
-                  return (
-                    <article
-                      key={item.id}
-                      className="flex min-w-0 flex-col justify-between gap-[clamp(8px,1.5vw,12px)] rounded-[clamp(14px,2vw,16px)] border border-[#dce6f5] bg-card p-[clamp(10px,2vw,16px)] shadow-[0_4px_14px_rgba(32,56,96,0.06)] warm:border-[#C6A76E] dark:border-line"
-                    >
-                      <div className="flex items-start gap-[clamp(8px,1.6vw,12px)] max-compact:flex-col">
-                        <div className="grid size-[clamp(44px,7vw,64px)] shrink-0 place-items-center rounded-[clamp(12px,2vw,16px)] border border-[#e3ecf7] bg-[#f5f9ff] p-1.5 warm:border-[#C6A76E] warm:bg-[#E7D5B4] dark:border-line dark:bg-[#2B2723]">
-                          <GardenDecorationSvg decorationId={item.id} className="size-full" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <h3 className="m-0 font-story text-[clamp(12.5px,1.8vw,15px)] font-bold text-ink">
-                            {getLocalizedText(item.name, language)}
-                          </h3>
-                          <p className="mt-1 mb-0 text-[clamp(11px,1.6vw,12px)] leading-[1.55] text-muted">
-                            {getLocalizedText(item.description, language)}
-                          </p>
-                        </div>
-                      </div>
+      {/* Showpiece Full-Width Storybook Garden Window (16:9 tablet/desktop, seamless 4:3 on phones) */}
+      <div className="relative isolate overflow-hidden rounded-[clamp(18px,3vw,30px)] border border-[#c2e1c9] bg-white shadow-[0_20px_48px_rgba(25,72,44,0.13)] ring-1 ring-white/70 warm:border-[#C6A76E] warm:bg-[#F5EBD6] warm:shadow-[0_18px_42px_rgba(104,84,56,0.18)] warm:ring-[#FAF1DE]/60 dark:border-[#395240] dark:bg-[#1C231E] dark:shadow-[0_22px_50px_rgba(0,0,0,0.45)] dark:ring-white/5">
+        <div className="relative">
+          <GardenScene2D
+            entries={unlockedEntries}
+            interactive
+            selectedRewardId={selectedRewardId}
+            tappedRewardId={tappedRewardId}
+            tapBurstNonce={tapBurstNonce}
+            newlyArrivedRewardId={newlyArrivedRewardId}
+            skySparkle={skySparkle}
+            soilSparkle={soilSparkle}
+            onTapReward={handleTapReward}
+            onTapEmptySoil={handleTapEmptySoil}
+            onTapSky={handleTapSky}
+            language={language}
+            text={text}
+            emptyOverlay={
+              <div className="inline-flex flex-col items-center gap-1 rounded-2xl border border-white/85 bg-white/90 px-[clamp(10px,2.2vw,16px)] py-[clamp(6px,1.4vw,8px)] text-center shadow-[0_8px_22px_rgba(32,94,54,0.15)] backdrop-blur-xs warm:border-[#C6A76E] warm:bg-[#F5EBD6]/94 dark:border-[#3E5D46] dark:bg-[#1E2A22]/92">
+                <SproutIcon className="size-[clamp(16px,2.4vw,20px)] text-[#2f8f5b] dark:text-[#86d29f]" />
+                <span className="text-[clamp(10.5px,1.5vw,13px)] leading-snug font-extrabold text-[#1e4d33] my:leading-[1.55] warm:text-[#3E3226] dark:text-[#F3ECE1]">
+                  {text.gardenEmptyMeadowLabel}
+                </span>
+              </div>
+            }
+          />
+          {/* Subtle inner picture-book vignette along frame edge */}
+          <div
+            className="pointer-events-none absolute inset-0 shadow-[inset_0_0_28px_rgba(24,52,32,0.12)] dark:shadow-[inset_0_0_34px_rgba(0,0,0,0.34)]"
+            aria-hidden="true"
+          />
+        </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line/60 pt-2">
-                        {owned ? (
-                          <>
-                            <span className="inline-flex items-center gap-1 text-[clamp(10px,1.5vw,11px)] font-extrabold text-[#24633c] dark:text-[#A9DFBA]">
-                              <CheckCircleIcon className="size-3.5 shrink-0" />
-                              <span>{text.gardenOwnedLabel}</span>
-                            </span>
-                            <button
-                              type="button"
-                              disabled={busy}
-                              onClick={() => handleToggleDecoration(item.id)}
-                              className={`cursor-pointer rounded-full border px-[clamp(8px,1.6vw,12px)] py-1 text-[clamp(10px,1.5vw,11px)] font-extrabold transition-colors ${
-                                placed
-                                  ? 'border-[#95c7a3] bg-[#eaf8ee] text-[#1f623a] hover:bg-[#dbf2e2] warm:border-[#8BA879] warm:bg-[#C6D8B9] warm:text-[#3E3226] dark:border-[#3A5C44] dark:bg-[#223428] dark:text-[#A9DFBA]'
-                                  : 'border-[#d6e0f0] bg-white text-[#4a5a75] hover:bg-[#f2f6ff] warm:border-[#C6A76E] warm:bg-[#E7D5B4] warm:text-[#3E3226] dark:border-line dark:bg-[#2B2723] dark:text-[#D5C9BA]'
-                              }`}
-                            >
-                              {placed ? text.gardenShowingInYard : text.gardenPlaceInYard}
-                            </button>
-                          </>
-                        ) : (
-                          <>
-                            <span className="inline-flex items-center gap-1 text-[clamp(11px,1.6vw,12px)] font-extrabold text-[#8f5d0f] dark:text-[#F6D78F]">
-                              <StarIcon className="size-3.5 shrink-0" />
-                              <span>{item.cost}</span>
-                            </span>
-                            <button
-                              type="button"
-                              disabled={busy || !canAfford}
-                              onClick={() => handleBuyDecoration(item.id)}
-                              className="cursor-pointer rounded-full border-0 bg-[#315fce] px-[clamp(9px,1.6vw,14px)] py-1 text-[clamp(10.5px,1.5vw,11px)] font-extrabold text-white shadow-[0_2px_0_#224499] transition-[transform,background] hover:-translate-y-px hover:bg-[#264eaf] disabled:cursor-not-allowed disabled:opacity-45 warm:bg-[#DBC282] warm:text-[#3E3226] warm:shadow-[0_2px_0_#B3934E] warm:hover:bg-[#D1B46D] dark:bg-[#EAB952] dark:text-[#1D1710] dark:shadow-[0_2px_0_#A87B22]"
-                            >
-                              {text.gardenBuyAction}
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    </article>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* Extra Seeds for Discovered Plants */}
-            <div>
-              <h2 className="m-0 font-story text-[clamp(16px,2.2vw,18px)] font-bold text-green-dark">
-                {text.gardenExtraSeedsTitle}
-              </h2>
-              <p className="mt-0.5 mb-3 text-[clamp(11px,1.6vw,12px)] font-medium text-muted">
-                {text.gardenExtraSeedsSubtitle}
-              </p>
-              <div className="grid grid-cols-2 gap-[clamp(8px,1.5vw,12px)] lg:grid-cols-3">
-                {GARDEN_PLANTS.filter((plant) => discoveredIds.has(plant.id)).map((plant) => {
-                  const canAfford = pointsSummary.availablePoints >= plant.shopCost
-                  const bagCount = garden.seedBag?.[plant.id] || 0
-                  return (
-                    <div
-                      key={plant.id}
-                      className="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-[clamp(12px,2vw,16px)] border border-[#dce6f5] bg-card px-[clamp(9px,1.8vw,14px)] py-[clamp(8px,1.5vw,12px)] warm:border-[#C6A76E] dark:border-line"
-                    >
-                      <div className="flex min-w-0 items-center gap-[clamp(6px,1.2vw,10px)]">
-                        <SeedPacketSvg plantId={plant.id} className="size-[clamp(28px,4.5vw,40px)] shrink-0" />
-                        <div className="min-w-0">
-                          <strong className="block truncate text-[clamp(11px,1.6vw,12px)] font-extrabold text-ink">
-                            {getLocalizedText(plant.name, language)}
-                          </strong>
-                          <span className="inline-flex items-center gap-1 text-[clamp(10px,1.4vw,11px)] font-bold text-[#8f5d0f] dark:text-[#F6D78F]">
-                            <StarIcon className="size-3 shrink-0" />
-                            <span>{plant.shopCost}</span>
-                            {bagCount > 0 && (
-                              <span className="ml-1 text-muted">· ×{bagCount}</span>
-                            )}
-                          </span>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        disabled={busy || !canAfford}
-                        onClick={() => handleBuyExtraSeed(plant.id)}
-                        className="shrink-0 cursor-pointer rounded-full border-0 bg-[#2a8c4a] px-[clamp(8px,1.5vw,12px)] py-1 text-[clamp(10.5px,1.5vw,11px)] font-extrabold text-white shadow-[0_2px_0_#1e6a37] transition-[transform,background] hover:-translate-y-px hover:bg-[#22743d] disabled:cursor-not-allowed disabled:opacity-45 warm:bg-[#6d9a63] warm:shadow-[0_2px_0_#4c7344] dark:bg-[#6FA684] dark:text-[#142018] dark:shadow-[0_2px_0_#467357]"
-                      >
-                        {text.gardenBuySeedAction}
-                      </button>
-                    </div>
-                  )
-                })}
-              </div>
-            </div>
-
-            {/* Friendly tip on earning more coins */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[clamp(12px,2vw,16px)] border border-[#dce6f5] bg-[#f4f8ff] px-[clamp(12px,2vw,16px)] py-[clamp(9px,1.6vw,12px)] warm:border-[#C6A76E] warm:bg-[#EBDCC0] dark:border-line dark:bg-[#24201C]">
-              <div className="flex items-center gap-2.5 text-xs font-semibold text-ink">
-                <HelpCircleIcon className="size-4 shrink-0 text-[#315fce] warm:text-[#6b4e24] dark:text-[#EAB952]" />
-                <span>{text.gardenHowToEarnTip}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => onNavigate('library')}
-                  className="cursor-pointer rounded-full border border-[#cddaf0] bg-white px-3 py-1 text-xs font-extrabold text-[#2a52b0] hover:bg-[#ebf2ff] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] dark:border-line dark:bg-[#2B2723] dark:text-[#F5D284]"
-                >
-                  {text.readNav}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('quiz')}
-                  className="cursor-pointer rounded-full border border-[#cddaf0] bg-white px-3 py-1 text-xs font-extrabold text-[#2a52b0] hover:bg-[#ebf2ff] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] dark:border-line dark:bg-[#2B2723] dark:text-[#F5D284]"
-                >
-                  {text.quizNav}
-                </button>
-              </div>
-            </div>
+        {/* Seamless Integrated Pip Companion & Plant Curiosity Footer */}
+        <div
+          className="flex min-h-[86px] items-start gap-[clamp(10px,2vw,14px)] border-t border-[#d8ecdd] bg-gradient-to-r from-[#f7fcf8] via-[#ffffff] to-[#f4fbf6] px-[clamp(12px,2.4vw,22px)] py-[clamp(11px,1.8vw,16px)] tablet:items-center warm:border-[#D4BA87] warm:bg-none warm:bg-[#F4E9D2] dark:border-[#304436] dark:bg-none dark:bg-[#1E2520] max-compact:min-h-[76px]"
+          role="status"
+          aria-live="polite"
+        >
+          <div className="relative grid size-[clamp(44px,6.8vw,60px)] shrink-0 place-items-center rounded-[clamp(12px,2vw,16px)] border border-[#cde6d4] bg-[#edf9f0] p-1 shadow-[0_3px_10px_rgba(32,94,54,0.08)] warm:border-[#C6A76E] warm:bg-[#FAF1DE] dark:border-[#3A5441] dark:bg-[#172019]">
+            <FoxMascot
+              pose={
+                activeCompletedCount === 0
+                  ? 'gardening'
+                  : newlyArrivedRewardId && selectedEntry?.reward?.id === newlyArrivedRewardId
+                    ? 'celebrating'
+                    : 'curious'
+              }
+              className="size-full"
+              loading="eager"
+            />
+            {selectedEntry && (
+              <span
+                className="absolute -right-1.5 -bottom-1.5 grid size-[clamp(20px,3vw,24px)] place-items-center rounded-full border border-[#bfe1c8] bg-white p-0.5 shadow-sm warm:border-[#C6A76E] warm:bg-[#FAF1DE] dark:border-[#3E5C46] dark:bg-[#1A251D]"
+                aria-hidden="true"
+              >
+                <GardenRewardVisual reward={selectedEntry.reward} className="size-full" />
+              </span>
+            )}
           </div>
-        )}
+
+          <div className="min-w-0 flex-1">
+            <div className="mb-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span className="text-[10.5px] font-extrabold tracking-wide text-[#1f6a3c] uppercase warm:text-[#6B5028] dark:text-[#EAB952]">
+                {text.companionName}
+              </span>
+              {selectedEntry ? (
+                <>
+                  <span className="rounded-full bg-[#e3f6e8] px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-[#1f6a3c] uppercase warm:bg-[#C6D8B9] warm:text-[#2F3E28] dark:bg-[#253A2B] dark:text-[#A9DFBA]">
+                    {text.gardenLearningNumber.replace(
+                      '{number}',
+                      String(selectedEntry.learningNumber),
+                    )}
+                  </span>
+                  <strong className="font-story text-[clamp(13.5px,1.9vw,16.5px)] font-extrabold text-ink my:leading-[1.45]">
+                    {getLocalizedGardenText(selectedEntry.reward.name, language)}
+                  </strong>
+                  {selectedEntry.story && (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#496d57] warm:text-[#6B5A45] dark:text-[#B9AEA0]">
+                      <CheckCircleIcon className="size-3.5 shrink-0 text-[#2f8f5b] dark:text-[#78c994]" />
+                      <span>
+                        {(selectedEntry.activityType === 'quiz'
+                          ? text.gardenEarnedFromQuiz
+                          : text.gardenEarnedFromRead
+                        ).replace('{story}', getStoryTitle(selectedEntry.story, language))}
+                      </span>
+                    </span>
+                  )}
+                </>
+              ) : (
+                <span className="rounded-full bg-[#e3f6e8] px-2 py-0.5 text-[10px] font-extrabold text-[#1f6a3c] warm:bg-[#C6D8B9] warm:text-[#2F3E28] dark:bg-[#253A2B] dark:text-[#A9DFBA]">
+                  {text.companionGardenCuriosityBadge}
+                </span>
+              )}
+            </div>
+            <p className="m-0 text-[clamp(12px,1.7vw,14.5px)] leading-relaxed font-semibold text-[#233d2d] my:leading-[1.75] warm:text-[#3E3226] dark:text-[#F3ECE1]">
+              “{gardenMessage || (unlockedEntries.length > 0 ? text.gardenTapToExplore : text.gardenEmptyHint)}”
+            </p>
+          </div>
+        </div>
       </div>
+
+      {/* Open-Choice Grow Your Garden Action Strip (Any Story or Quiz, Any Order) */}
+      <div className="mt-[clamp(14px,2.4vw,20px)] flex flex-col gap-3.5 rounded-[clamp(18px,3vw,24px)] border border-[#d6e4f2] bg-gradient-to-r from-[#f8fbff] via-[#ffffff] to-[#f4faf6] px-[clamp(14px,2.6vw,24px)] py-[clamp(13px,2vw,18px)] shadow-[0_8px_24px_rgba(32,54,84,0.06)] tablet:flex-row tablet:items-center tablet:justify-between tablet:gap-4 warm:border-[#C6A76E] warm:bg-none warm:bg-[#F2E6CE] dark:border-line dark:bg-none dark:bg-[#221F1C]">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-1.5 tablet:gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-wide text-[#2b58b8] uppercase warm:text-[#6B5028] dark:text-[#EAB952]">
+              <SparklesIcon className="size-3.5 shrink-0" />
+              <span>{text.gardenNextLearningTitle}</span>
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#e6f7ec] px-[clamp(8px,1.4vw,10px)] py-0.5 text-[clamp(10px,1.3vw,11px)] font-extrabold text-[#1f6a3c] warm:bg-[#C6D8B9] warm:text-[#2F3E28] dark:bg-[#223528] dark:text-[#A9DFBA]">
+              <BookOpenIcon className="size-3 shrink-0" />
+              <span>
+                {text.gardenStoriesProgressPill
+                  .replace('{count}', String(completedReadsCount))
+                  .replace('{total}', String(TOTAL_BUILT_IN_STORIES))}
+              </span>
+            </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#ece8ff] px-[clamp(8px,1.4vw,10px)] py-0.5 text-[clamp(10px,1.3vw,11px)] font-extrabold text-[#4c34a6] warm:bg-[#E7D5B4] warm:text-[#5B4631] dark:bg-[#332B1D] dark:text-[#F5D284]">
+              <HelpCircleIcon className="size-3 shrink-0" />
+              <span>
+                {text.gardenQuizzesProgressPill
+                  .replace('{count}', String(completedQuizzesCount))
+                  .replace('{total}', String(TOTAL_STORY_QUIZZES))}
+              </span>
+            </span>
+          </div>
+          <h2 className="mt-1.5 mb-0.5 font-story text-[clamp(15.5px,2.2vw,20px)] font-extrabold text-ink my:leading-[1.5]">
+            {allGardenStagesUnlocked ? text.gardenAllAvailableDoneTitle : text.gardenOpenChoiceTitle}
+          </h2>
+          <p className="m-0 text-[clamp(11.5px,1.5vw,13px)] leading-relaxed font-semibold text-muted my:leading-[1.7]">
+            {allGardenStagesUnlocked ? text.gardenAllAvailableDoneBody : text.gardenOpenChoiceBody}
+          </p>
+        </div>
+
+        <div className="grid shrink-0 grid-cols-2 gap-2.5 tablet:flex tablet:items-center max-[350px]:grid-cols-1">
+          <button
+            type="button"
+            onClick={() => onNavigate?.('library')}
+            className="inline-flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border-0 bg-[#2f8f5b] px-[clamp(12px,2.2vw,20px)] py-2 text-center text-[clamp(11.5px,1.6vw,12.5px)] leading-tight font-extrabold text-white shadow-[0_3px_0_#206941,0_8px_18px_rgba(47,143,91,0.22)] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#277b4d] active:translate-y-0.5 tablet:w-auto tablet:whitespace-nowrap warm:bg-[#3A7D56] warm:shadow-[0_3px_0_#26563B] dark:bg-[#4B9B6C] dark:text-[#0F1B14] dark:shadow-[0_3px_0_#2A6141]"
+          >
+            <BookOpenIcon className="size-4 shrink-0" />
+            <span>{text.browseLibrary}</span>
+            <ArrowRightIcon className="size-3.5 shrink-0" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate?.('quiz')}
+            className="inline-flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border-0 bg-[#315fce] px-[clamp(12px,2.2vw,20px)] py-2 text-center text-[clamp(11.5px,1.6vw,12.5px)] leading-tight font-extrabold text-white shadow-[0_3px_0_#224499,0_8px_18px_rgba(49,95,206,0.22)] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#264eaf] active:translate-y-0.5 tablet:w-auto tablet:whitespace-nowrap warm:bg-[#DBC282] warm:text-[#3E3226] warm:shadow-[0_3px_0_#B3934E] dark:bg-[#EAB952] dark:text-[#1D1710] dark:shadow-[0_3px_0_#A87B22]"
+          >
+            <HelpCircleIcon className="size-4 shrink-0" />
+            <span>{text.gardenTakeQuizCta}</span>
+            <ArrowRightIcon className="size-3.5 shrink-0" />
+          </button>
+        </div>
+      </div>
+
+      {/* Elevated Learning Journey Timeline */}
+      <section
+        className="mt-[clamp(14px,2.4vw,20px)] rounded-[clamp(18px,3vw,28px)] border border-[#d4e7d8] bg-card p-[clamp(14px,2.6vw,24px)] shadow-[0_10px_28px_rgba(32,94,54,0.06)] warm:border-[#C6A76E] warm:bg-[#F2E6CE] dark:border-[#344739] dark:bg-[#20241F]"
+        aria-labelledby="learning-journey-heading"
+      >
+        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2.5 max-compact:mb-3">
+          <div className="min-w-0">
+            <h2
+              id="learning-journey-heading"
+              className="m-0 font-story text-[clamp(17px,2.6vw,23px)] font-extrabold text-ink my:leading-[1.5]"
+            >
+              {text.gardenJourneyTitle}
+            </h2>
+            <p className="mt-0.5 mb-0 text-[clamp(11.5px,1.5vw,12.5px)] font-semibold text-muted my:leading-[1.65]">
+              {text.gardenJourneySubtitle}
+            </p>
+          </div>
+          <span className="shrink-0 rounded-full bg-[#eaf8ee] px-3 py-1 text-[clamp(11px,1.5vw,12px)] font-extrabold text-[#1f6a3c] warm:bg-[#C6D8B9] warm:text-[#2F3E28] dark:bg-[#24362A] dark:text-[#A9DFBA]">
+            {text.gardenJourneyProgress
+              .replace('{count}', String(activeCompletedCount))
+              .replace('{total}', String(totalConfiguredRewards))}
+          </span>
+        </div>
+
+        {/* Continuous Growth Progress Bar */}
+        <div
+          className="mb-4 h-2 w-full overflow-hidden rounded-full bg-[#e6f3ea] warm:bg-[#DFCA9E] dark:bg-[#29352C] max-compact:mb-3"
+          aria-hidden="true"
+        >
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-[#78c982] via-[#3fa062] to-[#287d4b] transition-[width] duration-500 warm:from-[#9EB887] warm:via-[#6E925B] warm:to-[#4B6F46] dark:from-[#5D9972] dark:via-[#7FB98E] dark:to-[#EAB952]"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+
+        <div className="grid grid-cols-5 gap-[clamp(8px,1.5vw,12px)] max-tablet:grid-cols-3 max-compact:grid-cols-2">
+          {GARDEN_REWARD_PROGRESSION.map((reward) => {
+            const unlockedItem = unlockedMap.get(reward.id) || null
+            const isUnlocked = Boolean(unlockedItem)
+            const isSelected = selectedRewardId === reward.id
+            const story = unlockedItem?.story || null
+
+            if (isUnlocked) {
+              return (
+                <button
+                  key={reward.id}
+                  type="button"
+                  onClick={() => handleTapReward(unlockedItem, { fromTimeline: true })}
+                  aria-pressed={isSelected}
+                  className={`group relative flex min-w-0 cursor-pointer flex-col items-center rounded-[clamp(14px,2vw,16px)] border p-[clamp(10px,1.8vw,12px)] text-center transition-[transform,border-color,background,box-shadow] duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+                    isSelected
+                      ? 'border-[#2f8f5b] bg-gradient-to-b from-[#edfbf1] to-[#e1f6e8] shadow-[0_6px_16px_rgba(47,143,91,0.16)] ring-2 ring-[#2f8f5b]/25 warm:border-[#6B8B5C] warm:bg-none warm:bg-[#CEDEB9] warm:ring-[#6B8B5C]/25 dark:border-[#EAB952] dark:bg-none dark:bg-[#293227] dark:ring-[#EAB952]/30'
+                      : 'border-[#d3e8d7] bg-[#fafdfb] hover:border-[#94cc9f] hover:bg-white warm:border-[#C6A76E] warm:bg-[#FAF1DE] warm:hover:bg-[#FFF7E6] dark:border-[#344A3A] dark:bg-[#19201B] dark:hover:border-[#4D6E56]'
+                  }`}
+                >
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[clamp(9.5px,1.3vw,10px)] font-extrabold tracking-wide uppercase ${
+                      isSelected
+                        ? 'bg-[#2f8f5b] text-white warm:bg-[#4F6F45] dark:bg-[#EAB952] dark:text-[#1D1710]'
+                        : 'bg-[#e7f6ec] text-[#2c7246] warm:bg-[#E7D5B4] warm:text-[#6B5028] dark:bg-[#233428] dark:text-[#A9DFBA]'
+                    }`}
+                  >
+                    {text.gardenLearningNumber.replace('{number}', String(reward.learningNumber))}
+                  </span>
+                  <div className="my-[clamp(6px,1.2vw,8px)] size-[clamp(48px,8vw,60px)] transition-transform duration-200 group-hover:scale-106">
+                    <GardenRewardVisual reward={reward} className="size-full" />
+                  </div>
+                  <strong className="font-story text-[clamp(11.5px,1.6vw,12.5px)] font-extrabold text-ink my:leading-[1.45]">
+                    {getLocalizedGardenText(reward.name, language)}
+                  </strong>
+                  {story && (
+                    <span className="mt-0.5 inline-flex max-w-full items-center gap-1 text-[clamp(9.5px,1.3vw,10.5px)] font-semibold text-muted">
+                      {unlockedItem.activityType === 'quiz' ? (
+                        <HelpCircleIcon className="size-3 shrink-0 text-[#4c34a6] warm:text-[#6B5028] dark:text-[#EAB952]" />
+                      ) : (
+                        <BookOpenIcon className="size-3 shrink-0 text-[#2f8f5b] warm:text-[#4F6F45] dark:text-[#86d29f]" />
+                      )}
+                      <span className="truncate">{getStoryTitle(story, language)}</span>
+                    </span>
+                  )}
+                </button>
+              )
+            }
+
+            // Locked milestone: NEVER reveal what plant/reward comes before learning is completed!
+            return (
+              <button
+                key={reward.id}
+                type="button"
+                onClick={handleTapLockedMilestone}
+                className="flex min-w-0 cursor-pointer flex-col items-center justify-center rounded-[clamp(14px,2vw,16px)] border border-dashed border-[#c7d9cc] bg-[#f4f8f5]/70 p-[clamp(10px,1.8vw,12px)] text-center opacity-85 transition-colors hover:border-[#9ec4a8] hover:bg-[#edf6ef] warm:border-[#C6A76E]/75 warm:bg-[#E7D5B4]/55 dark:border-[#3A473E] dark:bg-[#191D1A]/80"
+              >
+                <span className="text-[clamp(9.5px,1.3vw,10px)] font-extrabold tracking-wide text-muted uppercase">
+                  {text.gardenLearningNumber.replace('{number}', String(reward.learningNumber))}
+                </span>
+                <div
+                  className="my-[clamp(6px,1.2vw,8px)] grid size-[clamp(44px,7.5vw,56px)] place-items-center rounded-full border border-dashed border-[#b6ccb9] bg-white/75 font-story text-[clamp(20px,3vw,24px)] font-extrabold text-[#7d9c85] warm:border-[#B3934E]/60 warm:bg-[#F2E6CE]/70 warm:text-[#8C7453] dark:border-[#3E5043] dark:bg-[#232A25] dark:text-[#7E9484]"
+                  aria-hidden="true"
+                >
+                  ?
+                </div>
+                <strong className="font-story text-[clamp(11.5px,1.6vw,12.5px)] font-extrabold text-muted my:leading-[1.45]">
+                  {text.gardenMysteryReward}
+                </strong>
+                <span className="mt-0.5 text-[clamp(9.5px,1.3vw,10px)] leading-snug font-semibold text-muted/85 my:leading-[1.5]">
+                  {text.gardenCompleteToReveal}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      </section>
     </section>
   )
 }

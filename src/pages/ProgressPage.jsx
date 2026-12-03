@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import BackButton from '../components/BackButton.jsx'
+import CompanionBanner from '../components/CompanionBanner.jsx'
 import EmptyPage from '../components/EmptyPage.jsx'
-import OwlMascot from '../components/OwlMascot.jsx'
 import PageLoader from '../components/PageLoader.jsx'
 import { ClockBookIcon, HeartIcon } from '../components/Icons.jsx'
 import ReadingProgressCard from '../components/ReadingProgressCard.jsx'
@@ -69,6 +69,36 @@ export default function ProgressPage({
       .filter(Boolean)
   }, [allLibraryStories, favoriteEntries, userStories])
 
+  const completedReadingCount = useMemo(
+    () => records.filter(({ record }) => record.completed).length,
+    [records],
+  )
+  const unfinishedReadingCount = records.length - completedReadingCount
+
+  const progressCompanion = useMemo(() => {
+    if (activeTab === 'favorites') {
+      if (favoriteStories.length === 0) return null
+      return {
+        pose: 'celebrating',
+        tone: 'warm',
+        message: text.companionProgressFavorites.replace('{count}', String(favoriteStories.length)),
+      }
+    }
+    if (records.length === 0) return null
+    if (completedReadingCount > 0 && unfinishedReadingCount === 0) {
+      return {
+        pose: 'celebrating',
+        tone: 'celebrate',
+        message: text.companionProgressCompleted.replace('{completed}', String(completedReadingCount)),
+      }
+    }
+    return {
+      pose: 'encouraging',
+      tone: 'warm',
+      message: text.companionProgressContinue.replace('{count}', String(records.length)),
+    }
+  }, [activeTab, completedReadingCount, favoriteStories.length, records.length, text, unfinishedReadingCount])
+
   const tabClasses = (selected) =>
     `inline-flex min-h-[clamp(36px,5.6vw,48px)] cursor-pointer items-center justify-center gap-[clamp(5px,1vw,8px)] whitespace-nowrap rounded-[clamp(12px,2vw,16px)] border-2 px-[clamp(10px,2.2vw,20px)] py-[clamp(6px,1.2vw,10px)] text-[clamp(11.5px,1.8vw,14px)] font-extrabold transition-[transform,background,border-color,color,box-shadow] duration-150 active:scale-[0.98] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${
       selected
@@ -88,21 +118,14 @@ export default function ProgressPage({
       {onBack && <BackButton label={text.back} onClick={onBack} className="mb-4" />}
 
       <div className="mb-5 flex flex-wrap items-end justify-between gap-[clamp(10px,2vw,16px)]">
-        <div className="flex items-center gap-4 max-compact:gap-3">
-          <OwlMascot
-            pose={activeTab === 'favorites' ? 'celebrating' : 'reading'}
-            className="size-20 max-compact:size-14"
-            loading="eager"
-          />
-          <div className="min-w-0">
-            <span className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#577065] warm:text-[#73624E] dark:text-[#EAB952]">
-              {text.brand}
-            </span>
-            <h1 className="mt-[6px] mb-1 font-story text-[clamp(26px,3vw,36px)] font-medium leading-[1.2] tracking-[-0.035em] text-green-dark my:mb-2 my:leading-[1.58] my:tracking-normal max-compact:text-[28px]">
-              {text.progressTitle}
-            </h1>
-            <p className="m-0 text-[13px] text-muted my:leading-[1.75] max-compact:text-xs">{text.progressText}</p>
-          </div>
+        <div className="min-w-0">
+          <span className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#577065] warm:text-[#73624E] dark:text-[#EAB952]">
+            {text.brand}
+          </span>
+          <h1 className="mt-[6px] mb-1 font-story text-[clamp(26px,3vw,36px)] font-medium leading-[1.2] tracking-[-0.035em] text-green-dark my:mb-2 my:leading-[1.58] my:tracking-normal max-compact:text-[28px]">
+            {text.progressTitle}
+          </h1>
+          <p className="m-0 text-[13px] text-muted my:leading-[1.75] max-compact:text-xs">{text.progressText}</p>
         </div>
 
         <div
@@ -135,6 +158,17 @@ export default function ProgressPage({
           </button>
         </div>
       </div>
+
+      {status === 'ready' && progressCompanion && (
+        <CompanionBanner
+          pose={progressCompanion.pose}
+          name={text.companionName}
+          message={progressCompanion.message}
+          tone={progressCompanion.tone}
+          compact
+          className="mb-5"
+        />
+      )}
 
       {status === 'loading' ? (
         <PageLoader label={text.progressLoading} compact />

@@ -1,13 +1,13 @@
 import { primaryButtonClasses } from './buttonClasses.js'
 import { ArrowRightIcon, SparklesIcon } from './Icons.jsx'
-import OwlMascot from './OwlMascot.jsx'
+import FoxMascot from './FoxMascot.jsx'
 
 export default function EmptyPage({ icon, mascotPose, brand, title, body, note, actionLabel, onAction }) {
   return (
     <section className="mx-auto grid min-h-[430px] max-w-[600px] content-center justify-items-start rounded-[25px] bg-[#e9eee1] p-10 warm:border warm:border-[#C6A76E] warm:bg-[#F2E6CE] max-compact:min-h-[360px] max-compact:p-[27px] dark:border dark:border-line dark:bg-card">
       {mascotPose ? (
         <div className="mb-4 flex items-center gap-3.5">
-          <OwlMascot pose={mascotPose} className="size-24 max-compact:size-20" />
+          <FoxMascot pose={mascotPose} className="size-24 max-compact:size-20" />
           {icon && (
             <div className="grid size-12 place-items-center rounded-2xl bg-green text-white warm:bg-[#DBC282] warm:text-[#3E3226] dark:bg-[#EAB952] dark:text-[#1D1710]" aria-hidden="true">
               {icon}

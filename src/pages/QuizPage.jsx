@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react'
 import BackButton from '../components/BackButton.jsx'
-import OwlMascot from '../components/OwlMascot.jsx'
+import CompanionBanner from '../components/CompanionBanner.jsx'
 import ScrollReveal from '../components/ScrollReveal.jsx'
-import { ArrowRightIcon, CheckCircleIcon, HelpCircleIcon } from '../components/Icons.jsx'
+import { ArrowRightIcon, CheckCircleIcon, HelpCircleIcon, SproutIcon } from '../components/Icons.jsx'
 import { getStoryArtClass } from '../components/storyArtClasses.js'
 import { getStoryCategory, stories } from '../data/stories.js'
 import { getStoryChallenge } from '../data/storyChallenges/index.js'
+import { useGardenSummary } from '../lib/useGardenSummary.js'
 import { getQuizCardStatus, QUIZ_PROGRESS_UPDATED_EVENT } from '../lib/quizProgress.js'
 import { getStoryDescription, getStoryTitle } from '../lib/storyContent.js'
 
 export default function QuizPage({ text, language, onStartQuiz, onBack }) {
   const [, setProgressVersion] = useState(0)
+  const { completedStoryQuizzes } = useGardenSummary({ syncFromLocalHistory: true })
 
   useEffect(() => {
     const refresh = () => setProgressVersion((current) => current + 1)
@@ -32,20 +34,26 @@ export default function QuizPage({ text, language, onStartQuiz, onBack }) {
   return (
     <section className="pt-2">
       {onBack && <BackButton label={text.back} onClick={onBack} className="mb-4" />}
-      <div className="mb-6 flex items-center gap-4 max-compact:gap-3">
-        <OwlMascot pose="thinking" className="size-20 max-compact:size-14" />
-        <div className="min-w-0">
-          <span className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#315fce] warm:text-[#73624E] dark:text-[#EAB952]">
-            {text.brand}
-          </span>
-          <h1 className="mt-1.5 mb-1 font-story text-[clamp(28px,3.2vw,38px)] font-bold leading-[1.15] tracking-[-0.03em] text-green-dark my:mb-2 my:leading-[1.58] my:tracking-normal max-compact:text-[26px]">
-            {text.quizPageTitle}
-          </h1>
-          <p className="m-0 max-w-[580px] text-sm text-muted my:leading-[1.75] max-compact:text-xs">
-            {text.quizPageSub}
-          </p>
-        </div>
+      <div className="mb-4">
+        <span className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#315fce] warm:text-[#73624E] dark:text-[#EAB952]">
+          {text.brand}
+        </span>
+        <h1 className="mt-1.5 mb-1 font-story text-[clamp(28px,3.2vw,38px)] font-bold leading-[1.15] tracking-[-0.03em] text-green-dark my:mb-2 my:leading-[1.58] my:tracking-normal max-compact:text-[26px]">
+          {text.quizPageTitle}
+        </h1>
+        <p className="m-0 max-w-[580px] text-sm text-muted my:leading-[1.75] max-compact:text-xs">
+          {text.quizPageSub}
+        </p>
       </div>
+
+      <CompanionBanner
+        pose="encouraging"
+        name={text.companionName}
+        message={text.companionQuizIntro}
+        tone="warm"
+        compact
+        className="mb-6"
+      />
 
       <div className="grid grid-cols-4 gap-[clamp(10px,1.8vw,16px)] max-wide:grid-cols-3 max-tablet:grid-cols-2">
         {quizStories.map(({ story, questions }, index) => {
@@ -95,12 +103,17 @@ export default function QuizPage({ text, language, onStartQuiz, onBack }) {
                       <HelpCircleIcon className="size-3.5 shrink-0" />
                       {text.quizQuestionCount.replace('{count}', String(questions.length))}
                     </span>
-                    {quizStatus.status === 'completed' && (
+                    {completedStoryQuizzes.includes(story.id) ? (
+                      <span className="inline-flex w-fit items-center gap-1 rounded-full bg-[#e3f6ea] px-[clamp(7px,1.4vw,10px)] py-1 text-[clamp(9.5px,1.4vw,11px)] font-extrabold leading-none text-[#1e7545] warm:bg-[#C6D8B9] warm:text-[#2a4a2a] dark:bg-[#203428] dark:text-[#88d7a8]">
+                        <SproutIcon className="size-3.5 shrink-0" />
+                        {text.quizLearningEarnedBadge}
+                      </span>
+                    ) : quizStatus.status === 'completed' ? (
                       <span className="inline-flex w-fit items-center gap-1 rounded-full bg-[#e3f6ea] px-[clamp(7px,1.4vw,10px)] py-1 text-[clamp(9.5px,1.4vw,11px)] font-extrabold leading-none text-[#1e7545] warm:bg-[#C6D8B9] warm:text-[#2a4a2a] dark:bg-[#203428] dark:text-[#88d7a8]">
                         <CheckCircleIcon className="size-3.5 shrink-0" />
                         {text.quizCompletedBadge}
                       </span>
-                    )}
+                    ) : null}
                     {quizStatus.status === 'in_progress' && (
                       <span className="inline-flex w-fit items-center gap-1 rounded-full bg-[#fff1d5] px-[clamp(7px,1.4vw,10px)] py-1 text-[clamp(9.5px,1.4vw,11px)] font-extrabold leading-none text-[#8a5b10] warm:bg-[#DFCA9E] warm:text-[#3E3226] dark:bg-[#352C1B] dark:text-[#F5D284]">
                         {text.quizProgressBadge

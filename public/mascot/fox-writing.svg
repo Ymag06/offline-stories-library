@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <defs>
+    <radialGradient id="foxFurW" cx="48%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#F59652"/>
+      <stop offset="58%" stop-color="#DD6B2C"/>
+      <stop offset="100%" stop-color="#AD4618"/>
+    </radialGradient>
+    <linearGradient id="foxTailW" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#EE8542"/>
+      <stop offset="100%" stop-color="#B94E1C"/>
+    </linearGradient>
+    <radialGradient id="foxCreamW" cx="50%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#FFFDF7"/>
+      <stop offset="72%" stop-color="#F6E6CC"/>
+      <stop offset="100%" stop-color="#E7CFA8"/>
+    </radialGradient>
+    <linearGradient id="foxGoldW" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE48A"/>
+      <stop offset="50%" stop-color="#DFA030"/>
+      <stop offset="100%" stop-color="#9E6814"/>
+    </linearGradient>
+    <linearGradient id="pencilBodyW" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFD966"/>
+      <stop offset="100%" stop-color="#EAA124"/>
+    </linearGradient>
+    <radialGradient id="foxCheekW" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F28C7E" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#F28C7E" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Inspiration sparkles near pencil -->
+  <g fill="#F8C43A" stroke="#5C3D28" stroke-width="1.8" stroke-linejoin="round">
+    <path d="M206 70 L209 78 L217 81 L209 84 L206 92 L203 84 L195 81 L203 78 Z"/>
+    <circle cx="194" cy="58" r="3.5" fill="#9BD1F2"/>
+    <circle cx="214" cy="101" r="2.8" fill="#F49B8C"/>
+  </g>
+
+  <!-- Fluffy sweeping tail on left to balance notebook and pencil -->
+  <path d="M74 185 C34 190 10 158 20 122 C27 98 52 100 62 122 C69 137 70 157 82 168 Z" fill="url(#foxTailW)" stroke="#5C3D28" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M46 105 C32 102 21 112 20 126 C19 135 23 143 28 148 C33 140 39 144 43 135 C49 138 53 130 54 122 C53 115 50 109 46 105 Z" fill="url(#foxCreamW)" stroke="#5C3D28" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Seated paws -->
+  <ellipse cx="86" cy="201" rx="14" ry="9" fill="#5D3A26" stroke="#422617" stroke-width="3"/>
+  <ellipse cx="140" cy="201" rx="14" ry="9" fill="#5D3A26" stroke="#422617" stroke-width="3"/>
+
+  <!-- Cozy seated body -->
+  <path d="M113 126 C149 126 163 152 161 183 C159 198 142 204 113 204 C84 204 67 198 65 183 C63 152 77 126 113 126 Z" fill="url(#foxFurW)" stroke="#5C3D28" stroke-width="3.4"/>
+  <!-- Fluffy cream chest ruff -->
+  <path d="M87 134 Q99 128 113 132 Q127 128 139 134 C143 154 133 176 113 180 C93 176 83 154 87 134 Z" fill="url(#foxCreamW)"/>
+
+  <!-- Left & Right Fox Ears -->
+  <path d="M67 78 L57 26 C56 21 62 19 66 22 L99 52 Z" fill="url(#foxFurW)" stroke="#5C3D28" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M61 46 L57 26 C56 21 62 19 66 22 L76 32 C71 37 66 42 61 46 Z" fill="#5A3623"/>
+  <path d="M71 68 L66 39 L88 55 Z" fill="url(#foxCreamW)"/>
+
+  <path d="M159 78 L169 26 C170 21 164 19 160 22 L127 52 Z" fill="url(#foxFurW)" stroke="#5C3D28" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M165 46 L169 26 C170 21 164 19 160 22 L150 32 C155 37 160 42 165 46 Z" fill="#5A3623"/>
+  <path d="M155 68 L160 39 L138 55 Z" fill="url(#foxCreamW)"/>
+
+  <!-- Fox head -->
+  <path d="M113 48 C143 48 163 68 165 94 C171 99 171 106 163 111 C153 125 133 134 113 134 C93 134 73 125 63 111 C55 106 55 99 61 94 C63 68 83 48 113 48 Z" fill="url(#foxFurW)" stroke="#5C3D28" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M106 49 C109 41 115 41 116 48 C119 43 124 44 124 50" fill="#F2934E" stroke="#5C3D28" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Cream fox cheeks & muzzle -->
+  <path d="M62 101 C76 96 95 101 113 112 C131 101 150 96 164 101 C165 106 163 111 159 115 C147 128 130 134 113 134 C96 134 79 128 67 115 C63 111 61 106 62 101 Z" fill="url(#foxCreamW)"/>
+  <ellipse cx="113" cy="113" rx="18" ry="13" fill="url(#foxCreamW)"/>
+
+  <!-- Rosy cheeks -->
+  <ellipse cx="76" cy="111" rx="11" ry="7" fill="url(#foxCheekW)"/>
+  <ellipse cx="150" cy="111" rx="11" ry="7" fill="url(#foxCheekW)"/>
+
+  <!-- Eager eyes looking slightly toward the notebook & pencil -->
+  <g>
+    <circle cx="93" cy="91" r="9.5" fill="#2D1D14"/>
+    <path d="M86.5 95 A7.5 7.5 0 0 0 99.5 95" fill="#9A5C2D" opacity="0.6"/>
+    <circle cx="90" cy="87.5" r="3.4" fill="#FFFFFF"/>
+    <circle cx="96" cy="93.5" r="1.5" fill="#FFFFFF" opacity="0.85"/>
+
+    <circle cx="137" cy="91" r="9.5" fill="#2D1D14"/>
+    <path d="M130.5 95 A7.5 7.5 0 0 0 143.5 95" fill="#9A5C2D" opacity="0.6"/>
+    <circle cx="134" cy="87.5" r="3.4" fill="#FFFFFF"/>
+    <circle cx="140" cy="93.5" r="1.5" fill="#FFFFFF" opacity="0.85"/>
+  </g>
+
+  <!-- Button nose & eager smile -->
+  <ellipse cx="113" cy="108" rx="6.8" ry="5" fill="#3B2317"/>
+  <ellipse cx="111" cy="106.5" rx="2.2" ry="1.1" fill="#8C6755" opacity="0.7"/>
+  <path d="M104 117 Q109 122 113 117 Q117 122 122 117" stroke="#5C3D28" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Signature round gold-rimmed reading glasses -->
+  <g>
+    <circle cx="91" cy="91" r="18" fill="#FFFFFF" fill-opacity="0.22"/>
+    <circle cx="135" cy="91" r="18" fill="#FFFFFF" fill-opacity="0.22"/>
+    <path d="M81 81 L88 76 M80 88 L93 78" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+    <path d="M125 81 L132 76 M124 88 L137 78" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+    <path d="M73 89 L63 85 M153 89 L163 85" stroke="#9E6814" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="91" cy="91" r="18" stroke="#5C3D28" stroke-width="5.2"/>
+    <circle cx="135" cy="91" r="18" stroke="#5C3D28" stroke-width="5.2"/>
+    <circle cx="91" cy="91" r="18" stroke="url(#foxGoldW)" stroke-width="3.2"/>
+    <circle cx="135" cy="91" r="18" stroke="url(#foxGoldW)" stroke-width="3.2"/>
+    <path d="M109 90 Q113 86 117 90" stroke="#5C3D28" stroke-width="4.6" stroke-linecap="round"/>
+    <path d="M109 90 Q113 86 117 90" stroke="url(#foxGoldW)" stroke-width="2.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- Cozy green spiral notebook cradled on the left -->
+  <g transform="rotate(-10 88 170)">
+    <rect x="52" y="142" width="66" height="54" rx="8" fill="#88C498" stroke="#5C3D28" stroke-width="3.2"/>
+    <rect x="59" y="147" width="53" height="44" rx="5" fill="#FFFDF6" stroke="#5C3D28" stroke-width="2.4"/>
+    <g stroke="#C7B69B" stroke-width="2.2" stroke-linecap="round">
+      <path d="M68 158 H102"/>
+      <path d="M68 168 H104"/>
+      <path d="M68 178 H94"/>
+    </g>
+    <g stroke="#5C3D28" stroke-width="2.4" stroke-linecap="round">
+      <path d="M49 152 H57 M49 164 H57 M49 176 H57 M49 187 H57"/>
+    </g>
+  </g>
+
+  <!-- Left paw cradling notebook -->
+  <path d="M54 150 C44 156 45 172 57 176 C65 178 72 170 69 162 C66 155 61 151 54 150 Z" fill="#5D3A26" stroke="#422617" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Wooden yellow pencil held by right paw -->
+  <g transform="rotate(34 166 134)">
+    <rect x="160" y="74" width="14" height="14" rx="4" fill="#F49A9A" stroke="#5C3D28" stroke-width="2.8"/>
+    <rect x="160" y="85" width="14" height="8" fill="#E3E6EB" stroke="#5C3D28" stroke-width="2.6"/>
+    <rect x="160" y="93" width="14" height="62" fill="url(#pencilBodyW)" stroke="#5C3D28" stroke-width="2.8"/>
+    <path d="M160 155 L167 173 L174 155 Z" fill="#F6DFB8" stroke="#5C3D28" stroke-width="2.8" stroke-linejoin="round"/>
+    <path d="M164.5 166 L167 173 L169.5 166 Z" fill="#463529"/>
+  </g>
+
+  <!-- Right arm & paw holding pencil -->
+  <path d="M156 134 C172 132 186 140 183 153 C180 163 166 164 157 158" fill="url(#foxFurW)" stroke="#5C3D28" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="164" cy="148" rx="11.5" ry="9.5" transform="rotate(-18 164 148)" fill="#5D3A26" stroke="#422617" stroke-width="3"/>
+</svg>

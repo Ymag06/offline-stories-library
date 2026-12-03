@@ -1,5 +1,6 @@
 -- Offline Digital Story Library — Supabase PostgreSQL Schema & Row Level Security
--- Paste and run this entire script in your Supabase Dashboard -> SQL Editor.
+-- Paste and run this entire script in your Supabase Dashboard -> SQL Editor
+-- (or apply via Supabase MCP).
 -- Child privacy design: parent/teacher email lives only in auth.users.
 -- Child profiles store only a nickname and animal avatar (no real names, birthdays, or phones).
 
@@ -65,12 +66,27 @@ create table if not exists public.user_stories (
   primary key (child_id, id)
 );
 
--- 6. Story Garden state per child (plots, seed bag, decorations, spent points)
+-- 6. Learning Garden state per child
 create table if not exists public.garden_state (
   child_id uuid primary key references public.child_profiles(id) on delete cascade,
   state jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
 );
+
+-- 7. Quiz progress per child & story
+create table if not exists public.quiz_progress (
+  child_id uuid not null references public.child_profiles(id) on delete cascade,
+  story_id text not null,
+  active_question_ids jsonb not null default '[]'::jsonb,
+  correct_question_ids jsonb not null default '[]'::jsonb,
+  question_index integer not null default 0,
+  finished boolean not null default false,
+  updated_at timestamptz not null default now(),
+  primary key (child_id, story_id)
+);
+
+-- Explicit least-privilege API grants for signed-in users
+grant select, insert, update, delete on public.child_profiles, public.reading_progress, public.favorite_stories, public.points_awards, public.user_stories, public.garden_state, public.quiz_progress to authenticated;
 
 -- Enable Row Level Security on every table
 alter table public.child_profiles enable row level security;
@@ -79,29 +95,34 @@ alter table public.favorite_stories enable row level security;
 alter table public.points_awards enable row level security;
 alter table public.user_stories enable row level security;
 alter table public.garden_state enable row level security;
+alter table public.quiz_progress enable row level security;
 
--- Helper policy check: parent can only access their own child profiles
+-- RLS policies: scoped to `authenticated` role with initPlan-cached `(select auth.uid())`
 drop policy if exists "Parents manage own child profiles" on public.child_profiles;
 create policy "Parents manage own child profiles"
   on public.child_profiles
   for all
-  using (auth.uid() = parent_id)
-  with check (auth.uid() = parent_id);
+  to authenticated
+  using ((select auth.uid()) = parent_id)
+  with check ((select auth.uid()) = parent_id);
 
 drop policy if exists "Parents manage own reading progress" on public.reading_progress;
 create policy "Parents manage own reading progress"
   on public.reading_progress
   for all
+  to authenticated
   using (
     exists (
       select 1 from public.child_profiles cp
-      where cp.id = reading_progress.child_id and cp.parent_id = auth.uid()
+      where cp.id = reading_progress.child_id
+        and cp.parent_id = (select auth.uid())
     )
   )
   with check (
     exists (
       select 1 from public.child_profiles cp
-      where cp.id = reading_progress.child_id and cp.parent_id = auth.uid()
+      where cp.id = reading_progress.child_id
+        and cp.parent_id = (select auth.uid())
     )
   );
 
@@ -109,16 +130,19 @@ drop policy if exists "Parents manage own favorite stories" on public.favorite_s
 create policy "Parents manage own favorite stories"
   on public.favorite_stories
   for all
+  to authenticated
   using (
     exists (
       select 1 from public.child_profiles cp
-      where cp.id = favorite_stories.child_id and cp.parent_id = auth.uid()
+      where cp.id = favorite_stories.child_id
+        and cp.parent_id = (select auth.uid())
     )
   )
   with check (
     exists (
       select 1 from public.child_profiles cp
-      where cp.id = favorite_stories.child_id and cp.parent_id = auth.uid()
+      where cp.id = favorite_stories.child_id
+        and cp.parent_id = (select auth.uid())
     )
   );
 
@@ -126,16 +150,19 @@ drop policy if exists "Parents manage own points awards" on public.points_awards
 create policy "Parents manage own points awards"
   on public.points_awards
   for all
+  to authenticated
   using (
     exists (
       select 1 from public.child_profiles cp
-      where cp.id = points_awards.child_id and cp.parent_id = auth.uid()
+      where cp.id = points_awards.child_id
+        and cp.parent_id = (select auth.uid())
     )
   )
   with check (
     exists (
       select 1 from public.child_profiles cp
-      where cp.id = points_awards.child_id and cp.parent_id = auth.uid()
+      where cp.id = points_awards.child_id
+        and cp.parent_id = (select auth.uid())
     )
   );
 
@@ -143,16 +170,19 @@ drop policy if exists "Parents manage own user stories" on public.user_stories;
 create policy "Parents manage own user stories"
   on public.user_stories
   for all
+  to authenticated
   using (
     exists (
       select 1 from public.child_profiles cp
-      where cp.id = user_stories.child_id and cp.parent_id = auth.uid()
+      where cp.id = user_stories.child_id
+        and cp.parent_id = (select auth.uid())
     )
   )
   with check (
     exists (
       select 1 from public.child_profiles cp
-      where cp.id = user_stories.child_id and cp.parent_id = auth.uid()
+      where cp.id = user_stories.child_id
+        and cp.parent_id = (select auth.uid())
     )
   );
 
@@ -160,15 +190,38 @@ drop policy if exists "Parents manage own garden state" on public.garden_state;
 create policy "Parents manage own garden state"
   on public.garden_state
   for all
+  to authenticated
   using (
     exists (
       select 1 from public.child_profiles cp
-      where cp.id = garden_state.child_id and cp.parent_id = auth.uid()
+      where cp.id = garden_state.child_id
+        and cp.parent_id = (select auth.uid())
     )
   )
   with check (
     exists (
       select 1 from public.child_profiles cp
-      where cp.id = garden_state.child_id and cp.parent_id = auth.uid()
+      where cp.id = garden_state.child_id
+        and cp.parent_id = (select auth.uid())
+    )
+  );
+
+drop policy if exists "Parents manage own quiz progress" on public.quiz_progress;
+create policy "Parents manage own quiz progress"
+  on public.quiz_progress
+  for all
+  to authenticated
+  using (
+    exists (
+      select 1 from public.child_profiles cp
+      where cp.id = quiz_progress.child_id
+        and cp.parent_id = (select auth.uid())
+    )
+  )
+  with check (
+    exists (
+      select 1 from public.child_profiles cp
+      where cp.id = quiz_progress.child_id
+        and cp.parent_id = (select auth.uid())
     )
   );
