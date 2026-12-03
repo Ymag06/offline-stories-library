@@ -10,7 +10,8 @@ import {
 import HTMLFlipBook from "react-pageflip";
 import BackButton from "../components/BackButton.jsx";
 import CelebrationBurst from "../components/CelebrationBurst.jsx";
-import OwlMascot from "../components/OwlMascot.jsx";
+import LearningRewardModal from "../components/LearningRewardModal.jsx";
+import FoxMascot from "../components/FoxMascot.jsx";
 import PageLoader from "../components/PageLoader.jsx";
 import RecordedAudioControls from "../components/RecordedAudioControls.jsx";
 import {
@@ -36,16 +37,8 @@ import {
   getReadingProgress,
   saveReadingProgress,
 } from "../lib/readingProgress.js";
-import {
-  awardStoryCompletionPoints,
-  hasStoryCompletionAward,
-  isStoryCompletionAwardedInLedger,
-  POINTS_UPDATED_EVENT,
-  readCachedPointsLedger,
-  STORY_COMPLETION_POINTS,
-} from "../lib/points.js";
-import { grantStorySeed } from "../lib/garden.js";
-import { usePointsSummary } from "../lib/usePointsSummary.js";
+import { recordStoryReadCompleted } from "../lib/garden.js";
+import { useGardenSummary } from "../lib/useGardenSummary.js";
 import {
   findTimingSegmentAtTime,
   mapTimingSegmentsToText,
@@ -544,6 +537,8 @@ export default function ReaderPage({
   language,
   text,
   theme,
+  readerFont: controlledReaderFont,
+  onReaderFontChange,
   onLanguageChange,
   onThemeChange,
   onStartQuiz,
@@ -576,7 +571,19 @@ export default function ReaderPage({
   const [isSinglePageLayout, setIsSinglePageLayout] = useState(
     getIsSinglePageLayout,
   );
-  const [readerFont, setReaderFont] = useState(readSavedReaderFont);
+  const [localReaderFont, setLocalReaderFont] = useState(readSavedReaderFont);
+  const readerFont =
+    controlledReaderFont === "serif" || controlledReaderFont === "sans"
+      ? controlledReaderFont
+      : localReaderFont;
+  const setReaderFont = useCallback(
+    (nextFont) => {
+      const normalized = nextFont === "serif" ? "serif" : "sans";
+      setLocalReaderFont(normalized);
+      onReaderFontChange?.(normalized);
+    },
+    [onReaderFontChange],
+  );
   const [textSize, setTextSize] = useState(DEFAULT_TEXT_SIZE);
   const [fontsVersion, setFontsVersion] = useState(0);
   const activeFontFamily = READER_FONT_FAMILIES[readerFont] || READER_FONT_FAMILIES.sans;
@@ -655,12 +662,17 @@ export default function ReaderPage({
   const [pageJumpValue, setPageJumpValue] = useState("1");
   const [completed, setCompleted] = useState(false);
   const [showCompletionModal, setShowCompletionModal] = useState(false);
-  const [rewardCollected, setRewardCollected] = useState(() =>
-    isStoryCompletionAwardedInLedger(readCachedPointsLedger(), story.id),
-  );
-  const [rewardAlreadyCollectedModal, setRewardAlreadyCollectedModal] =
-    useState(false);
-  const [collectingRewards, setCollectingRewards] = useState(false);
+  const [showLearningRewardModal, setShowLearningRewardModal] = useState(false);
+  const [learningOutcome, setLearningOutcome] = useState(null);
+  const [savingFinish, setSavingFinish] = useState(false);
+  const {
+    completedLearningCount,
+    completedStoryReads,
+    completedStoryQuizzes,
+  } = useGardenSummary();
+  const storyReadDone = completed || completedStoryReads.includes(story.id);
+  const storyReadRewarded = completedStoryReads.includes(story.id);
+  const storyQuizRewarded = completedStoryQuizzes.includes(story.id);
   const [activeMode, setActiveMode] = useState(mode);
   const [audioToggleRequest, setAudioToggleRequest] = useState(0);
   const [preferredLayoutMode, setPreferredLayoutMode] = useState("pages");
@@ -670,9 +682,6 @@ export default function ReaderPage({
   const [progressLoaded, setProgressLoaded] = useState(false);
   const [loadedProgressKey, setLoadedProgressKey] = useState("");
   const [storageError, setStorageError] = useState(false);
-  const [completionPoints, setCompletionPoints] = useState(null);
-  const [completionSeed, setCompletionSeed] = useState(null);
-  const { availablePoints } = usePointsSummary();
   const [timingSegments, setTimingSegments] = useState([]);
   const [timingStatus, setTimingStatus] = useState("missing");
   const [seekRequest, setSeekRequest] = useState(null);
@@ -702,7 +711,7 @@ export default function ReaderPage({
     totalPages,
   };
   const overflowAdjustRef = useRef({ key: "", count: 0 });
-  const collectingRewardsRef = useRef(false);
+  const savingFinishRef = useRef(false);
   const displayTimingSegments = useMemo(
     () =>
       createDisplayTimingSegments(
@@ -1200,35 +1209,9 @@ export default function ReaderPage({
   }, [audioLanguage, progressKey, story.id]);
 
   useEffect(() => {
-    let active = true;
-    const syncClaimStatus = () => {
-      hasStoryCompletionAward(story.id)
-        .then((claimed) => {
-          if (active) setRewardCollected(claimed);
-        })
-        .catch(() => {});
-    };
-
-    setRewardCollected(
-      isStoryCompletionAwardedInLedger(readCachedPointsLedger(), story.id),
-    );
-    syncClaimStatus();
-
-    const handlePointsUpdated = (event) => {
-      if (event.detail?.ledger) {
-        setRewardCollected(
-          isStoryCompletionAwardedInLedger(event.detail.ledger, story.id),
-        );
-      } else {
-        syncClaimStatus();
-      }
-    };
-    window.addEventListener(POINTS_UPDATED_EVENT, handlePointsUpdated);
-
-    return () => {
-      active = false;
-      window.removeEventListener(POINTS_UPDATED_EVENT, handlePointsUpdated);
-    };
+    setLearningOutcome(null);
+    setShowCompletionModal(false);
+    setShowLearningRewardModal(false);
   }, [story.id]);
 
   useEffect(() => {
@@ -1299,46 +1282,28 @@ export default function ReaderPage({
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [showCompletionModal]);
 
-  const handleCollectRewards = useCallback(async () => {
-    if (collectingRewardsRef.current) return;
-    collectingRewardsRef.current = true;
-    setCollectingRewards(true);
+  const handleFinishStory = useCallback(async () => {
+    if (savingFinishRef.current) return;
+    savingFinishRef.current = true;
+    setSavingFinish(true);
     setCurrentPage(Math.max(totalPages - 1, 0));
     setCompleted(true);
 
     try {
-      const [pointsResult, seedResult] = await Promise.all([
-        awardStoryCompletionPoints(story.id)
-          .then((result) => ({ storyId: story.id, ...result }))
-          .catch(() => ({ storyId: story.id, error: true })),
-        !story.userCreated
-          ? grantStorySeed(story.id)
-              .then((result) =>
-                result?.seed ? { storyId: story.id, ...result } : null,
-              )
-              .catch(() => null)
-          : Promise.resolve(null),
-      ]);
+      const outcome = !story.userCreated
+        ? await recordStoryReadCompleted(story.id).catch(() => null)
+        : null;
+      setLearningOutcome(outcome);
 
-      setCompletionPoints(pointsResult);
-      setCompletionSeed(seedResult);
-
-      const earnedPoints = Boolean(
-        pointsResult && !pointsResult.error && pointsResult.awarded,
-      );
-      const earnedSeed = Boolean(seedResult?.granted);
-      const alreadyCollected = Boolean(
-        pointsResult && !pointsResult.error && !earnedPoints && !earnedSeed,
-      );
-
-      if (!pointsResult?.error) {
-        setRewardCollected(true);
+      if (outcome?.newlyUnlocked && outcome?.reward) {
+        setShowCompletionModal(false);
+        setShowLearningRewardModal(true);
+      } else {
+        setShowCompletionModal(true);
       }
-      setRewardAlreadyCollectedModal(alreadyCollected);
-      setShowCompletionModal(true);
     } finally {
-      collectingRewardsRef.current = false;
-      setCollectingRewards(false);
+      savingFinishRef.current = false;
+      setSavingFinish(false);
     }
   }, [story.id, story.userCreated, totalPages]);
 
@@ -1967,7 +1932,7 @@ export default function ReaderPage({
                 className="pointer-events-none absolute -right-5 bottom-3 size-4 text-[#df9c22]/70 dark:text-[#F5D284]/65"
                 aria-hidden="true"
               />
-              <OwlMascot
+              <FoxMascot
                 pose="celebrating"
                 className="relative size-[clamp(92px,14vw,132px)] drop-shadow-[0_10px_18px_rgba(168,125,46,0.2)]"
               />
@@ -2481,31 +2446,35 @@ export default function ReaderPage({
                 <div className="mb-3 flex flex-wrap items-center justify-center gap-[clamp(8px,1.5vw,10px)]">
                   <button
                     className={`inline-flex min-h-[clamp(38px,6vw,48px)] cursor-pointer items-center justify-center gap-[clamp(6px,1.2vw,8px)] rounded-full px-[clamp(14px,3vw,24px)] py-[clamp(7px,1.4vw,10px)] text-[clamp(12px,1.8vw,14px)] font-extrabold transition-[transform,background,border-color,color,box-shadow] active:translate-y-0.5 active:shadow-none disabled:cursor-wait disabled:opacity-75 ${
-                      rewardCollected
-                        ? "border border-[#dfcfb9] bg-[#fffaf2] text-[#5a4424] shadow-[0_3px_0_rgba(145,112,50,0.14)] hover:-translate-y-0.5 hover:bg-[#fff4dc] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] warm:shadow-[0_3px_0_#C6A76E] warm:hover:bg-[#E7D5B4] dark:border-[#564428] dark:bg-[#2A231B] dark:text-[#EADBC1] dark:shadow-[0_3px_0_rgba(0,0,0,0.38)] dark:hover:bg-[#352C21]"
+                      storyReadDone
+                        ? "border border-[#b9e1c4] bg-[#eefaf1] text-[#1f623a] shadow-[0_3px_0_rgba(38,118,68,0.14)] hover:-translate-y-0.5 hover:bg-[#e1f5e7] warm:border-[#8BA879] warm:bg-[#C6D8B9] warm:text-[#3E3226] warm:shadow-[0_3px_0_#95B185] dark:border-[#3A5C44] dark:bg-[#223428] dark:text-[#A9DFBA]"
                         : "border-0 bg-[#2f8f5b] text-white shadow-[0_4px_0_#206941,0_8px_18px_rgba(47,143,91,0.24)] hover:-translate-y-0.5 hover:bg-[#277b4d] warm:bg-[#3A7D56] warm:shadow-[0_4px_0_#26563B] dark:bg-[#358A5B] dark:shadow-[0_4px_0_#1F5A39]"
                     }`}
                     type="button"
-                    disabled={collectingRewards}
-                    onClick={handleCollectRewards}
+                    disabled={savingFinish}
+                    onClick={handleFinishStory}
                   >
-                    {rewardCollected ? (
+                    {storyReadDone ? (
                       <CheckCircleIcon className="size-[clamp(16px,2.2vw,20px)] shrink-0" />
                     ) : (
                       <SparklesIcon className="size-[clamp(16px,2.2vw,20px)] shrink-0" />
                     )}
-                    <span>{text.collectRewards}</span>
-                    {!rewardCollected && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 text-[11px] font-extrabold">
-                        <StarIcon className="size-3.5 shrink-0" />
-                        +{STORY_COMPLETION_POINTS}
-                      </span>
-                    )}
+                    <span>
+                      {storyReadDone
+                        ? text.storyFinishedButtonDone
+                        : text.storyFinishReadingButton}
+                    </span>
                   </button>
-                  {rewardCollected && hasStoryQuiz && (
+                  {hasStoryQuiz && (
                     <button
                       type="button"
-                      onClick={() => onStartQuiz(story)}
+                      onClick={() => {
+                        setCompleted(true);
+                        if (!story.userCreated) {
+                          recordStoryReadCompleted(story.id).catch(() => {});
+                        }
+                        onStartQuiz(story);
+                      }}
                       className="inline-flex min-h-[clamp(38px,6vw,48px)] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full border-0 bg-[#315fce] px-[clamp(14px,2.6vw,22px)] py-[clamp(7px,1.4vw,10px)] text-[clamp(12px,1.8vw,14px)] font-extrabold text-white shadow-[0_4px_0_#224499,0_8px_18px_rgba(49,95,206,0.2)] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#264eaf] active:translate-y-0.5 active:shadow-none warm:bg-[#DBC282] warm:text-[#3E3226] warm:shadow-[0_4px_0_#B3934E] warm:hover:bg-[#D1B46D] dark:bg-[#EAB952] dark:text-[#1D1710] dark:shadow-[0_4px_0_#A87B22] dark:hover:bg-[#F2C666]"
                     >
                       <HelpCircleIcon className="size-[clamp(15px,2.1vw,18px)] shrink-0" />
@@ -2655,27 +2624,13 @@ export default function ReaderPage({
             </button>
 
             <div className="relative flex flex-col items-center justify-center bg-gradient-to-b from-[#fff0c2] via-[#fff7df] to-[#fffcf5] px-6 pt-7 pb-3 warm:from-[#EBD7A7] warm:via-[#F1E2BE] warm:to-[#F5EBD6] dark:from-[#3B2F1A] dark:via-[#2C2418] dark:to-[#221D17]">
-              {!rewardAlreadyCollectedModal && <CelebrationBurst />}
+              <CelebrationBurst />
               <div
                 className="pointer-events-none absolute top-4 size-32 rounded-full bg-[#ffd966]/35 blur-2xl warm:bg-[#DBC282]/45 dark:bg-[#EAB952]/20"
                 aria-hidden="true"
               />
-              {!rewardAlreadyCollectedModal && (
-                <>
-                  <SparklesIcon
-                    className="banner-twinkle pointer-events-none absolute top-11 left-18 size-5 text-[#e2a124]/80 dark:text-[#F5D284]/75 max-compact:left-12"
-                    aria-hidden="true"
-                    style={{ "--banner-dur": "3.8s", "--banner-delay": "0s" }}
-                  />
-                  <SparklesIcon
-                    className="banner-twinkle pointer-events-none absolute top-16 right-16 size-4 text-[#e2a124]/70 dark:text-[#F5D284]/65 max-compact:right-12"
-                    aria-hidden="true"
-                    style={{ "--banner-dur": "4.2s", "--banner-delay": "-1.6s" }}
-                  />
-                </>
-              )}
-              <OwlMascot
-                pose={rewardAlreadyCollectedModal ? "reading" : "celebrating"}
+              <FoxMascot
+                pose={hasStoryQuiz && !storyQuizRewarded ? "encouraging" : "celebrating"}
                 className="relative mx-auto size-28 drop-shadow-[0_10px_18px_rgba(168,125,46,0.22)] max-compact:size-24"
                 loading="eager"
               />
@@ -2683,63 +2638,43 @@ export default function ReaderPage({
 
             <div className="px-6 pt-1 pb-6 text-center max-compact:px-5 max-compact:pb-5">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fef0c3] px-3 py-1 text-[11px] font-extrabold tracking-wide text-[#8a5c14] uppercase warm:bg-[#E7D3A3] warm:text-[#5B431E] dark:bg-[#3F3119] dark:text-[#F5D284]">
-                {rewardAlreadyCollectedModal ? (
-                  <CheckCircleIcon className="size-3.5 shrink-0" />
-                ) : (
-                  <SparklesIcon className="size-3.5 shrink-0" />
-                )}
-                {rewardAlreadyCollectedModal
-                  ? text.rewardAlreadyCollectedBadge
-                  : text.completed}
+                <CheckCircleIcon className="size-3.5 shrink-0" />
+                {text.completed}
               </span>
 
               <h2
                 id="story-complete-heading"
                 className="mt-2.5 mb-0 font-story text-2xl leading-snug font-extrabold text-[#2a2219] my:leading-[1.55] warm:text-[#2E251C] dark:text-[#F7EFE2] max-compact:text-xl"
               >
-                {rewardAlreadyCollectedModal
-                  ? text.rewardAlreadyCollectedTitle
-                  : text.rewardsCollectedHeading}
+                {text.storyFinishedHeading}
               </h2>
 
               <p className="mt-1 mb-0 text-sm font-semibold text-[#6e5d4b] warm:text-[#6B5A45] dark:text-[#C5B8A5]">
                 {getStoryTitle(story, storyLanguage)}
               </p>
 
-              {rewardAlreadyCollectedModal && (
-                <p className="mt-3 mb-0 rounded-2xl border border-[#ebd7a7] bg-[#fff8e6] px-4 py-2.5 text-xs leading-relaxed font-semibold text-[#634c2a] my:leading-[1.7] warm:border-[#C6A76E] warm:bg-[#E7D5B4]/75 warm:text-[#3E3226] dark:border-[#564428] dark:bg-[#2C2419] dark:text-[#E2D4BF]">
-                  {text.rewardAlreadyCollectedBody}
+              <div className="mt-3.5 rounded-2xl border border-[#cde6d1] bg-[#eefaf1] px-4 py-3 text-left text-xs leading-relaxed font-semibold text-[#234d33] my:leading-[1.75] warm:border-[#8BA879] warm:bg-[#E7D5B4]/80 warm:text-[#3E3226] dark:border-[#3A5C44] dark:bg-[#1E2C22] dark:text-[#DCECE0]">
+                <span className="block text-[10.5px] font-extrabold tracking-wide text-[#1f6a3c] uppercase warm:text-[#6B5028] dark:text-[#EAB952]">
+                  {text.companionName}
+                </span>
+                <p className="mt-0.5 mb-0">
+                  “{hasStoryQuiz && !storyQuizRewarded
+                    ? text.companionStoryFinishQuiz
+                    : text.companionStoryFinishDone}”
                 </p>
-              )}
-
-              {(completionPoints?.storyId === story.id || (completionSeed?.storyId === story.id && completionSeed.seed)) && (
-                <div className="ui-fade-up mt-4 flex flex-wrap justify-center gap-2">
-                  {completionPoints?.storyId === story.id && (
-                    <span className="inline-flex items-center gap-2 rounded-full border border-[#edd289] bg-[#fff4cf] px-4 py-1.5 text-xs font-extrabold text-[#6b4610] shadow-[0_3px_10px_rgba(196,143,36,0.14)] warm:border-[#C6A76E] warm:bg-[#E7D3A3] warm:text-[#3E3226] dark:border-[#6A5226] dark:bg-[#3A2D18] dark:text-[#F5D284]">
-                      <StarIcon className="size-4 shrink-0 text-[#c98312] dark:text-[#F5D284]" />
-                      <span>
-                        {completionPoints.error
-                          ? text.pointsSaveError
-                          : `${completionPoints.awarded ? `${text.pointsEarned.replace("{points}", String(STORY_COMPLETION_POINTS))} · ` : ""}${text.pointsTotal.replace("{points}", String(availablePoints))}`}
-                      </span>
-                    </span>
-                  )}
-                  {completionSeed?.storyId === story.id && completionSeed.granted && completionSeed.seed && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#b9e1c4] bg-[#eaf9ee] px-4 py-1.5 text-xs font-extrabold text-[#1f623a] shadow-[0_3px_10px_rgba(38,118,68,0.12)] warm:border-[#8BA879] warm:bg-[#C6D8B9] warm:text-[#3E3226] dark:border-[#3A5C44] dark:bg-[#223428] dark:text-[#A9DFBA]">
-                      <SproutIcon className="size-4 shrink-0" />
-                      <span>
-                        {text.gardenSeedUnlockedPill.replace(
-                          "{plant}",
-                          completionSeed.seed.name[language] || completionSeed.seed.name.en,
-                        )}
-                      </span>
-                    </span>
-                  )}
-                </div>
-              )}
+                {!story.userCreated && (
+                  <p className="mt-1.5 mb-0 text-[11.5px] opacity-90">
+                    {learningOutcome?.maxStageReached
+                      ? text.gardenMaxStageReachedNote
+                      : hasStoryQuiz && !storyQuizRewarded
+                        ? text.storyReadAlreadyEarnedTryQuiz
+                        : text.storyReadRewardAlreadyEarned}
+                  </p>
+                )}
+              </div>
 
               <div className="mt-5 flex flex-col gap-2.5">
-                {typeof onOpenGarden === "function" && completionSeed?.storyId === story.id && completionSeed.seed && (
+                {typeof onOpenGarden === "function" && !story.userCreated && (
                   <button
                     type="button"
                     onClick={() => {
@@ -2749,7 +2684,7 @@ export default function ReaderPage({
                     className="inline-flex min-h-[clamp(36px,5.4vw,44px)] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#95c9a3] bg-[#eaf9ee] px-[clamp(14px,2.4vw,20px)] py-2 text-[clamp(11.5px,1.7vw,12px)] font-extrabold text-[#1f623a] shadow-[0_3px_0_rgba(38,118,68,0.16)] transition-[transform,background] hover:-translate-y-px hover:bg-[#daf3e1] active:translate-y-0 warm:border-[#8BA879] warm:bg-[#C6D8B9] warm:text-[#3E3226] warm:shadow-[0_3px_0_#95B185] dark:border-[#3A5C44] dark:bg-[#223428] dark:text-[#A9DFBA]"
                   >
                     <SproutIcon className="size-4 shrink-0" />
-                    <span>{completionSeed.granted ? text.gardenPlantInGardenCta : text.gardenOpenCta}</span>
+                    <span>{text.visitYourGarden}</span>
                     <ArrowRightIcon className="size-3.5 shrink-0" />
                   </button>
                 )}
@@ -2809,6 +2744,24 @@ export default function ReaderPage({
           </div>
         </div>
       )}
+
+      <LearningRewardModal
+        open={showLearningRewardModal}
+        reward={learningOutcome?.reward}
+        companion={learningOutcome?.companion}
+        completedLearningCount={
+          learningOutcome?.reward?.learningNumber ||
+          learningOutcome?.unlockedStageCount ||
+          completedLearningCount
+        }
+        story={story}
+        activityType="read"
+        language={language}
+        text={text}
+        onVisitGarden={onOpenGarden}
+        onStartQuiz={hasStoryQuiz ? () => onStartQuiz(story) : undefined}
+        onClose={() => setShowLearningRewardModal(false)}
+      />
     </section>
   );
 }

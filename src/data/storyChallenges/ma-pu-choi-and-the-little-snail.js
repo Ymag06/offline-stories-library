@@ -10,6 +10,10 @@ export const maPuKyewlChallenge = [
       { label: 'C', text: { en: 'Two poems', my: 'ကဗျာနှစ်ပုဒ်' } },
     ],
     answer: 'B',
+    hint: {
+      en: 'Think about the special lesson her teacher asked her to learn by heart.',
+      my: 'ကျောင်းမှာ ဆရာမက အလွတ်ကျက်ခိုင်းလိုက်တဲ့ အထူးသင်ခန်းစာလေးက ဘာလဲ ပြန်စဉ်းစားကြည့်နော်။',
+    },
   },
   {
     question: {
@@ -22,6 +26,10 @@ export const maPuKyewlChallenge = [
       { label: 'C', text: { en: 'A little snail', my: 'ခရုငယ်တစ်ကောင်' } },
     ],
     answer: 'C',
+    hint: {
+      en: "Look back at the story's title—which tiny creature on the fence inspired her not to give up?",
+      my: 'ပုံပြင်ရဲ့ ခေါင်းစဉ်လေးကို ပြန်သတိရကြည့်ပါ—ခြံစည်းရိုးပေါ်မှာ သူမကို အားတက်စေခဲ့တဲ့ သတ္တဝါလေးက ဘာလဲနော်။',
+    },
   },
   {
     question: {
@@ -34,6 +42,10 @@ export const maPuKyewlChallenge = [
       { label: 'C', text: { en: 'It climbed up, then went back down', my: 'တက်ပြီး ပြန်ဆင်းသွားတယ်' } },
     ],
     answer: 'B',
+    hint: {
+      en: 'Think about the steady effort that taught Ma Pu Kyewl to keep trying with her lesson.',
+      my: 'မပုကြွယ်ကို လက်မလျှော့ဘဲ ဆက်ကြိုးစားချင်စိတ် ဖြစ်စေခဲ့တဲ့ ခရုလေးရဲ့ ဇွဲရှိပုံကို ပြန်စဉ်းစားကြည့်ပါဦး။',
+    },
   },
   {
     question: {
@@ -46,6 +58,10 @@ export const maPuKyewlChallenge = [
       { label: 'C', text: { en: 'After school', my: 'ကျောင်းဆင်းပြီးနောက်မှာ' } },
     ],
     answer: 'B',
+    hint: {
+      en: 'She practiced the night before—think about the time of day when she finally recited them smoothly.',
+      my: 'ညဘက်မှာ ကြိုးစားကျက်ပြီးနောက် ဘယ်အချိန်မှာ ချောချောမွေ့မွေ့ ရွတ်နိုင်သွားတာလဲ ပြန်စဉ်းစားကြည့်နော်။',
+    },
   },
   {
     question: {
@@ -58,5 +74,9 @@ export const maPuKyewlChallenge = [
       { label: 'C', text: { en: 'A schoolbag and six pencils', my: 'လွယ်အိတ်တစ်လုံးနဲ့ ခဲတံခြောက်ချောင်း' } },
     ],
     answer: 'B',
+    hint: {
+      en: 'Look closely at the exact kind of school books she received along with the pencils.',
+      my: 'ခဲတံတွေနဲ့အတူ ဆုအဖြစ်ရခဲ့တဲ့ စာအုပ်အမျိုးအစားကို သေချာလေး ပြန်စဉ်းစားကြည့်နော်။',
+    },
   },
 ]

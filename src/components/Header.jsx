@@ -11,10 +11,9 @@ import {
   HelpCircleIcon,
   SearchIcon,
   SproutIcon,
-  StarIcon,
   UserIcon,
 } from './Icons.jsx'
-import { usePointsSummary } from '../lib/usePointsSummary.js'
+import { useGardenSummary } from '../lib/useGardenSummary.js'
 import { getStoryTitle } from '../lib/storyContent.js'
 
 const navItems = [
@@ -37,6 +36,8 @@ export default function Header({
   onLanguageChange,
   theme,
   onThemeChange,
+  fontStyle = 'sans',
+  onFontChange,
   onSaveNickname,
   onSelectAvatar,
   onCloseProfile,
@@ -61,19 +62,19 @@ export default function Header({
   const compactSearchToggleRef = useRef(null)
   const compactSearchInputRef = useRef(null)
   const {
-    availablePoints,
-    pointsUnavailable,
-    refresh: refreshPointsSummary,
-  } = usePointsSummary()
-  const prevPointsRef = useRef(availablePoints)
-  const [starsBumping, setStarsBumping] = useState(false)
+    completedLearningCount,
+    unavailable: gardenUnavailable,
+    refresh: refreshGardenSummary,
+  } = useGardenSummary()
+  const prevLearningCountRef = useRef(completedLearningCount)
+  const [gardenBadgeBumping, setGardenBadgeBumping] = useState(false)
 
   useEffect(() => {
-    if (!pointsUnavailable && availablePoints > prevPointsRef.current) {
-      setStarsBumping(true)
+    if (!gardenUnavailable && completedLearningCount > prevLearningCountRef.current) {
+      setGardenBadgeBumping(true)
     }
-    prevPointsRef.current = availablePoints
-  }, [availablePoints, pointsUnavailable])
+    prevLearningCountRef.current = completedLearningCount
+  }, [completedLearningCount, gardenUnavailable])
   const [searchQuery, setSearchQuery] = useState('')
   const [desktopSearchOpen, setDesktopSearchOpen] = useState(false)
   const [compactSearchOpen, setCompactSearchOpen] = useState(false)
@@ -153,9 +154,9 @@ export default function Header({
 
   useEffect(() => {
     if (profileOpen) {
-      refreshPointsSummary()
+      refreshGardenSummary()
     }
-  }, [profileOpen, refreshPointsSummary])
+  }, [profileOpen, refreshGardenSummary])
 
   useEffect(() => {
     if (!profileOpen) return undefined
@@ -177,7 +178,6 @@ export default function Header({
 
   return (
     <header
-      data-tour-target="home-nav"
       className="sticky top-0 z-40 w-full border-b border-[#dde8f5] bg-white/95 shadow-[0_4px_16px_rgba(24,52,92,0.06)] backdrop-blur-md transition-colors duration-500 ease-in-out warm:border-[#C6A76E] warm:bg-[#F2E6CE]/95 warm:shadow-[0_4px_14px_rgba(115,98,78,0.12)] dark:border-[#f5e5c8]/12 dark:bg-[#151311]/95 dark:shadow-[0_6px_18px_rgba(0,0,0,0.42)]"
     >
       <div className="grid min-h-[68px] w-full grid-cols-[minmax(0,auto)_minmax(0,1fr)_auto] items-center gap-3 px-5 py-2 max-wide:gap-2.5 max-wide:px-4 max-[960px]:min-h-0 max-[960px]:grid-cols-[minmax(0,1fr)_auto] max-[960px]:gap-x-2 max-[960px]:gap-y-2 max-[960px]:px-3.5 max-[960px]:py-2 max-compact:px-2.5 max-compact:py-1.5">
@@ -374,14 +374,14 @@ export default function Header({
                 <span className="max-w-[clamp(64px,7vw,92px)] truncate text-[clamp(11.5px,1.05vw,13px)] font-extrabold leading-none my:leading-[1.35]">
                   {trimmedName || text.profileShort}
                 </span>
-                {!pointsUnavailable && (
+                {!gardenUnavailable && (
                   <span
-                    className={`inline-flex items-center gap-1 text-[clamp(10px,0.9vw,11px)] font-extrabold leading-none ${starsBumping ? 'stars-bump' : ''} ${profileOpen ? 'text-[#1e355e]/85 warm:text-[#3E3226]/85 dark:text-[#1D1710]/85' : 'text-[#a86a07] warm:text-[#7c5318] dark:text-[#F6D78F]'}`}
+                    className={`inline-flex items-center gap-1 text-[clamp(10px,0.9vw,11px)] font-extrabold leading-none ${gardenBadgeBumping ? 'stars-bump' : ''} ${profileOpen ? 'text-[#1e355e]/85 warm:text-[#3E3226]/85 dark:text-[#1D1710]/85' : 'text-[#216e42] warm:text-[#42663c] dark:text-[#A9DFBA]'}`}
                     aria-hidden="true"
-                    onAnimationEnd={() => setStarsBumping(false)}
+                    onAnimationEnd={() => setGardenBadgeBumping(false)}
                   >
-                    <StarIcon className="size-[clamp(12px,1.1vw,14px)] shrink-0" />
-                    <span>{availablePoints}</span>
+                    <SproutIcon className="size-[clamp(12px,1.1vw,14px)] shrink-0" />
+                    <span>{completedLearningCount}</span>
                   </span>
                 )}
               </span>
@@ -396,10 +396,12 @@ export default function Header({
                   onLanguageChange={onLanguageChange}
                   theme={theme}
                   onThemeChange={onThemeChange}
+                  fontStyle={fontStyle}
+                  onFontChange={onFontChange}
                   nickname={profileName}
                   avatarId={profileAvatar}
-                  availablePoints={availablePoints}
-                  pointsUnavailable={pointsUnavailable}
+                  completedLearningCount={completedLearningCount}
+                  gardenUnavailable={gardenUnavailable}
                   onSaveNickname={onSaveNickname}
                   onSelectAvatar={onSelectAvatar}
                   authUser={authUser}

@@ -10,6 +10,10 @@ export const goldenRabbitAndGoldenTigerChallenge = [
       { label: 'C', text: { en: 'To compete with other animals.', my: 'တခြားတိရစ္ဆာန်တွေနဲ့ ပြိုင်ပွဲဝင်ဖို့' } },
     ],
     answer: 'A',
+    hint: {
+      en: 'Think about what changed in their home forest during the dry season that made them search for a new place.',
+      my: 'သူတို့နေတဲ့ တောထဲမှာ ဘယ်လိုအခက်အခဲတွေ ဖြစ်လာလို့ နေရာသစ်ရှာဖွေဖို့ ခရီးထွက်ခဲ့ကြတာလဲ ပြန်စဉ်းစားကြည့်နော်။',
+    },
   },
   {
     question: {
@@ -22,6 +26,10 @@ export const goldenRabbitAndGoldenTigerChallenge = [
       { label: 'C', text: { en: 'He told the rabbit to jump across.', my: 'ခုန်ကျော်ခိုင်းတယ်' } },
     ],
     answer: 'B',
+    hint: {
+      en: "The little rabbit couldn't swim through the strong current—think about how his bigger friend kept him safe in the water.",
+      my: 'ရွှေယုန်လေးက ရေစီးသန်တဲ့မြစ်ကို တစ်ယောက်တည်း မကူးနိုင်ဘူး—သူ့သူငယ်ချင်းကြီးက ဘယ်လိုကူညီပေးခဲ့လဲ ပြန်သတိရကြည့်နော်။',
+    },
   },
   {
     question: {
@@ -34,5 +42,9 @@ export const goldenRabbitAndGoldenTigerChallenge = [
       { label: 'C', text: { en: 'He covered them with dirt.', my: 'မြေကြီးနဲ့ ဖုံးပစ်တယ်' } },
     ],
     answer: 'A',
+    hint: {
+      en: 'Think about what lightweight thing from the forest floor the clever rabbit used to trigger the traps safely.',
+      my: 'ဉာဏ်ကောင်းတဲ့ ရွှေယုန်လေးက ထောင်ချောက်တွေကို ဘေးကင်းကင်းနဲ့ ပျက်စီးအောင် တောထဲက ဘာပစ္စည်းလေးကို သုံးခဲ့လဲ စဉ်းစားကြည့်နော်။',
+    },
   },
 ];

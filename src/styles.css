@@ -21,8 +21,8 @@
   --color-coral: var(--coral);
   --color-yellow: var(--yellow);
   --color-focus: #ef8a4c;
-  --font-sans: "Nunito", "Noto Sans Myanmar", system-ui, -apple-system, "Segoe UI", "Myanmar Text", "Pyidaungsu", sans-serif;
-  --font-story: "Fredoka", "Noto Sans Myanmar", "Nunito", system-ui, "Myanmar Text", "Pyidaungsu", sans-serif;
+  --font-sans: var(--app-font-sans);
+  --font-story: var(--app-font-story);
   --breakpoint-compact: 35rem;
   --breakpoint-tablet: 50rem;
   --breakpoint-wide: 65.625rem;
@@ -31,9 +31,9 @@
 :root {
   /* Prevent Chromium's optional Auto Dark Theme from recoloring our authored light palette. */
   color-scheme: only light;
-  font-family:
-    "Nunito", "Noto Sans Myanmar", system-ui, -apple-system, "Segoe UI",
-    "Myanmar Text", "Pyidaungsu", sans-serif;
+  --app-font-sans: "Nunito", "Noto Sans Myanmar", system-ui, -apple-system, "Segoe UI", "Myanmar Text", "Pyidaungsu", sans-serif;
+  --app-font-story: "Fredoka", "Noto Sans Myanmar", "Nunito", system-ui, "Myanmar Text", "Pyidaungsu", sans-serif;
+  font-family: var(--app-font-sans);
   color: #1c302b;
   background: #f4f7fc;
   font-synthesis: none;
@@ -58,6 +58,11 @@
   --selected-ink: #fff;
   --coral: #ef765e;
   --yellow: #ffc94f;
+}
+
+:root[data-font="serif"] {
+  --app-font-sans: "Lora", "Noto Serif Myanmar", Georgia, "Myanmar Text", "Pyidaungsu", serif;
+  --app-font-story: "Lora", "Noto Serif Myanmar", Georgia, "Myanmar Text", "Pyidaungsu", serif;
 }
 
 :root:lang(my) {
@@ -292,6 +297,18 @@ button:active:not(:disabled) {
   50% { opacity: 0.95; transform: translateY(-10px) scale(1.2); }
 }
 
+.garden-stage-interactive {
+  --garden-plant-scale: 1;
+  --garden-soil-scale: 1;
+}
+
+@media (max-width: 35rem) {
+  .garden-stage-interactive {
+    --garden-plant-scale: 1.16;
+    --garden-soil-scale: 1.18;
+  }
+}
+
 .garden-hop {
   animation: garden-hop 520ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
 }
@@ -302,6 +319,147 @@ button:active:not(:disabled) {
 
 .garden-mote {
   animation: garden-mote 4.6s ease-in-out infinite;
+}
+
+@keyframes garden-reward-grow {
+  0% { opacity: 0; transform: scale(0.35) translateY(18px); }
+  55% { opacity: 1; transform: scale(1.14) translateY(-4px); }
+  78% { transform: scale(0.96) translateY(1px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.garden-reward-grow {
+  animation: garden-reward-grow 760ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+}
+
+@keyframes garden-cloud-drift {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(26px); }
+}
+
+@keyframes garden-sun-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes garden-grass-sway {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.8deg); }
+}
+
+@keyframes garden-butterfly {
+  0%, 100% { transform: translate(0, 0) rotate(-4deg); }
+  25% { transform: translate(26px, -16px) rotate(6deg); }
+  50% { transform: translate(54px, -4px) rotate(-3deg); }
+  75% { transform: translate(24px, 12px) rotate(5deg); }
+}
+
+.garden-cloud-slow {
+  animation: garden-cloud-drift 18s ease-in-out infinite;
+}
+
+.garden-cloud-mid {
+  animation: garden-cloud-drift 24s ease-in-out infinite reverse;
+}
+
+.garden-sun-rays {
+  animation: garden-sun-spin 42s linear infinite;
+}
+
+.garden-grass-sway {
+  animation: garden-grass-sway 4.2s ease-in-out infinite;
+}
+
+.garden-butterfly {
+  animation: garden-butterfly 11s ease-in-out infinite;
+}
+
+.garden-butterfly-alt {
+  animation: garden-butterfly 13.5s ease-in-out infinite reverse;
+}
+
+@keyframes garden-rustle {
+  0% { transform: scale(1) rotate(0deg); }
+  20% { transform: scale(1.03, 0.98) rotate(-2.4deg); }
+  45% { transform: scale(0.99, 1.03) rotate(2.6deg); }
+  70% { transform: scale(1.01, 0.99) rotate(-1.3deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes garden-leaf-fall {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.65) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--g-tx-mid, 12px)), -12px) scale(1.05) rotate(calc(var(--g-rot, 35deg) * 0.4));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--g-tx, 26px)), var(--g-ty, 68px)) scale(0.85) rotate(var(--g-rot, 120deg));
+  }
+}
+
+@keyframes garden-sparkle-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 0) scale(0.45) rotate(-18deg);
+  }
+  28% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--g-tx, 0px) * 0.55), calc(var(--g-ty, -44px) * 0.55)) scale(1.18) rotate(12deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--g-tx, 0px)), var(--g-ty, -44px)) scale(0.75) rotate(36deg);
+  }
+}
+
+@keyframes garden-petal-drift {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  15% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.78;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(56px, 118px) rotate(135deg);
+  }
+}
+
+@keyframes garden-bird-glide {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(34px, -9px);
+  }
+}
+
+.garden-rustle {
+  animation: garden-rustle 580ms cubic-bezier(0.22, 1.15, 0.36, 1) both;
+}
+
+.garden-leaf-fall {
+  animation: garden-leaf-fall 1.25s cubic-bezier(0.22, 0.78, 0.35, 1) var(--g-delay, 0ms) both;
+}
+
+.garden-sparkle-pop {
+  animation: garden-sparkle-pop 920ms cubic-bezier(0.18, 0.88, 0.32, 1) var(--g-delay, 0ms) both;
+}
+
+.garden-petal-drift {
+  animation: garden-petal-drift 7.5s ease-in-out infinite;
+}
+
+.garden-bird-glide {
+  animation: garden-bird-glide 16s ease-in-out infinite;
 }
 
 /* Home hero calm storybook atmosphere animations */
@@ -720,12 +878,12 @@ button:active:not(:disabled) {
 }
 
 /* Shared calm & crisp UI animations across mascots, dialogs, quizzes, and rewards */
-@keyframes owl-float {
+@keyframes fox-float {
   0%, 100% { transform: translateY(0) rotate(0deg); }
   50% { transform: translateY(-3px) rotate(0.9deg); }
 }
 
-@keyframes owl-celebrate {
+@keyframes fox-celebrate {
   0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
   35% { transform: translateY(-6px) scale(1.035) rotate(-1.5deg); }
   65% { transform: translateY(-2px) scale(1.01) rotate(1.2deg); }
@@ -817,12 +975,12 @@ button:active:not(:disabled) {
   }
 }
 
-.owl-float {
-  animation: owl-float 4.4s ease-in-out infinite;
+.fox-float {
+  animation: fox-float 4.4s ease-in-out infinite;
 }
 
-.owl-celebrate {
-  animation: owl-celebrate 2.3s ease-in-out infinite;
+.fox-celebrate {
+  animation: fox-celebrate 2.3s ease-in-out infinite;
 }
 
 .bunny-float {
@@ -866,6 +1024,24 @@ button:active:not(:disabled) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .garden-cloud-slow,
+  .garden-cloud-mid,
+  .garden-sun-rays,
+  .garden-grass-sway,
+  .garden-butterfly,
+  .garden-butterfly-alt,
+  .garden-petal-drift,
+  .garden-bird-glide,
+  .garden-mote,
+  .garden-sway,
+  .garden-leaf-fall,
+  .garden-sparkle-pop,
+  .garden-rustle,
+  .fox-float,
+  .fox-celebrate {
+    animation: none;
+  }
+
   .hero-shooting-star,
   .hero-waterfall-flow,
   .hero-leaf-a,

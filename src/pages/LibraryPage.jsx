@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import BackButton from '../components/BackButton.jsx'
-import OwlMascot from '../components/OwlMascot.jsx'
+import FoxMascot from '../components/FoxMascot.jsx'
 import StoryCard from '../components/StoryCard.jsx'
 import ScrollReveal from '../components/ScrollReveal.jsx'
 import {
@@ -183,7 +183,7 @@ export default function LibraryPage({
     <section className="pt-[11px] max-compact:pt-1">
       {onBack && <BackButton label={text.back} onClick={onBack} className="mb-4 max-compact:mb-2.5" />}
       <div className="mb-6 flex items-center gap-4 max-tablet:mb-4 max-compact:mb-3 max-compact:gap-3">
-        <OwlMascot pose="reading" className="size-20 max-compact:size-14" loading="eager" />
+        <FoxMascot pose="reading" className="size-20 max-compact:size-14" loading="eager" />
         <div className="min-w-0">
           <h1 className="m-0 mb-1 font-story text-[clamp(22px,3.2vw,40px)] font-bold leading-[1.15] tracking-[-0.035em] text-green-dark my:mb-2.5 my:leading-[1.58] my:tracking-normal">{text.searchTitle}</h1>
           <p className="m-0 text-[clamp(12px,1.4vw,14px)] text-muted my:leading-[1.75]">{text.searchSub}</p>
@@ -398,7 +398,7 @@ export default function LibraryPage({
         </div>
       ) : (
         <div className="grid min-h-[220px] place-content-center justify-items-center gap-3 rounded-[20px] border border-dashed border-ink/20 px-6 py-7 text-center text-muted warm:border-[#C6A76E] warm:bg-[#F2E6CE]/55 dark:border-line dark:bg-card max-compact:min-h-[180px] max-compact:px-4">
-          <OwlMascot pose="searching" className="size-24 max-compact:size-20" />
+          <FoxMascot pose="searching" className="size-24 max-compact:size-20" />
           <p className="m-0 max-w-[380px] text-sm max-compact:text-xs">{hasActiveFilters ? text.noResults : text.emptyCategory}</p>
           {hasActiveFilters && (
             <button

@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" fill="none">
+  <defs>
+    <radialGradient id="foxFurGa" cx="48%" cy="32%" r="68%">
+      <stop offset="0%" stop-color="#F59652"/>
+      <stop offset="58%" stop-color="#DD6B2C"/>
+      <stop offset="100%" stop-color="#AD4618"/>
+    </radialGradient>
+    <linearGradient id="foxTailGa" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#EE8542"/>
+      <stop offset="100%" stop-color="#B94E1C"/>
+    </linearGradient>
+    <radialGradient id="foxCreamGa" cx="50%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#FFFDF7"/>
+      <stop offset="72%" stop-color="#F6E6CC"/>
+      <stop offset="100%" stop-color="#E7CFA8"/>
+    </radialGradient>
+    <linearGradient id="foxGoldGa" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE48A"/>
+      <stop offset="50%" stop-color="#DFA030"/>
+      <stop offset="100%" stop-color="#9E6814"/>
+    </linearGradient>
+    <radialGradient id="foxCheekGa" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F28C7E" stop-opacity="0.76"/>
+      <stop offset="100%" stop-color="#F28C7E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="foxLeafGa" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8FD97E"/>
+      <stop offset="100%" stop-color="#3B8D4E"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Floating sunlit garden sparkles & floating leaf -->
+  <g stroke="#5C3D28" stroke-width="1.8" stroke-linejoin="round">
+    <path d="M44 46 L47 54 L55 57 L47 60 L44 68 L41 60 L33 57 L41 54 Z" fill="#FFE082"/>
+    <circle cx="196" cy="48" r="3.6" fill="#9EE09B"/>
+    <circle cx="182" cy="30" r="3.2" fill="#FFE082"/>
+  </g>
+
+  <!-- Fluffy sweeping tail on left -->
+  <path d="M72 186 C32 191 10 159 20 123 C27 99 51 101 61 123 C68 138 69 158 81 169 Z" fill="url(#foxTailGa)" stroke="#5C3D28" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M46 106 C32 103 21 113 20 127 C19 136 23 144 28 149 C33 141 39 145 43 136 C49 139 53 131 54 123 C53 116 50 110 46 106 Z" fill="url(#foxCreamGa)" stroke="#5C3D28" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Seated paws -->
+  <ellipse cx="82" cy="202" rx="14" ry="9" fill="#5D3A26" stroke="#422617" stroke-width="3"/>
+  <ellipse cx="138" cy="202" rx="14" ry="9" fill="#5D3A26" stroke="#422617" stroke-width="3"/>
+
+  <!-- Body -->
+  <path d="M110 127 C146 127 160 153 158 184 C156 199 139 205 110 205 C81 205 64 199 62 184 C60 153 74 127 110 127 Z" fill="url(#foxFurGa)" stroke="#5C3D28" stroke-width="3.4"/>
+  <path d="M84 135 Q96 129 110 133 Q124 129 136 135 C140 155 130 177 110 181 C90 177 80 155 84 135 Z" fill="url(#foxCreamGa)"/>
+
+  <!-- Left & Right Fox Ears -->
+  <path d="M64 79 L54 27 C53 22 59 20 63 23 L96 53 Z" fill="url(#foxFurGa)" stroke="#5C3D28" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M58 47 L54 27 C53 22 59 20 63 23 L73 33 C68 38 63 43 58 47 Z" fill="#5A3623"/>
+  <path d="M68 69 L63 40 L85 56 Z" fill="url(#foxCreamGa)"/>
+
+  <path d="M156 79 L166 27 C167 22 161 20 157 23 L124 53 Z" fill="url(#foxFurGa)" stroke="#5C3D28" stroke-width="3.4" stroke-linejoin="round"/>
+  <path d="M162 47 L166 27 C167 22 161 20 157 23 L147 33 C152 38 157 43 162 47 Z" fill="#5A3623"/>
+  <path d="M152 69 L157 40 L135 56 Z" fill="url(#foxCreamGa)"/>
+
+  <!-- Fox head -->
+  <path d="M110 49 C140 49 160 69 162 95 C168 100 168 107 160 112 C150 126 130 135 110 135 C90 135 70 126 60 112 C52 107 52 100 58 95 C60 69 80 49 110 49 Z" fill="url(#foxFurGa)" stroke="#5C3D28" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M103 50 C106 42 112 42 113 49 C116 44 121 45 121 51" fill="#F2934E" stroke="#5C3D28" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Cute little garden leaf tucked beside ear -->
+  <path d="M138 52 C145 37 161 36 165 44 C156 54 146 56 138 52 Z" fill="url(#foxLeafGa)" stroke="#3B5B2A" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M141 50 Q152 46 160 44" stroke="#E5F8D8" stroke-width="1.6" stroke-linecap="round"/>
+
+  <!-- Cream cheeks & muzzle -->
+  <path d="M59 102 C73 97 92 102 110 113 C128 102 147 97 161 102 C162 107 160 112 156 116 C144 129 127 135 110 135 C93 135 76 129 64 116 C60 112 58 107 59 102 Z" fill="url(#foxCreamGa)"/>
+  <ellipse cx="110" cy="114" rx="18" ry="13" fill="url(#foxCreamGa)"/>
+
+  <!-- Rosy cheeks -->
+  <ellipse cx="73" cy="112" rx="11.5" ry="7" fill="url(#foxCheekGa)"/>
+  <ellipse cx="147" cy="112" rx="11.5" ry="7" fill="url(#foxCheekGa)"/>
+
+  <!-- Proud smiling eyes -->
+  <path d="M80 95 Q89 85 98 95" stroke="#2D1D14" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+  <path d="M122 95 Q131 85 140 95" stroke="#2D1D14" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+
+  <!-- Button nose & proud happy smile -->
+  <ellipse cx="110" cy="108" rx="6.8" ry="5" fill="#3B2317"/>
+  <ellipse cx="108" cy="106.5" rx="2.2" ry="1.1" fill="#8C6755" opacity="0.7"/>
+  <path d="M101 116 Q110 125 119 116" stroke="#5C3D28" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+
+  <!-- Signature round gold-rimmed reading glasses -->
+  <g>
+    <circle cx="88" cy="92" r="18" fill="#FFFFFF" fill-opacity="0.22"/>
+    <circle cx="132" cy="92" r="18" fill="#FFFFFF" fill-opacity="0.22"/>
+    <path d="M78 82 L85 77 M77 89 L90 79" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+    <path d="M122 82 L129 77 M121 89 L134 79" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.55"/>
+    <path d="M70 90 L60 86 M150 90 L160 86" stroke="#9E6814" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="88" cy="92" r="18" stroke="#5C3D28" stroke-width="5.2"/>
+    <circle cx="132" cy="92" r="18" stroke="#5C3D28" stroke-width="5.2"/>
+    <circle cx="88" cy="92" r="18" stroke="url(#foxGoldGa)" stroke-width="3.2"/>
+    <circle cx="132" cy="92" r="18" stroke="url(#foxGoldGa)" stroke-width="3.2"/>
+    <path d="M106 91 Q110 87 114 91" stroke="#5C3D28" stroke-width="4.6" stroke-linecap="round"/>
+    <path d="M106 91 Q110 87 114 91" stroke="url(#foxGoldGa)" stroke-width="2.8" stroke-linecap="round"/>
+  </g>
+
+  <!-- Right arm presenting a terracotta pot with a freshly sprouted seedling -->
+  <path d="M148 144 C166 150 176 164 174 176 C172 184 158 184 152 175 C146 166 144 156 142 148" fill="url(#foxFurGa)" stroke="#5C3D28" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M72 142 C58 156 60 176 74 180 C82 182 88 173 84 164 C81 156 77 149 79 144" fill="url(#foxFurGa)" stroke="#5C3D28" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="76" cy="172" rx="9" ry="7.5" fill="#5D3A26" stroke="#422617" stroke-width="2.6"/>
+
+  <!-- Cute potted sprout held proudly on the right -->
+  <g transform="translate(152 114)">
+    <!-- Sprout stem & two fresh leaves -->
+    <path d="M36 52 Q36 32 37 22" stroke="#3B7E3E" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M36 30 C22 25 14 14 20 8 C29 7 37 18 36 30 Z" fill="url(#foxLeafGa)" stroke="#3B5B2A" stroke-width="2.3" stroke-linejoin="round"/>
+    <path d="M37 28 C51 22 59 11 53 5 C44 4 36 16 37 28 Z" fill="url(#foxLeafGa)" stroke="#3B5B2A" stroke-width="2.3" stroke-linejoin="round"/>
+    <!-- Terracotta pot -->
+    <path d="M18 52 L54 52 L49 82 C48.5 85 46 87 43 87 L29 87 C26 87 23.5 85 23 82 Z" fill="#D57A4A" stroke="#5C3D28" stroke-width="2.8" stroke-linejoin="round"/>
+    <rect x="14" y="46" width="44" height="9" rx="4" fill="#E69262" stroke="#5C3D28" stroke-width="2.8"/>
+    <ellipse cx="36" cy="48" rx="16" ry="3.2" fill="#6F4726"/>
+  </g>
+  <ellipse cx="164" cy="176" rx="9.5" ry="7.8" fill="#5D3A26" stroke="#422617" stroke-width="2.6"/>
+</svg>

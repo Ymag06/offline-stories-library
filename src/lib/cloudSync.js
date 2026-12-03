@@ -18,11 +18,12 @@ import {
   createDefaultGardenState,
   getGardenState,
   isGardenStateCustomized,
+  mergeLearningGardenStates,
   normalizeGardenState,
   replaceGardenState,
 } from './garden.js'
-import { getGardenPlantForStory, STORYTELLER_SEED_ID } from '../data/gardenCatalog.js'
 import { getPointsLedger, replacePointsLedger } from './points.js'
+import { getAllStoryQuizProgress, replaceAllStoryQuizProgress } from './quizProgress.js'
 import { getAllReadingProgress, replaceAllReadingProgress } from './readingProgress.js'
 import {
   clearStoryTombstones,
@@ -121,64 +122,42 @@ function isMissingRelationError(error) {
   if (!error) return false
   const code = String(error.code || '')
   const message = String(error.message || '')
-  return code === '42P01' || code === 'PGRST205' || /garden_state/i.test(message) && /does not exist|not find the table/i.test(message)
+  return (
+    code === '42P01' ||
+    code === 'PGRST205' ||
+    (/(garden_state|quiz_progress)/i.test(message) && /does not exist|not find the table/i.test(message))
+  )
 }
 
 function mergeGardenStates(localState, remoteRow) {
-  const localNorm = normalizeGardenState(localState)
-  const localHasData = isGardenStateCustomized(localNorm)
   const remoteRaw = remoteRow?.state && typeof remoteRow.state === 'object' ? remoteRow.state : null
-  const remoteNorm = remoteRaw ? normalizeGardenState({ ...remoteRaw, updatedAt: remoteRow.updated_at || remoteRaw.updatedAt }) : null
+  return mergeLearningGardenStates(localState, remoteRaw, remoteRow?.updated_at || '')
+}
 
-  if (!remoteNorm) {
-    return {
-      merged: localNorm,
-      shouldPush: localHasData,
-    }
+function remoteQuizToLocal(row) {
+  return {
+    activeQuestionIds: Array.isArray(row.active_question_ids) ? row.active_question_ids : [],
+    correctQuestionIds: Array.isArray(row.correct_question_ids) ? row.correct_question_ids : [],
+    questionIndex: Math.max(0, Number(row.question_index) || 0),
+    finished: Boolean(row.finished),
+    updatedAt: parseTimestamp(row.updated_at) || Date.now(),
   }
-  if (!localHasData) {
-    return {
-      merged: remoteNorm,
-      shouldPush: false,
-    }
+}
+
+function localQuizToRemote(childId, storyId, record) {
+  const updatedMs = Number(record.updatedAt)
+  const updatedIso = Number.isFinite(updatedMs) && updatedMs > 0
+    ? new Date(updatedMs).toISOString()
+    : new Date().toISOString()
+  return {
+    child_id: childId,
+    story_id: storyId,
+    active_question_ids: Array.isArray(record.activeQuestionIds) ? record.activeQuestionIds : [],
+    correct_question_ids: Array.isArray(record.correctQuestionIds) ? record.correctQuestionIds : [],
+    question_index: Math.max(0, Number(record.questionIndex) || 0),
+    finished: Boolean(record.finished),
+    updated_at: updatedIso,
   }
-
-  const localTime = parseTimestamp(localNorm.updatedAt)
-  const remoteTime = parseTimestamp(remoteRow.updated_at || remoteNorm.updatedAt)
-  const primary = localTime >= remoteTime ? localNorm : remoteNorm
-  const secondary = localTime >= remoteTime ? remoteNorm : localNorm
-
-  const unionAwards = new Set([...primary.grantedAwards, ...secondary.grantedAwards])
-  const mergedBag = { ...primary.seedBag }
-  for (const awardKey of secondary.grantedAwards) {
-    if (!primary.grantedAwards.includes(awardKey)) {
-      if (awardKey.startsWith('story-seed:')) {
-        const plant = getGardenPlantForStory(awardKey.slice('story-seed:'.length))
-        if (plant) mergedBag[plant.id] = (mergedBag[plant.id] || 0) + 1
-      } else if (awardKey === 'writing-seed:first-story') {
-        mergedBag[STORYTELLER_SEED_ID] = (mergedBag[STORYTELLER_SEED_ID] || 0) + 1
-      }
-    }
-  }
-
-  const unionUnlocked = [...new Set([...primary.unlockedDecorations, ...secondary.unlockedDecorations])]
-  const merged = normalizeGardenState({
-    ...primary,
-    grantedAwards: [...unionAwards],
-    seedBag: mergedBag,
-    unlockedDecorations: unionUnlocked,
-    placedDecorations: primary.placedDecorations,
-    spentPoints: Math.max(primary.spentPoints, secondary.spentPoints),
-    updatedAt: localTime >= remoteTime ? localNorm.updatedAt : (remoteRow.updated_at || remoteNorm.updatedAt),
-  })
-
-  const shouldPush =
-    localTime > remoteTime ||
-    merged.grantedAwards.length > remoteNorm.grantedAwards.length ||
-    merged.unlockedDecorations.length > remoteNorm.unlockedDecorations.length ||
-    merged.spentPoints > remoteNorm.spentPoints
-
-  return { merged, shouldPush }
 }
 
 async function hasAnyLocalData() {
@@ -189,11 +168,13 @@ async function hasAnyLocalData() {
     getPointsLedger().catch(() => ({ totalPoints: 0, awards: {} })),
     getGardenState().catch(() => null),
   ])
+  const quizRecords = getAllStoryQuizProgress()
   return (
     progress.length > 0 ||
     favorites.length > 0 ||
     stories.length > 0 ||
     Object.keys(ledger.awards || {}).length > 0 ||
+    Object.keys(quizRecords || {}).length > 0 ||
     isGardenStateCustomized(garden) ||
     Boolean(readProfileNickname().trim())
   )
@@ -290,12 +271,13 @@ export async function pullChildProfileIntoLocal(childProfile) {
   }
   const childId = childProfile.id
 
-  const [progressRes, favoritesRes, awardsRes, storiesRes, gardenRes] = await Promise.all([
+  const [progressRes, favoritesRes, awardsRes, storiesRes, gardenRes, quizRes] = await Promise.all([
     supabase.from('reading_progress').select('*').eq('child_id', childId),
     supabase.from('favorite_stories').select('*').eq('child_id', childId).is('deleted_at', null),
     supabase.from('points_awards').select('*').eq('child_id', childId),
     supabase.from('user_stories').select('*').eq('child_id', childId).is('deleted_at', null),
     supabase.from('garden_state').select('*').eq('child_id', childId).maybeSingle(),
+    supabase.from('quiz_progress').select('*').eq('child_id', childId),
   ])
 
   if (progressRes.error) throw progressRes.error
@@ -303,6 +285,7 @@ export async function pullChildProfileIntoLocal(childProfile) {
   if (awardsRes.error) throw awardsRes.error
   if (storiesRes.error) throw storiesRes.error
   if (gardenRes.error && !isMissingRelationError(gardenRes.error)) throw gardenRes.error
+  if (quizRes.error && !isMissingRelationError(quizRes.error)) throw quizRes.error
 
   saveLocalProfileId(childId)
   saveProfileNickname(childProfile.nickname || '', { silent: true })
@@ -323,6 +306,12 @@ export async function pullChildProfileIntoLocal(childProfile) {
   const remoteGarden = gardenRes.data?.state
     ? normalizeGardenState({ ...gardenRes.data.state, updatedAt: gardenRes.data.updated_at || gardenRes.data.state.updatedAt })
     : createDefaultGardenState()
+  const remoteQuizMap = {}
+  for (const row of quizRes.data || []) {
+    remoteQuizMap[row.story_id] = remoteQuizToLocal(row)
+  }
+
+  replaceAllStoryQuizProgress(remoteQuizMap, { notifySync: false })
 
   await Promise.all([
     replaceAllReadingProgress(progressRecords),
@@ -393,6 +382,7 @@ async function runSync(user, { adoptExistingIfLocalEmpty = true } = {}) {
     remoteAwardsRes,
     remoteStoriesRes,
     remoteGardenRes,
+    remoteQuizRes,
     localProgress,
     localFavorites,
     localLedger,
@@ -404,6 +394,7 @@ async function runSync(user, { adoptExistingIfLocalEmpty = true } = {}) {
     supabase.from('points_awards').select('*').eq('child_id', childId),
     supabase.from('user_stories').select('*').eq('child_id', childId),
     supabase.from('garden_state').select('*').eq('child_id', childId).maybeSingle(),
+    supabase.from('quiz_progress').select('*').eq('child_id', childId),
     getAllReadingProgress().catch(() => []),
     getAllFavorites().catch(() => []),
     getPointsLedger().catch(() => ({ totalPoints: 0, awards: {} })),
@@ -417,6 +408,8 @@ async function runSync(user, { adoptExistingIfLocalEmpty = true } = {}) {
   if (remoteStoriesRes.error) throw remoteStoriesRes.error
   const gardenTableAvailable = !isMissingRelationError(remoteGardenRes.error)
   if (remoteGardenRes.error && gardenTableAvailable) throw remoteGardenRes.error
+  const quizTableAvailable = !isMissingRelationError(remoteQuizRes.error)
+  if (remoteQuizRes.error && quizTableAvailable) throw remoteQuizRes.error
 
   // 1. Merge reading progress
   const remoteProgressById = new Map((remoteProgressRes.data || []).map((row) => [row.story_id, remoteProgressToLocal(row)]))
@@ -607,6 +600,48 @@ async function runSync(user, { adoptExistingIfLocalEmpty = true } = {}) {
     gardenTableAvailable ? remoteGardenRes.data : null,
   )
 
+  // 6. Merge Quiz progress (union of solved question IDs + newer active attempt state)
+  const localQuizMap = getAllStoryQuizProgress()
+  const remoteQuizById = new Map(
+    (quizTableAvailable ? remoteQuizRes.data || [] : []).map((row) => [row.story_id, remoteQuizToLocal(row)]),
+  )
+  const allQuizStoryIds = new Set([...Object.keys(localQuizMap), ...remoteQuizById.keys()])
+  const mergedQuizMap = {}
+  const quizUpserts = []
+
+  for (const storyId of allQuizStoryIds) {
+    const localQuiz = localQuizMap[storyId]
+    const remoteQuiz = remoteQuizById.get(storyId)
+    if (localQuiz && !remoteQuiz) {
+      mergedQuizMap[storyId] = localQuiz
+      quizUpserts.push(localQuizToRemote(childId, storyId, localQuiz))
+    } else if (!localQuiz && remoteQuiz) {
+      mergedQuizMap[storyId] = remoteQuiz
+    } else if (localQuiz && remoteQuiz) {
+      const localTime = Number(localQuiz.updatedAt) || 0
+      const remoteTime = Number(remoteQuiz.updatedAt) || 0
+      const newer = localTime >= remoteTime ? localQuiz : remoteQuiz
+      const unionCorrect = Array.from(
+        new Set([
+          ...(Array.isArray(localQuiz.correctQuestionIds) ? localQuiz.correctQuestionIds : []),
+          ...(Array.isArray(remoteQuiz.correctQuestionIds) ? remoteQuiz.correctQuestionIds : []),
+        ]),
+      )
+      const merged = {
+        activeQuestionIds: Array.isArray(newer.activeQuestionIds) ? newer.activeQuestionIds : [],
+        correctQuestionIds: unionCorrect,
+        questionIndex: Math.max(0, Number(newer.questionIndex) || 0),
+        finished: Boolean(newer.finished),
+        updatedAt: Math.max(localTime, remoteTime) || Date.now(),
+      }
+      mergedQuizMap[storyId] = merged
+      const remoteCorrectCount = Array.isArray(remoteQuiz.correctQuestionIds) ? remoteQuiz.correctQuestionIds.length : 0
+      if (localTime > remoteTime || unionCorrect.length > remoteCorrectCount) {
+        quizUpserts.push(localQuizToRemote(childId, storyId, merged))
+      }
+    }
+  }
+
   // Push remote upserts in parallel
   const pushPromises = []
   if (progressUpserts.length > 0) {
@@ -641,6 +676,11 @@ async function runSync(user, { adoptExistingIfLocalEmpty = true } = {}) {
       ),
     )
   }
+  if (quizTableAvailable && quizUpserts.length > 0) {
+    pushPromises.push(
+      supabase.from('quiz_progress').upsert(quizUpserts, { onConflict: 'child_id,story_id' }),
+    )
+  }
 
   const pushResults = await Promise.all(pushPromises)
   for (const res of pushResults) {
@@ -648,6 +688,7 @@ async function runSync(user, { adoptExistingIfLocalEmpty = true } = {}) {
   }
 
   // Write merged results back to local offline storage
+  replaceAllStoryQuizProgress(mergedQuizMap, { notifySync: false })
   await Promise.all([
     replaceAllReadingProgress(mergedProgress),
     replacePointsLedger(mergedAwards),

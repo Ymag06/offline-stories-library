@@ -10,6 +10,10 @@ export const lionAndMouseChallenge = [
       { label: 'C', text: { en: 'It started to rain.', my: 'မိုးရွာလာတယ်' } },
     ],
     answer: 'B',
+    hint: {
+      en: 'Think about the tiny visitor who accidentally woke up the lion in the middle of his nap.',
+      my: 'ခြင်္သေ့ကြီး အိပ်ပျော်နေတုန်း မတော်တဆ လာနှိုးမိလိုက်တဲ့ သတ္တဝါငယ်လေး ဘာလုပ်မိလဲ ပြန်သတိရကြည့်နော်။',
+    },
   },
   {
     question: {
@@ -22,6 +26,10 @@ export const lionAndMouseChallenge = [
       { label: 'C', text: { en: 'Chased and scared away the hunter.', my: 'မုဆိုးကို လိုက်ခြောက်တယ်' } },
     ],
     answer: 'B',
+    hint: {
+      en: 'Remember what tiny, sharp strength a mouse has that helped break through the ropes.',
+      my: 'ကြွက်ကလေးမှာ ပိုက်ကွန်ကြိုးတွေကို ပြတ်အောင်လုပ်နိုင်တဲ့ ဘယ်အရာလေး ရှိသလဲ စဉ်းစားကြည့်ပါဦး။',
+    },
   },
   {
     question: {
@@ -34,5 +42,9 @@ export const lionAndMouseChallenge = [
       { label: 'C', text: { en: 'Do not disturb someone who is sleeping.', my: 'အိပ်နေတဲ့သူကို မနှောင့်ယှက်ရဘူး' } },
     ],
     answer: 'B',
+    hint: {
+      en: 'Think about how even the tiniest friend was able to save the mighty king of the jungle.',
+      my: 'အရမ်းသေးငယ်တဲ့ သူငယ်ချင်းလေးတောင် အင်အားကြီးတဲ့ ခြင်္သေ့ကြီးကို ကယ်တင်နိုင်ခဲ့တဲ့ သင်ခန်းစာကို ပြန်တွေးကြည့်နော်။',
+    },
   },
 ];

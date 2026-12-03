@@ -1,14 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import BackButton from "../components/BackButton.jsx";
 import CelebrationBurst from "../components/CelebrationBurst.jsx";
-import { StarIcon, VolumeOffIcon, VolumeOnIcon } from "../components/Icons.jsx";
-import OwlMascot from "../components/OwlMascot.jsx";
-import { getStoryChallenge } from "../data/storyChallenges/index.js";
+import CompanionBanner from "../components/CompanionBanner.jsx";
+import { LearningRewardSvg } from "../components/GardenArt.jsx";
 import {
-  awardChallengeQuestionPoints,
-  CHALLENGE_QUESTION_POINTS,
-} from "../lib/points.js";
-import { usePointsSummary } from "../lib/usePointsSummary.js";
+  ArrowRightIcon,
+  BookOpenIcon,
+  CheckCircleIcon,
+  SproutIcon,
+} from "../components/Icons.jsx";
+import LearningRewardModal from "../components/LearningRewardModal.jsx";
+import FoxMascot from "../components/FoxMascot.jsx";
+import { getLocalizedGardenText } from "../data/gardenCatalog.js";
+import { getStoryChallenge } from "../data/storyChallenges/index.js";
+import { recordStoryQuizCompleted } from "../lib/garden.js";
+import { useGardenSummary } from "../lib/useGardenSummary.js";
 import {
   clearStoryQuizProgress,
   resolveQuizSession,
@@ -17,8 +23,6 @@ import {
 import {
   playCorrectSound,
   playIncorrectSound,
-  readQuizSoundEnabled,
-  saveQuizSoundEnabled,
 } from "../lib/quizSounds.js";
 import { getStoryTitle } from "../lib/storyContent.js";
 
@@ -26,7 +30,14 @@ function makeQuestionLabel(template, current, total) {
   return template.replace("{current}", current).replace("{total}", total);
 }
 
-export default function ChallengePage({ story, language, text, onBack }) {
+export default function ChallengePage({
+  story,
+  language,
+  text,
+  onOpenGarden,
+  onReadStory,
+  onBack,
+}) {
   const allQuestions = useMemo(
     () => getStoryChallenge(story.id) || [],
     [story.id],
@@ -36,26 +47,27 @@ export default function ChallengePage({ story, language, text, onBack }) {
   );
   const [selectedOption, setSelectedOption] = useState("");
   const [checked, setChecked] = useState(false);
-  const { availablePoints } = usePointsSummary();
-  const prevPointsRef = useRef(availablePoints);
-  const [starsBumping, setStarsBumping] = useState(false);
-  const [pointFeedback, setPointFeedback] = useState(null);
-  const [soundEnabled, setSoundEnabled] = useState(() =>
-    readQuizSoundEnabled(),
-  );
+  const { completedLearningCount } = useGardenSummary();
+  const prevCountRef = useRef(completedLearningCount);
+  const [gardenBumping, setGardenBumping] = useState(false);
+  const [learningOutcome, setLearningOutcome] = useState(null);
+  const [showRewardModal, setShowRewardModal] = useState(false);
+  const completionRecordedRef = useRef(false);
 
   useEffect(() => {
-    if (availablePoints > prevPointsRef.current) {
-      setStarsBumping(true);
+    if (completedLearningCount > prevCountRef.current) {
+      setGardenBumping(true);
     }
-    prevPointsRef.current = availablePoints;
-  }, [availablePoints]);
+    prevCountRef.current = completedLearningCount;
+  }, [completedLearningCount]);
 
   useEffect(() => {
     setSessionState(resolveQuizSession(story.id, allQuestions));
     setSelectedOption("");
     setChecked(false);
-    setPointFeedback(null);
+    setLearningOutcome(null);
+    setShowRewardModal(false);
+    completionRecordedRef.current = false;
   }, [story.id, allQuestions]);
 
   const { activeQuestions, correctQuestionIds, questionIndex, finished } =
@@ -72,25 +84,38 @@ export default function ChallengePage({ story, language, text, onBack }) {
     [allQuestions, correctQuestionIds],
   );
   const totalSolved = correctQuestionIds.size;
-  const allCorrect = missedQuestions.length === 0;
+  const allCorrect = allQuestions.length > 0 && missedQuestions.length === 0;
 
-  const toggleSound = () => {
-    setSoundEnabled((current) => {
-      const next = !current;
-      saveQuizSoundEnabled(next);
-      return next;
-    });
-  };
+  useEffect(() => {
+    if (!finished || !allCorrect) {
+      completionRecordedRef.current = false;
+      return;
+    }
+    if (completionRecordedRef.current) return;
+    completionRecordedRef.current = true;
+
+    let active = true;
+    recordStoryQuizCompleted(story.id)
+      .then((outcome) => {
+        if (!active) return;
+        setLearningOutcome(outcome);
+        if (outcome.newlyUnlocked && outcome.reward) {
+          setShowRewardModal(true);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, [allCorrect, finished, story.id]);
 
   const checkAnswer = useCallback(() => {
     if (!selectedOption || checked || !question) return;
     const isRight = selectedOption === question.answer;
     setChecked(true);
-    setPointFeedback(null);
-    if (soundEnabled) {
-      if (isRight) playCorrectSound();
-      else playIncorrectSound();
-    }
+    if (isRight) playCorrectSound();
+    else playIncorrectSound();
 
     const nextCorrectSet = new Set(correctQuestionIds);
     if (isRight) {
@@ -99,11 +124,6 @@ export default function ChallengePage({ story, language, text, onBack }) {
         ...current,
         correctQuestionIds: nextCorrectSet,
       }));
-      awardChallengeQuestionPoints(story.id, questionId)
-        .then((result) => {
-          setPointFeedback({ questionId, awarded: result.awarded });
-        })
-        .catch(() => setPointFeedback({ questionId, error: true }));
     }
 
     const isLastInRound = questionIndex >= activeQuestions.length - 1;
@@ -121,7 +141,6 @@ export default function ChallengePage({ story, language, text, onBack }) {
     questionId,
     questionIndex,
     selectedOption,
-    soundEnabled,
     story.id,
   ]);
 
@@ -136,7 +155,6 @@ export default function ChallengePage({ story, language, text, onBack }) {
     }));
     setSelectedOption("");
     setChecked(false);
-    setPointFeedback(null);
   }, [activeQuestions.length, questionIndex]);
 
   const retryMissed = useCallback(() => {
@@ -149,7 +167,6 @@ export default function ChallengePage({ story, language, text, onBack }) {
     });
     setSelectedOption("");
     setChecked(false);
-    setPointFeedback(null);
     saveStoryQuizProgress(story.id, {
       activeQuestionIds: missedQuestions.map((item) => item.question.en),
       correctQuestionIds: Array.from(correctQuestionIds),
@@ -168,7 +185,9 @@ export default function ChallengePage({ story, language, text, onBack }) {
     });
     setSelectedOption("");
     setChecked(false);
-    setPointFeedback(null);
+    setLearningOutcome(null);
+    setShowRewardModal(false);
+    completionRecordedRef.current = false;
   }, [allQuestions, story.id]);
 
   useEffect(() => {
@@ -311,34 +330,19 @@ export default function ChallengePage({ story, language, text, onBack }) {
                 activeQuestions.length,
               )}
         </div>
-        <div className="flex shrink-0 items-center gap-[clamp(5px,1.2vw,8px)]">
-          <button
-            type="button"
-            onClick={toggleSound}
-            aria-pressed={soundEnabled}
-            aria-label={
-              soundEnabled ? text.challengeSoundOn : text.challengeSoundOff
-            }
-            title={
-              soundEnabled ? text.challengeSoundOn : text.challengeSoundOff
-            }
-            className="grid size-[clamp(32px,4.8vw,36px)] cursor-pointer place-items-center rounded-full border border-[#e0d9e9] bg-white text-[#5d4b7a] transition hover:border-[#b9a5e9] hover:bg-[#f6f2ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7547f5] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] warm:hover:bg-[#DFCA9E] warm:focus-visible:outline-[#B3934E] dark:border-line dark:bg-[#221F1C] dark:text-[#F6D78F] dark:hover:bg-[#2C2722] dark:focus-visible:outline-[#EAB952]"
-          >
-            {soundEnabled ? (
-              <VolumeOnIcon className="size-[clamp(14px,1.9vw,16px)]" />
-            ) : (
-              <VolumeOffIcon className="size-[clamp(14px,1.9vw,16px)] opacity-70" />
+        <div
+          className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#b9e1c4] bg-[#eaf9ee] px-[clamp(9px,1.8vw,12px)] py-[clamp(5px,1vw,8px)] text-[clamp(11px,1.6vw,12px)] font-extrabold text-[#1f623a] warm:border-[#8BA879] warm:bg-[#C6D8B9] warm:text-[#3E3226] dark:border-[#3A5C44] dark:bg-[#223428] dark:text-[#A9DFBA] ${gardenBumping ? "stars-bump" : ""}`}
+          aria-label={text.gardenNav}
+          role="status"
+          onAnimationEnd={() => setGardenBumping(false)}
+        >
+          <SproutIcon className="size-3.5 shrink-0" />
+          <span>
+            {text.gardenCompactBadge.replace(
+              "{count}",
+              String(completedLearningCount),
             )}
-          </button>
-          <div
-            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#fff1d5] px-[clamp(9px,1.8vw,12px)] py-[clamp(5px,1vw,8px)] text-[clamp(11px,1.6vw,12px)] font-extrabold text-[#6e4b12] warm:border warm:border-[#C6A76E] warm:bg-[#DFCA9E] warm:text-[#3E3226] dark:border dark:border-[#6A5226] dark:bg-[#332A1B] dark:text-[#F6D78F] ${starsBumping ? "stars-bump" : ""}`}
-            aria-label={text.pointsTitle}
-            role="status"
-            onAnimationEnd={() => setStarsBumping(false)}
-          >
-            <StarIcon className="size-3.5 shrink-0 text-[#c98312] dark:text-[#F5D284]" />
-            <span>{text.pointsTotal.replace("{points}", String(availablePoints))}</span>
-          </div>
+          </span>
         </div>
       </header>
 
@@ -359,11 +363,11 @@ export default function ChallengePage({ story, language, text, onBack }) {
       </div>
 
       {finished ? (
-        <div className="dialog-panel-in relative flex flex-1 flex-col items-center justify-center overflow-hidden rounded-[clamp(18px,3vw,25px)] bg-white px-[clamp(16px,3vw,24px)] py-[clamp(24px,5vw,40px)] text-center shadow-[0_8px_25px_rgba(61,43,91,0.06)] warm:border warm:border-[#C6A76E] warm:bg-[#F2E6CE] dark:border dark:border-line dark:bg-[#221F1C]">
+        <div className="dialog-panel-in relative flex flex-1 flex-col items-center justify-center overflow-hidden rounded-[clamp(18px,3vw,25px)] bg-white px-[clamp(16px,3vw,24px)] py-[clamp(24px,5vw,36px)] text-center shadow-[0_8px_25px_rgba(61,43,91,0.06)] warm:border warm:border-[#C6A76E] warm:bg-[#F2E6CE] dark:border dark:border-line dark:bg-[#221F1C]">
           {totalSolved > 0 && <CelebrationBurst />}
-          <OwlMascot
-            pose={totalSolved > 0 ? "celebrating" : "thinking"}
-            className="relative z-[1] size-[clamp(80px,13vw,112px)]"
+          <FoxMascot
+            pose={allCorrect ? "celebrating" : totalSolved > 0 ? "encouraging" : "thinking"}
+            className="relative z-[1] size-[clamp(80px,13vw,108px)]"
             loading="eager"
           />
           <h1 className="relative z-[1] mt-4 mb-2 font-story text-[clamp(22px,4.5vw,30px)] font-extrabold leading-[1.35] my:mb-3 my:leading-[1.6]">
@@ -374,18 +378,81 @@ export default function ChallengePage({ story, language, text, onBack }) {
           <p className="relative z-[1] m-0 text-[clamp(12.5px,1.9vw,14px)] leading-6 text-[#716c81] my:leading-[1.75] warm:text-[#73624E] dark:text-[#B9AEA0]">
             {getStoryTitle(story, language)}
           </p>
+          <p className="relative z-[1] mt-2.5 mb-0 max-w-[440px] rounded-2xl border border-[#e7e0f2] bg-[#f9f6ff] px-4 py-2.5 text-[clamp(12px,1.8vw,13.5px)] leading-relaxed font-semibold text-[#3c3459] my:leading-[1.75] warm:border-[#C6A76E] warm:bg-[#EFE2C6] warm:text-[#3E3226] dark:border-[#3A352E] dark:bg-[#2A2621] dark:text-[#F3ECE1]">
+            “{allCorrect
+              ? text.companionQuizFinishAllCorrect
+              : text.companionQuizFinishRetry
+                  .replace("{score}", String(totalSolved))
+                  .replace("{missed}", String(missedQuestions.length))}”
+          </p>
+
+          {/* Learning Garden Status Feedback */}
+          {allCorrect && learningOutcome?.eligible && (
+            <div className="ui-fade-up relative z-[1] mt-5 w-full rounded-2xl border border-[#c5e5cd] bg-[#eefaf1] p-4 text-left warm:border-[#8BA879] warm:bg-[#E7D5B4]/85 dark:border-[#3A5C44] dark:bg-[#1E2C22]">
+              {learningOutcome.newlyUnlocked && learningOutcome.reward ? (
+                <div className="flex items-center gap-3">
+                  <div className="size-14 shrink-0">
+                    <LearningRewardSvg
+                      rewardId={learningOutcome.reward.id}
+                      type={learningOutcome.reward.type}
+                      className="size-full"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#1f6a3c] uppercase warm:text-[#3E3226] dark:text-[#A9DFBA]">
+                      <CheckCircleIcon className="size-3.5 shrink-0" />
+                      <span>{text.learningCompleteTitle}</span>
+                    </span>
+                    <p className="mt-0.5 mb-0 text-xs leading-relaxed font-bold text-[#264632] my:leading-[1.7] warm:text-[#3E3226] dark:text-[#F3ECE1]">
+                      {text.learningRewardUnlockedLabel.replace(
+                        "{reward}",
+                        getLocalizedGardenText(learningOutcome.reward.name, language),
+                      )}
+                    </p>
+                  </div>
+                </div>
+              ) : learningOutcome.maxStageReached ? (
+                <div className="flex items-center gap-3">
+                  <SproutIcon className="size-6 shrink-0 text-[#2f8f5b] dark:text-[#A9DFBA]" />
+                  <p className="m-0 text-xs leading-relaxed font-bold text-[#264632] my:leading-[1.7] warm:text-[#3E3226] dark:text-[#F3ECE1]">
+                    {text.gardenMaxStageReachedNote}
+                  </p>
+                </div>
+              ) : (
+                <div className="flex items-center gap-3">
+                  <SproutIcon className="size-6 shrink-0 text-[#2f8f5b] dark:text-[#A9DFBA]" />
+                  <p className="m-0 text-xs leading-relaxed font-bold text-[#264632] my:leading-[1.7] warm:text-[#3E3226] dark:text-[#F3ECE1]">
+                    {text.quizRewardAlreadyEarned}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       ) : (
         <>
           <div className="mb-4 grid min-h-[clamp(168px,26vw,220px)] place-content-center justify-items-center gap-[clamp(8px,1.8vw,12px)] rounded-[clamp(18px,3vw,25px)] bg-white px-[clamp(14px,3vw,24px)] py-[clamp(14px,3vw,24px)] text-center shadow-[0_8px_25px_rgba(61,43,91,0.06)] warm:border warm:border-[#C6A76E] warm:bg-[#F2E6CE] dark:border dark:border-line dark:bg-[#221F1C]">
-            <OwlMascot
-              pose={checked && correct ? "celebrating" : "thinking"}
+            <FoxMascot
+              pose={
+                checked
+                  ? correct
+                    ? "celebrating"
+                    : "encouraging"
+                  : questionIndex === 0
+                    ? "curious"
+                    : "thinking"
+              }
               className="size-[clamp(56px,9vw,80px)]"
               loading="eager"
             />
             <h1 className="m-0 max-w-[470px] font-story text-[clamp(18px,4.5vw,29px)] font-extrabold leading-[1.55] tracking-[-0.025em] my:leading-[1.72] my:tracking-normal">
               {question.question[language]}
             </h1>
+            {questionIndex === 0 && !checked && (
+              <p className="m-0 max-w-[420px] text-[clamp(11.5px,1.7vw,13px)] font-semibold text-[#6e6485] my:leading-[1.7] warm:text-[#6B5A45] dark:text-[#C5B9A8]">
+                “{text.companionQuizBeforeStart}”
+              </p>
+            )}
           </div>
 
           <div
@@ -419,33 +486,56 @@ export default function ChallengePage({ story, language, text, onBack }) {
           </div>
 
           {checked && (
-            <p
-              className={`ui-fade-up mt-3 mb-0 text-center text-sm font-bold ${correct ? "text-[#25814e] dark:text-[#88d7a8]" : "text-[#a14d44] dark:text-[#ffaaa0]"}`}
+            <CompanionBanner
+              pose={correct ? "celebrating" : "encouraging"}
+              name={text.companionName}
+              badge={correct ? text.challengeCorrect : text.companionQuizHintBadge}
+              message={correct ? text.companionQuizCorrectLead : text.companionQuizWrongLead}
+              subtext={!correct ? (question.hint?.[language] || text.challengeIncorrect) : undefined}
+              tone={correct ? "celebrate" : "hint"}
+              compact
               role="status"
-            >
-              {correct ? text.challengeCorrect : text.challengeIncorrect}
-              {correct && pointFeedback?.questionId === questionId && (
-                <span className="ml-2">
-                  {pointFeedback.error
-                    ? text.pointsSaveError
-                    : pointFeedback.awarded
-                      ? text.pointsEarned.replace(
-                          "{points}",
-                          String(CHALLENGE_QUESTION_POINTS),
-                        )
-                      : text.pointsAlreadyEarned}
-                </span>
-              )}
-            </p>
+              ariaLive="polite"
+              className="mt-3.5"
+            />
           )}
         </>
       )}
 
       <div className="mt-auto pt-5">
         {finished ? (
-          <div className="grid gap-3">
+          <div className="grid gap-2.5">
+            {allCorrect &&
+              learningOutcome?.eligible &&
+              typeof onOpenGarden === "function" && (
+                <button
+                  className="inline-flex min-h-[clamp(44px,6.4vw,54px)] w-full cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-[#2f8f5b] px-5 text-[clamp(13px,1.9vw,15px)] font-extrabold text-white shadow-[0_4px_0_#206941] transition hover:-translate-y-0.5 hover:bg-[#277b4d] active:translate-y-0.5 warm:bg-[#3A7D56] warm:shadow-[0_4px_0_#26563B] dark:bg-[#4B9B6C] dark:text-[#0F1B14] dark:shadow-[0_4px_0_#2A6141]"
+                  type="button"
+                  onClick={onOpenGarden}
+                >
+                  <SproutIcon className="size-4.5 shrink-0" />
+                  <span>{text.visitYourGarden}</span>
+                  <ArrowRightIcon className="size-4 shrink-0" />
+                </button>
+              )}
+
+            {allCorrect &&
+              learningOutcome &&
+              !learningOutcome.storyReadCompleted &&
+              typeof onReadStory === "function" && (
+                <button
+                  className="inline-flex min-h-[clamp(40px,5.8vw,48px)] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#95c9a3] bg-[#eaf9ee] px-5 text-[clamp(12.5px,1.8vw,14px)] font-extrabold text-[#1f623a] shadow-[0_3px_0_rgba(38,118,68,0.16)] transition hover:-translate-y-0.5 hover:bg-[#daf3e1] active:translate-y-0.5 warm:border-[#8BA879] warm:bg-[#C6D8B9] warm:text-[#3E3226] warm:shadow-[0_3px_0_#95B185] dark:border-[#3A5C44] dark:bg-[#223428] dark:text-[#A9DFBA]"
+                  type="button"
+                  onClick={() => onReadStory(story)}
+                >
+                  <BookOpenIcon className="size-4 shrink-0" />
+                  <span>{text.gardenReadStoryCta}</span>
+                  <ArrowRightIcon className="size-3.5 shrink-0" />
+                </button>
+              )}
+
             <button
-              className="min-h-[clamp(42px,6.4vw,56px)] w-full cursor-pointer rounded-full border-0 bg-[#7047f5] px-5 text-[clamp(12.5px,1.9vw,14px)] font-extrabold text-white transition hover:bg-[#6037e6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7547f5] warm:bg-[#DBC282] warm:text-[#3E3226] warm:shadow-[0_4px_0_#B3934E] warm:hover:bg-[#D1B46D] dark:bg-[#EAB952] dark:text-[#1D1710] dark:shadow-[0_4px_0_#A87B22] dark:hover:bg-[#F2C666]"
+              className="min-h-[clamp(42px,6.4vw,52px)] w-full cursor-pointer rounded-full border-0 bg-[#7047f5] px-5 text-[clamp(12.5px,1.9vw,14px)] font-extrabold text-white transition hover:bg-[#6037e6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7547f5] warm:bg-[#DBC282] warm:text-[#3E3226] warm:shadow-[0_4px_0_#B3934E] warm:hover:bg-[#D1B46D] dark:bg-[#EAB952] dark:text-[#1D1710] dark:shadow-[0_4px_0_#A87B22] dark:hover:bg-[#F2C666]"
               type="button"
               onClick={allCorrect ? restartAll : retryMissed}
             >
@@ -490,6 +580,23 @@ export default function ChallengePage({ story, language, text, onBack }) {
           </>
         )}
       </div>
+
+      <LearningRewardModal
+        open={showRewardModal}
+        reward={learningOutcome?.reward}
+        companion={learningOutcome?.companion}
+        completedLearningCount={
+          learningOutcome?.reward?.learningNumber ||
+          learningOutcome?.unlockedStageCount ||
+          completedLearningCount
+        }
+        story={story}
+        activityType="quiz"
+        language={language}
+        text={text}
+        onVisitGarden={onOpenGarden}
+        onClose={() => setShowRewardModal(false)}
+      />
     </section>
   );
 }

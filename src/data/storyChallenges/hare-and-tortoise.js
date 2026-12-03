@@ -10,6 +10,10 @@ export const hareAndTortoiseChallenge = [
       { label: 'C', text: { en: "Because the tortoise didn't want to join the race.", my: 'လိပ်က ပြိုင်ပွဲမဝင်ချင်လို့' } },
     ],
     answer: 'B',
+    hint: {
+      en: 'Think about how the hare compared his own speed with the way the tortoise walked.',
+      my: 'ယုန်က သူပြေးနိုင်တဲ့အရှိန်နဲ့ လိပ်သွားတဲ့ပုံစံကို ဘယ်လိုနှိုင်းယှဉ်ပြီး နောက်ပြောင်ခဲ့လဲ ပြန်စဉ်းစားကြည့်နော်။',
+    },
   },
   {
     question: {
@@ -22,6 +26,10 @@ export const hareAndTortoiseChallenge = [
       { label: 'C', text: { en: 'Both of them', my: 'နှစ်ယောက်လုံး' } },
     ],
     answer: 'B',
+    hint: {
+      en: 'Remember which runner felt too sure of winning and lay down under a tree to rest.',
+      my: 'ပြိုင်ပွဲမှာ နိုင်မှာသေချာတယ်လို့ ယုံကြည်လွန်းပြီး သစ်ပင်အောက်မှာ ခဏနားလိုက်တဲ့သူကို ပြန်သတိရကြည့်နော်။',
+    },
   },
   {
     question: {
@@ -34,6 +42,10 @@ export const hareAndTortoiseChallenge = [
       { label: 'C', text: { en: 'Kept going slowly without stopping', my: 'မရပ်မနား တဖြည်းဖြည်း ဆက်သွားခဲ့တယ်' } },
     ],
     answer: 'C',
+    hint: {
+      en: 'Even though he was far behind at first, think about how the tortoise moved step by step.',
+      my: 'အစမှာ နောက်ကျကျန်ခဲ့ပေမယ့် လိပ်က တစ်လှမ်းချင်း ဘယ်လိုဆက်လုပ်သွားခဲ့လဲ ပြန်စဉ်းစားကြည့်ပါဦး။',
+    },
   },
   {
     question: {
@@ -46,6 +58,10 @@ export const hareAndTortoiseChallenge = [
       { label: 'C', text: { en: 'Both at the same time', my: 'နှစ်ယောက်လုံး တစ်ချိန်တည်း' } },
     ],
     answer: 'B',
+    hint: {
+      en: 'Think about who was still moving steadily while the other runner was napping.',
+      my: 'တစ်ယောက်က အိပ်ပျော်နေချိန်မှာ မရပ်မနား ဆက်သွားနေတဲ့သူက ဘယ်သူလဲ စဉ်းစားကြည့်နော်။',
+    },
   },
   {
     question: {
@@ -58,5 +74,9 @@ export const hareAndTortoiseChallenge = [
       { label: 'C', text: { en: 'Running too fast', my: 'အရမ်းမြန်မြန်ပြေးခဲ့တာကို' } },
     ],
     answer: 'B',
+    hint: {
+      en: 'Think about the attitude the hare had toward the tortoise before the race even ended.',
+      my: 'ပြိုင်ပွဲမပြီးခင်မှာ ယုန်က လိပ်အပေါ် ဘယ်လိုစိတ်ထားမျိုး ထားခဲ့မိလဲ ပြန်တွေးကြည့်ပါဦး။',
+    },
   },
 ]

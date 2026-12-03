@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Header from './components/Header.jsx'
 import BackToTopButton from './components/BackToTopButton.jsx'
-import OwlGuideOverlay, { hasSeenHomeTour } from './components/OwlGuideOverlay.jsx'
+import { SparklesIcon } from './components/Icons.jsx'
 import PageFooter from './components/PageFooter.jsx'
 import PageLoader from './components/PageLoader.jsx'
+import WelcomePage, { hasSeenWelcome } from './pages/WelcomePage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LibraryPage from './pages/LibraryPage.jsx'
 import MyStoriesPage from './pages/MyStoriesPage.jsx'
@@ -48,6 +49,7 @@ import { messages } from './i18n.js'
 
 const THEME_CHOICE_KEY = 'story-library-theme-choice'
 const LEGACY_THEME_KEY = 'story-library-theme'
+const FONT_CHOICE_KEY = 'story-library-reader-font'
 const ROUTE_SESSION_KEY = 'story-library-route'
 const HISTORY_SESSION_KEY = 'story-library-history'
 const MAX_HISTORY_ENTRIES = 50
@@ -66,6 +68,14 @@ function readSavedLanguage() {
     return window.localStorage.getItem('story-library-language') === 'my' ? 'my' : 'en'
   } catch {
     return 'en'
+  }
+}
+
+function readSavedFont() {
+  try {
+    return window.localStorage.getItem(FONT_CHOICE_KEY) === 'serif' ? 'serif' : 'sans'
+  } catch {
+    return 'sans'
   }
 }
 
@@ -209,6 +219,7 @@ export default function App() {
   const [initialRoute] = useState(() => parseHashRoute(readInitialHash()))
   const [language, setLanguage] = useState(readSavedLanguage)
   const [theme, setTheme] = useState(readSavedTheme)
+  const [fontStyle, setFontStyle] = useState(readSavedFont)
   const [profileName, setProfileName] = useState(readProfileNickname)
   const [profileAvatar, setProfileAvatar] = useState(readProfileAvatar)
   const [activeChildId, setActiveChildId] = useState(readLocalProfileId)
@@ -219,7 +230,9 @@ export default function App() {
   const [accountDialogOpen, setAccountDialogOpen] = useState(false)
   const [accountPromptMode, setAccountPromptMode] = useState(false)
   const [pendingFirstVisitAuthPrompt, setPendingFirstVisitAuthPrompt] = useState(false)
-  const [owlTourOpen, setOwlTourOpen] = useState(false)
+  const [showWelcome, setShowWelcome] = useState(
+    () => !hasSeenWelcome() && initialRoute.section === 'home' && !initialRoute.storyId,
+  )
   const [librarySearchQuery, setLibrarySearchQuery] = useState('')
   const [searchFocusNonce, setSearchFocusNonce] = useState(0)
   const [section, setSection] = useState(initialRoute.section)
@@ -338,7 +351,7 @@ export default function App() {
     }
   }, [runCloudSync])
 
-  // Wait until the first-visit Owl Tour finishes before showing the optional Sign-in prompt.
+  // Wait until the first-visit Welcome page finishes before showing the optional Sign-in prompt.
   useEffect(() => {
     if (!pendingFirstVisitAuthPrompt || authUser || accountDialogOpen || readAccountPromptDismissed()) {
       return undefined
@@ -346,11 +359,7 @@ export default function App() {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       return undefined
     }
-    if (owlTourOpen || isPageTransitioning || pendingStory || profileOpen) {
-      return undefined
-    }
-    const homeTourPending = section === 'home' && !activeStoryId && !selectedStory && !hasSeenHomeTour()
-    if (homeTourPending) {
+    if (showWelcome || isPageTransitioning || pendingStory || profileOpen) {
       return undefined
     }
 
@@ -363,15 +372,12 @@ export default function App() {
     return () => window.clearTimeout(promptTimer)
   }, [
     accountDialogOpen,
-    activeStoryId,
     authUser,
     isPageTransitioning,
-    owlTourOpen,
     pendingFirstVisitAuthPrompt,
     pendingStory,
     profileOpen,
-    section,
-    selectedStory,
+    showWelcome,
   ])
 
   useEffect(() => {
@@ -568,6 +574,15 @@ export default function App() {
       // The selected theme still applies for the current session if storage is unavailable.
     }
   }, [])
+  const handleFontChange = useCallback((nextFont) => {
+    const normalized = nextFont === 'serif' ? 'serif' : 'sans'
+    setFontStyle(normalized)
+    try {
+      window.localStorage.setItem(FONT_CHOICE_KEY, normalized)
+    } catch {
+      // The selected font still applies for the current session if storage is unavailable.
+    }
+  }, [])
 
   useEffect(() => {
     const onHashChange = () => {
@@ -709,6 +724,10 @@ export default function App() {
     if (themeColorMeta) themeColorMeta.setAttribute('content', THEME_META_COLORS[theme] || THEME_META_COLORS.warm)
   }, [theme])
 
+  useEffect(() => {
+    document.documentElement.dataset.font = fontStyle
+  }, [fontStyle])
+
   const navigate = (nextSection, nextCategory = 'stories') => {
     setLibrarySearchQuery('')
     const nextRoute = {
@@ -800,8 +819,31 @@ export default function App() {
     setSearchFocusNonce((current) => current + 1)
   }
 
+  const handleFinishWelcome = useCallback(() => {
+    setShowWelcome(false)
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }, [])
+
+  const openWelcomeForTesting = useCallback(() => {
+    closeProfileMenu()
+    setPendingStory(null)
+    setShowWelcome(true)
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }, [closeProfileMenu])
+
   const contentSection = section
   const isResolvingStory = Boolean(activeStoryId && !selectedStory)
+
+  if (showWelcome) {
+    return (
+      <WelcomePage
+        text={text}
+        language={language}
+        onLanguageChange={setLanguage}
+        onFinish={handleFinishWelcome}
+      />
+    )
+  }
 
   return (
     <>
@@ -818,6 +860,8 @@ export default function App() {
           onLanguageChange={setLanguage}
           theme={theme}
           onThemeChange={handleThemeChange}
+          fontStyle={fontStyle}
+          onFontChange={handleFontChange}
           onSaveNickname={handleSaveNickname}
           onSelectAvatar={handleSelectAvatar}
           onCloseProfile={closeProfileMenu}
@@ -843,9 +887,17 @@ export default function App() {
             <PageLoader label={text.progressLoading} />
           ) : selectedStory ? (
             readerMode === 'challenge' ? (
-              <ChallengePage key={selectedStory.id} story={selectedStory} language={language} text={text} onBack={goBack} />
+              <ChallengePage
+                key={selectedStory.id}
+                story={selectedStory}
+                language={language}
+                text={text}
+                onOpenGarden={() => navigate('garden')}
+                onReadStory={openStoryChoice}
+                onBack={goBack}
+              />
             ) : (
-              <ReaderPage key={selectedStory.id} story={selectedStory} mode={readerMode} language={language} text={text} theme={theme} onLanguageChange={setLanguage} onThemeChange={handleThemeChange} onStartQuiz={startStoryQuiz} onOpenGarden={() => navigate('garden')} suspendAudio={profileOpen || accountDialogOpen} onBack={goBack} />
+              <ReaderPage key={selectedStory.id} story={selectedStory} mode={readerMode} language={language} text={text} theme={theme} readerFont={fontStyle} onReaderFontChange={handleFontChange} onLanguageChange={setLanguage} onThemeChange={handleThemeChange} onStartQuiz={startStoryQuiz} onOpenGarden={() => navigate('garden')} suspendAudio={profileOpen || accountDialogOpen} onBack={goBack} />
             )
           ) : contentSection === 'home' ? (
             <HomePage
@@ -899,7 +951,6 @@ export default function App() {
               text={text}
               language={language}
               onNavigate={navigate}
-              onChooseStory={openStoryChoice}
               onBack={goBack}
             />
           ) : contentSection === 'about' ? (
@@ -914,15 +965,17 @@ export default function App() {
             />
           )}
         </main>
-        {contentSection === 'home' && !activeStoryId && !selectedStory && !isPageTransitioning && (
-          <OwlGuideOverlay
-            text={text}
-            language={language}
-            onLanguageChange={setLanguage}
-            onNavigate={navigate}
-            suppressAutoOpen={Boolean(accountDialogOpen || pendingStory || profileOpen)}
-            onOpenChange={setOwlTourOpen}
-          />
+        {contentSection === 'home' && !activeStoryId && !selectedStory && (
+          <button
+            type="button"
+            onClick={openWelcomeForTesting}
+            aria-label={text.welcomeTestButtonAria}
+            title={text.welcomeTestButtonAria}
+            className="fixed left-5 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-40 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border-2 border-white bg-[#3978d6] px-4 py-2 text-xs font-extrabold text-white shadow-[0_5px_0_#2456a6,0_12px_24px_rgba(24,52,92,0.28)] transition-[transform,background,box-shadow] duration-200 hover:-translate-y-0.5 hover:bg-[#2c66bf] active:translate-y-0.5 active:shadow-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus warm:border-[#F2E6CE] warm:bg-[#B88B36] warm:text-white warm:shadow-[0_4px_0_#8C6621,0_12px_22px_rgba(84,65,40,0.28)] warm:hover:bg-[#a3792c] dark:border-[#171513] dark:bg-[#EAB952] dark:text-[#1D1710] dark:shadow-[0_4px_0_#A87B22,0_12px_26px_rgba(0,0,0,0.5)] dark:hover:bg-[#F2C666] max-tablet:left-3.5 max-tablet:min-h-10 max-tablet:gap-1.5 max-tablet:px-3 max-tablet:text-[11px]"
+          >
+            <SparklesIcon className="size-4 shrink-0 max-tablet:size-3.5" aria-hidden="true" />
+            <span>{text.welcomeTestButton}</span>
+          </button>
         )}
         {!activeStoryId && !selectedStory && (
           <BackToTopButton label={text.backToTop} />

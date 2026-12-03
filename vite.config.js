@@ -1,9 +1,67 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { stories } from './src/data/stories.js'
 import { suppliedStoryCards } from './src/data/suppliedStoryCards.js'
 import { PRESET_STORY_COVERS } from './src/lib/storyCovers.js'
+
+const ROOT_DIR = path.dirname(fileURLToPath(import.meta.url))
+const PUBLIC_GARDEN_DIR = path.join(ROOT_DIR, 'public', 'garden')
+const GARDEN_ASSET_EXTS = new Set(['.webp', '.png', '.jpg', '.jpeg', '.svg'])
+
+function listGardenAssets() {
+  if (!fs.existsSync(PUBLIC_GARDEN_DIR)) return []
+  const discovered = []
+  const walk = (dirPath) => {
+    for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
+      const fullPath = path.join(dirPath, entry.name)
+      if (entry.isDirectory()) {
+        walk(fullPath)
+      } else if (entry.isFile() && GARDEN_ASSET_EXTS.has(path.extname(entry.name).toLowerCase())) {
+        const rel = path.relative(path.join(ROOT_DIR, 'public'), fullPath).split(path.sep).join('/')
+        discovered.push(`/${rel}`)
+      }
+    }
+  }
+  walk(PUBLIC_GARDEN_DIR)
+  return discovered.sort()
+}
+
+function gardenAssetsPlugin() {
+  const virtualId = 'virtual:garden-assets'
+  const resolvedId = `\0${virtualId}`
+
+  return {
+    name: 'garden-assets-manifest',
+    resolveId(id) {
+      if (id === virtualId) return resolvedId
+      return null
+    },
+    load(id) {
+      if (id !== resolvedId) return null
+      const assets = listGardenAssets()
+      return `export const GARDEN_PUBLIC_ASSETS = ${JSON.stringify(assets)};\nexport const GARDEN_PUBLIC_ASSET_SET = new Set(GARDEN_PUBLIC_ASSETS);\n`
+    },
+    configureServer(server) {
+      const triggerReload = (filePath) => {
+        if (!filePath) return
+        const normalized = path.resolve(filePath)
+        if (!normalized.startsWith(PUBLIC_GARDEN_DIR)) return
+        const mod = server.moduleGraph.getModuleById(resolvedId)
+        if (mod) {
+          server.moduleGraph.invalidateModule(mod)
+        }
+        server.ws.send({ type: 'full-reload' })
+      }
+      server.watcher.add(PUBLIC_GARDEN_DIR)
+      server.watcher.on('add', triggerReload)
+      server.watcher.on('unlink', triggerReload)
+    },
+  }
+}
 
 function offlineAppShell() {
   return {
@@ -21,12 +79,15 @@ function offlineAppShell() {
         ...Object.values(story.timingFiles || {}),
       ]).filter((asset) => typeof asset === 'string' && asset.startsWith('/'))
       const mascotAssets = [
-        '/mascot/owl-reading.svg',
-        '/mascot/owl-writing.svg',
-        '/mascot/owl-celebrating.svg',
-        '/mascot/owl-thinking.svg',
-        '/mascot/owl-searching.svg',
-        '/mascot/owl-pointing.svg',
+        '/mascot/fox-reading.svg',
+        '/mascot/fox-writing.svg',
+        '/mascot/fox-celebrating.svg',
+        '/mascot/fox-thinking.svg',
+        '/mascot/fox-searching.svg',
+        '/mascot/fox-pointing.svg',
+        '/mascot/fox-curious.svg',
+        '/mascot/fox-encouraging.svg',
+        '/mascot/fox-gardening.svg',
       ]
       const shellUrls = [...new Set([
         '/',
@@ -49,7 +110,8 @@ function offlineAppShell() {
       ]
       const coverAssets = suppliedStoryCards.map((item) => item.image)
       const presetCoverAssets = PRESET_STORY_COVERS.map((item) => item.src)
-      const contentUrls = [...new Set([...homeAssets, ...presetCoverAssets, ...storyAssets, ...coverAssets])]
+      const gardenAssets = listGardenAssets()
+      const contentUrls = [...new Set([...homeAssets, ...gardenAssets, ...presetCoverAssets, ...storyAssets, ...coverAssets])]
       const cacheName = `story-library-${Date.now()}`
       const source = `
 const CACHE_NAME = ${JSON.stringify(cacheName)};
@@ -153,6 +215,6 @@ self.addEventListener('fetch', (event) => {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), offlineAppShell()],
+  plugins: [react(), tailwindcss(), gardenAssetsPlugin(), offlineAppShell()],
 })
 

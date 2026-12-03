@@ -1,5 +1,5 @@
 import BackButton from '../components/BackButton.jsx'
-import OwlMascot from '../components/OwlMascot.jsx'
+import FoxMascot from '../components/FoxMascot.jsx'
 import ScrollReveal from '../components/ScrollReveal.jsx'
 import { primaryButtonClasses, secondaryButtonClasses } from '../components/buttonClasses.js'
 import {
@@ -154,7 +154,7 @@ export default function AboutPage({ text, onNavigate, onBack }) {
           </div>
 
           <div className="mx-auto grid size-[clamp(88px,22vw,204px)] shrink-0 place-items-center rounded-[clamp(18px,3.2vw,30px)] border-2 border-[#dce6f5] bg-[linear-gradient(145deg,_#e5f0ff_0%,_#f7fbff_55%,_#e6f4ea_100%)] p-[clamp(8px,2vw,16px)] shadow-[0_12px_24px_rgba(36,61,120,0.1)] warm:border-[#C6A76E] warm:bg-[linear-gradient(145deg,_#DFCA9E_0%,_#E7D5B4_55%,_#C6D8B9_100%)] dark:border-[#EAB952]/30 dark:bg-[linear-gradient(145deg,_#2B251E_0%,_#352C1E_60%,_#242C26_100%)]">
-            <OwlMascot pose="reading" className="size-[clamp(66px,17vw,160px)]" loading="eager" />
+            <FoxMascot pose="reading" className="size-[clamp(66px,17vw,160px)]" loading="eager" />
           </div>
         </div>
         </div>

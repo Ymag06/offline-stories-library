@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import StoryCard from '../components/StoryCard.jsx'
 import HomeHero from '../components/HomeHero.jsx'
-import OwlMascot from '../components/OwlMascot.jsx'
+import CompanionBanner from '../components/CompanionBanner.jsx'
+import FoxMascot from '../components/FoxMascot.jsx'
 import ScrollReveal from '../components/ScrollReveal.jsx'
+import GardenScene2D from '../components/GardenScene2D.jsx'
 import {
   ArrowRightIcon,
   BookOpenIcon,
@@ -11,12 +13,18 @@ import {
   ChevronRightIcon,
   HelpCircleIcon,
   PlayIcon,
+  SproutIcon,
 } from '../components/Icons.jsx'
+import {
+  GARDEN_REWARD_PROGRESSION,
+  getGardenRewardById,
+} from '../data/gardenCatalog.js'
 import { categories, getStoryCategory, mainCategories, stories } from '../data/stories.js'
 import { getStoryChallenge } from '../data/storyChallenges/index.js'
 import { getQuizCardStatus, QUIZ_PROGRESS_UPDATED_EVENT } from '../lib/quizProgress.js'
 import { getAllReadingProgress } from '../lib/readingProgress.js'
 import { getStoryTitle } from '../lib/storyContent.js'
+import { useGardenSummary } from '../lib/useGardenSummary.js'
 
 const SECTION_VISUALS = {
   stories: {
@@ -63,6 +71,7 @@ function StorybookSignpost({ text, onNavigate }) {
     { id: 'quiz', label: text.quizNav, tilt: 'rotate-2', bg: 'bg-[#b7733a] hover:bg-[#a6652f] border-[#824d21]' },
     { id: 'myStories', label: text.createNav, tilt: '-rotate-1', bg: 'bg-[#a96630] hover:bg-[#975825] border-[#75431c]' },
     { id: 'progress', label: text.readingNav, tilt: 'rotate-1', bg: 'bg-[#9b5b28] hover:bg-[#894f21] border-[#6a3c17]' },
+    { id: 'garden', label: text.gardenNav, tilt: '-rotate-1', bg: 'bg-[#8d5022] hover:bg-[#7b451c] border-[#5d3313]' },
   ]
 
   return (
@@ -107,6 +116,12 @@ export default function HomePage({
   onToggleFavorite,
 }) {
   const [recentStories, setRecentStories] = useState([])
+  const {
+    completedLearningCount,
+    unlockedRewards,
+    gardenItems,
+  } = useGardenSummary({ syncFromLocalHistory: true })
+  const unlockedGardenCount = unlockedRewards.length
   const shelfRef = useRef(null)
   const firstShelfGroupRef = useRef(null)
   const shelfPausedRef = useRef(false)
@@ -137,6 +152,12 @@ export default function HomePage({
       window.removeEventListener('storage', refresh)
     }
   }, [])
+
+  const gardenPreviewRewards = useMemo(() => {
+    return gardenItems
+      .map((item) => getGardenRewardById(item.rewardId))
+      .filter(Boolean)
+  }, [gardenItems])
 
   useEffect(() => {
     let active = true
@@ -296,7 +317,7 @@ export default function HomePage({
         className="relative z-[1] bg-gradient-to-b from-[#e4f6fb] via-[#ecf9fa] to-[#f4fbfa] px-6 pt-8 pb-12 transition-colors duration-500 warm:bg-none warm:bg-[#E7D5B4] dark:bg-none dark:bg-[#1D1A17] max-compact:px-4 max-compact:pt-7 max-compact:pb-9"
         aria-labelledby="category-title"
       >
-        <div className="mx-auto max-w-[1160px]" data-tour-target="home-sections">
+        <div className="mx-auto max-w-[1160px]">
           <ScrollReveal>
             <SectionHeading
               id="category-title"
@@ -361,18 +382,15 @@ export default function HomePage({
         id="featured-stories"
         aria-labelledby="featured-title"
       >
-        <div className="mx-auto max-w-[1160px]" data-tour-target="home-featured">
+        <div className="mx-auto max-w-[1160px]">
           <ScrollReveal>
-            <div className="mb-6 flex flex-wrap items-end justify-between gap-3 max-compact:mb-4 max-compact:items-center">
-              <div className="flex items-center gap-3 max-compact:gap-2">
-                <OwlMascot pose="reading" className="size-16 max-tablet:size-14 max-compact:size-11" />
-                <SectionHeading
-                  id="featured-title"
-                  title={text.featured}
-                  subtitle={text.featuredSub}
-                  align="left"
-                />
-              </div>
+            <div className="mb-4 flex flex-wrap items-end justify-between gap-3 max-compact:mb-3 max-compact:items-center">
+              <SectionHeading
+                id="featured-title"
+                title={text.featured}
+                subtitle={text.featuredSub}
+                align="left"
+              />
               <button
                 className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[#d6e3f5] bg-[#f5f9ff] px-4 text-sm font-extrabold text-[#2751b8] transition-colors hover:bg-[#e7f0ff] warm:border-[#C6A76E] warm:bg-[#E7D5B4] warm:text-[#3E3226] warm:hover:bg-[#DFCA9E] dark:border-[#f5e5c8]/15 dark:bg-[#24201C] dark:text-[#F5D284] dark:hover:bg-[#332C24] max-tablet:min-h-9 max-tablet:px-3 max-tablet:text-xs max-compact:min-h-8 max-compact:px-2.5 max-compact:text-[11px]"
                 type="button"
@@ -382,6 +400,14 @@ export default function HomePage({
                 <ArrowRightIcon className="size-4 max-compact:size-3.5" />
               </button>
             </div>
+            <CompanionBanner
+              pose="curious"
+              name={text.companionName}
+              message={text.companionHomeStoryPrompt}
+              tone="warm"
+              compact
+              className="mb-5 max-compact:mb-4"
+            />
           </ScrollReveal>
 
           <div
@@ -479,11 +505,11 @@ export default function HomePage({
           className="bg-[#e6f6f2] px-6 py-12 transition-colors duration-500 warm:border-t warm:border-[#C7A66E] warm:bg-[#E1CE9E] dark:border-t dark:border-[#f5e5c8]/8 dark:bg-[#1D1A17] max-compact:px-4 max-compact:py-9"
           aria-labelledby="home-quiz-title"
         >
-          <div className="mx-auto max-w-[1160px]" data-tour-target="home-quizzes">
+          <div className="mx-auto max-w-[1160px]">
             <ScrollReveal>
               <div className="mb-6 flex flex-wrap items-end justify-between gap-3 max-compact:mb-4 max-compact:items-center">
                 <div className="flex items-center gap-3 max-compact:gap-2">
-                  <OwlMascot pose="thinking" className="size-16 max-tablet:size-14 max-compact:size-11" />
+                  <FoxMascot pose="encouraging" className="size-16 max-tablet:size-14 max-compact:size-11" />
                   <SectionHeading
                     id="home-quiz-title"
                     title={text.homeQuizTitle}
@@ -595,7 +621,7 @@ export default function HomePage({
         className="bg-white px-6 py-12 transition-colors duration-500 warm:border-t warm:border-[#CFAF78] warm:bg-[#F2E6CE] dark:border-t dark:border-[#f5e5c8]/8 dark:bg-[#171513] max-compact:px-4 max-compact:py-9"
         aria-labelledby="home-create-title"
       >
-        <div className="mx-auto max-w-[1040px]" data-tour-target="home-create">
+        <div className="mx-auto max-w-[1040px]">
           <ScrollReveal>
             <SectionHeading id="home-create-title" title={text.homeCreateTitle} />
           </ScrollReveal>
@@ -682,7 +708,91 @@ export default function HomePage({
         </div>
       </section>
 
-      {/* Band 5: Pick Up Where You Left Off (Unfinished built-in stories) */}
+      {/* Band 5: Story Garden showcase banner */}
+      <section
+        className="bg-gradient-to-b from-[#eaf8ec] via-[#f1fbf2] to-[#e6f5ec] px-6 py-12 transition-colors duration-500 warm:border-t warm:border-[#C7A66E] warm:bg-none warm:bg-[#E1CE9E] dark:border-t dark:border-[#f5e5c8]/8 dark:bg-none dark:bg-[#1B1E1B] max-compact:px-4 max-compact:py-9"
+        aria-labelledby="home-garden-title"
+      >
+        <div className="mx-auto max-w-[1040px]">
+          <ScrollReveal>
+            <SectionHeading id="home-garden-title" title={text.homeGardenTitle} />
+          </ScrollReveal>
+
+          <ScrollReveal delay={80}>
+            <div className="@container mt-6 grid grid-cols-[1fr_1.06fr] items-stretch overflow-hidden rounded-[28px] border-2 border-[#bfe4c7] bg-gradient-to-r from-[#f3fcf5] to-[#dff5e4] shadow-[0_14px_32px_rgba(32,94,54,0.1)] warm:border-[#C6A76E] warm:bg-none warm:bg-[#F2E6CE] warm:shadow-[0_12px_26px_rgba(115,98,78,0.14)] dark:border-[#3A523F] dark:bg-none dark:bg-[#22241F] dark:shadow-[0_14px_32px_rgba(0,0,0,0.42)] max-tablet:rounded-[22px] max-compact:mt-4 max-compact:rounded-[18px]">
+              <div className="flex flex-col justify-center p-[clamp(12px,3.4cqw,36px)]">
+                <span className="inline-flex w-fit items-center gap-[clamp(4px,0.7cqw,6px)] rounded-full border border-[#b4dfc0] bg-[#e2f7e8] px-[clamp(8px,1.4cqw,12px)] py-[clamp(3px,0.5cqw,5px)] text-[clamp(9px,1.15cqw,11px)] font-extrabold uppercase tracking-[0.06em] text-[#1f6a3c] warm:border-[#95B185] warm:bg-[#C6D8B9] warm:text-[#2F3E28] dark:border-[#3D6048] dark:bg-[#24362A] dark:text-[#A9DFBA]">
+                  <SproutIcon className="size-[clamp(11px,1.3cqw,14px)] shrink-0" />
+                  <span>{text.gardenEyebrow}</span>
+                </span>
+
+                <h3 className="mt-[clamp(6px,1.2cqw,12px)] mb-0 font-story text-[clamp(13px,2.8cqw,30px)] font-bold leading-[1.16] text-[#19442e] my:leading-[1.55] warm:text-[#3E3226] dark:text-[#F7EFE2]">
+                  {text.homeGardenBannerTitle}
+                </h3>
+
+                <p className="mt-[clamp(4px,1.1cqw,12px)] mb-0 text-[clamp(10px,1.45cqw,15px)] font-semibold leading-[1.38] text-[#35614a] my:mt-[clamp(6px,1.4cqw,14px)] my:leading-[1.7] warm:text-[#63523f] dark:text-[#C5B9A8] tablet:leading-relaxed">
+                  {text.homeGardenBannerText}
+                </p>
+
+                <div className="mt-[clamp(7px,1.6cqw,16px)] flex flex-wrap items-center gap-[clamp(5px,1cqw,8px)]">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#b4dfc0] bg-white/85 px-[clamp(7px,1.3cqw,11px)] py-[clamp(3px,0.55cqw,5px)] text-[clamp(9.5px,1.2cqw,12px)] font-extrabold text-[#1f623a] warm:border-[#95B185] warm:bg-[#E7D5B4] warm:text-[#3E3226] dark:border-[#3A5C44] dark:bg-[#223428] dark:text-[#A9DFBA]">
+                    <SproutIcon className="size-[clamp(11px,1.35cqw,14px)] shrink-0" />
+                    <span>
+                      {unlockedGardenCount > 0 || completedLearningCount > 0
+                        ? text.homeGardenLearningsPill
+                            .replace('{count}', String(unlockedGardenCount))
+                            .replace('{total}', String(GARDEN_REWARD_PROGRESSION.length))
+                        : text.homeGardenStartPill}
+                    </span>
+                  </span>
+                </div>
+
+                <div className="mt-[clamp(8px,2.2cqw,22px)]">
+                  <button
+                    className="inline-flex min-h-[clamp(28px,4.5cqw,48px)] cursor-pointer items-center justify-center gap-[clamp(4px,0.8cqw,8px)] whitespace-nowrap rounded-full border-0 bg-[#2f8f5b] px-[clamp(11px,2.3cqw,24px)] py-[clamp(5px,1cqw,12px)] text-[clamp(10px,1.35cqw,14px)] font-extrabold leading-none text-white shadow-[0_2px_0_#206941,0_5px_12px_rgba(32,105,65,0.2)] transition-[transform,background,box-shadow] duration-150 hover:-translate-y-0.5 hover:bg-[#277b4d] active:translate-y-0.5 active:shadow-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus tablet:shadow-[0_4px_0_#206941,0_8px_20px_rgba(32,105,65,0.2)] warm:bg-[#3A7D56] warm:shadow-[0_2px_0_#26563B] warm:hover:bg-[#316B49] tablet:warm:shadow-[0_4px_0_#26563B] dark:bg-[#4B9B6C] dark:text-[#0F1B14] dark:shadow-[0_2px_0_#2A6141] dark:hover:bg-[#5CAE7D] tablet:dark:shadow-[0_4px_0_#2A6141]"
+                    type="button"
+                    onClick={() => onNavigate('garden')}
+                  >
+                    <SproutIcon className="size-[clamp(11px,1.5cqw,16px)] shrink-0" />
+                    <span>{text.homeGardenCta}</span>
+                    <ArrowRightIcon className="size-[clamp(11px,1.5cqw,16px)] shrink-0" />
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => onNavigate('garden')}
+                aria-label={text.homeGardenCta}
+                className="group relative flex min-h-[clamp(150px,28cqw,280px)] cursor-pointer items-center justify-center overflow-hidden border-0 bg-[#dff5e4] p-0 text-left warm:bg-[#E7D5B4] dark:bg-[#19221C]"
+              >
+                <div
+                  className="pointer-events-none absolute inset-y-0 left-0 z-[45] w-[clamp(14px,5cqw,64px)] bg-gradient-to-r from-[#e2f6e6] to-transparent warm:from-[#F2E6CE] dark:from-[#22241F]"
+                  aria-hidden="true"
+                />
+
+                {/* Live 2D Layered Learning Garden Preview */}
+                <GardenScene2D
+                  entries={gardenPreviewRewards}
+                  interactive={false}
+                  language={language}
+                  className="size-full transition-transform duration-300 group-hover:scale-[1.03]"
+                  emptyOverlay={
+                    <div
+                      className="grid size-[clamp(34px,9cqw,56px)] place-items-center rounded-full border-2 border-dashed border-white/85 bg-white/75 font-story text-[clamp(16px,4cqw,26px)] font-extrabold text-[#2f7d4f] shadow-[0_6px_16px_rgba(32,94,54,0.14)] warm:border-[#C6A76E] warm:bg-[#F5EBD6]/88 warm:text-[#5B4631] dark:border-[#6FA684]/70 dark:bg-[#1E2B22]/88 dark:text-[#A9DFBA]"
+                      aria-hidden="true"
+                    >
+                      ?
+                    </div>
+                  }
+                />
+              </button>
+            </div>
+          </ScrollReveal>
+        </div>
+      </section>
+
+      {/* Band 6: Pick Up Where You Left Off (Unfinished built-in stories) */}
       {recentStories.length > 0 && (
         <section
           className="bg-[#fbf4e3] px-6 py-11 transition-colors duration-500 warm:border-t warm:border-[#C7A66E] warm:bg-[#DFCA9E] dark:border-t dark:border-[#f5e5c8]/8 dark:bg-[#1D1A17] max-compact:px-4 max-compact:py-9"
@@ -783,7 +893,6 @@ export default function HomePage({
 
       {/* Band 6: Read Anywhere, Even Offline! compact mascot band */}
       <section
-        data-tour-target="home-offline"
         className="relative overflow-hidden border-t border-[#d4eaf8] bg-gradient-to-b from-[#e4f5fe] via-[#ebf8fc] to-[#e6f5ee] px-6 py-10 text-center transition-colors duration-500 warm:border-[#C7A66E] warm:bg-none warm:bg-[#E1CE9E] dark:border-[#f5e5c8]/8 dark:bg-none dark:bg-[#1D1A17] max-tablet:py-8 max-compact:px-4 max-compact:py-7"
         aria-labelledby="home-offline-title"
       >
