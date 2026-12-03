@@ -112,6 +112,18 @@ export function ArrowUpIcon({ className = 'size-5' }) {
   )
 }
 
+export function StarIcon({ className = 'size-3.5' }) {
+  return (
+    <SvgIcon className={className} strokeWidth={1.7}>
+      <path
+        d="M12 3.2l2.55 5.18 5.72.83-4.14 4.03.98 5.7L12 16.25l-5.11 2.69.98-5.7-4.14-4.03 5.72-.83L12 3.2Z"
+        fill="currentColor"
+        fillOpacity="0.34"
+      />
+    </SvgIcon>
+  )
+}
+
 export function CoinIcon({ className = 'size-3.5' }) {
   return (
     <SvgIcon className={className}>
@@ -205,6 +217,16 @@ export function HeadphonesIcon({ className = 'size-4' }) {
       <path d="M4 13a8 8 0 0 1 16 0" />
       <rect x="3" y="13" width="4" height="6" rx="2" fill="currentColor" fillOpacity="0.22" />
       <rect x="17" y="13" width="4" height="6" rx="2" fill="currentColor" fillOpacity="0.22" />
+    </SvgIcon>
+  )
+}
+
+export function VolumeOnIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <path d="M11 6 6.5 9.5H4a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h2.5L11 18V6Z" fill="currentColor" fillOpacity="0.16" />
+      <path d="M15.5 9.5a4 4 0 0 1 0 5" />
+      <path d="M18.5 7a7.5 7.5 0 0 1 0 10" />
     </SvgIcon>
   )
 }
@@ -368,6 +390,38 @@ export function UsersIcon({ className = 'size-5' }) {
       <path d="M3.5 19c.7-3 2.8-4.5 5.5-4.5s4.8 1.5 5.5 4.5" fill="currentColor" fillOpacity="0.12" />
       <circle cx="16.2" cy="9.5" r="2.3" fill="currentColor" fillOpacity="0.16" />
       <path d="M15.8 14.8c2 .3 3.7 1.5 4.4 4.2" />
+    </SvgIcon>
+  )
+}
+
+export function SproutIcon({ className = 'size-5' }) {
+  return (
+    <SvgIcon className={className}>
+      <path d="M12 20v-9" />
+      <path d="M12 13c-4.4 0-7.5-2.8-7.5-7 4.2 0 7.5 2.5 7.5 7Z" fill="currentColor" fillOpacity="0.22" />
+      <path d="M12 11c0-4.2 3.1-7 7.5-7 0 4.2-3.1 7-7.5 7Z" fill="currentColor" fillOpacity="0.22" />
+      <path d="M7.5 20h9" />
+    </SvgIcon>
+  )
+}
+
+export function WaterDropIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <path
+        d="M12 3.5C9.2 7.5 6.5 10.6 6.5 14a5.5 5.5 0 0 0 11 0c0-3.4-2.7-6.5-5.5-10.5Z"
+        fill="currentColor"
+        fillOpacity="0.24"
+      />
+    </SvgIcon>
+  )
+}
+
+export function SortIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <path d="M8 6v12M8 18l-3-3M8 18l3-3" />
+      <path d="M16 18V6M16 6l-3 3M16 6l3 3" />
     </SvgIcon>
   )
 }

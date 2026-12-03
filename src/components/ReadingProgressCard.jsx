@@ -43,7 +43,7 @@ export default function ReadingProgressCard({ story, record, language, text, onC
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <span className="text-[10px] font-extrabold uppercase tracking-[0.08em] text-[#59806b] warm:text-[#6B4E24] dark:text-[#EAB952]">{isCompleted ? text.completed : `${percent}% ${text.read}`}</span>
-            <h2 className="mt-[4px] mb-[8px] truncate font-story text-[19px] font-semibold leading-[1.3] text-green-dark max-compact:text-base">{title}</h2>
+            <h2 className="mt-[4px] mb-[8px] truncate font-story text-[19px] font-semibold leading-[1.3] text-green-dark my:py-0.5 my:leading-[1.55] max-compact:text-base">{title}</h2>
           </div>
           <span className="shrink-0 whitespace-nowrap rounded-lg bg-[#f0f2ec] px-2 py-[5px] text-[10px] font-bold text-[#718078] warm:bg-[#E7D5B4] warm:text-[#73624E] dark:bg-[#2E2924] dark:text-[#D9CEBE]">{displayedPage}/{totalPages}</span>
         </div>
@@ -51,9 +51,9 @@ export default function ReadingProgressCard({ story, record, language, text, onC
           <span className="block h-full rounded-[inherit] bg-[#75a783] transition-[width] duration-200 warm:bg-[#B3934E] dark:bg-[#EAB952]" style={{ width: `${percent}%` }} />
         </div>
         <div className="mt-[8px] mb-px"><AudioAvailabilityBadge story={story} language={story.userCreated ? (story.language || language) : language} text={text} /></div>
-        <div className="mt-2 flex items-center justify-between gap-3 max-compact:items-start max-compact:flex-col max-compact:gap-0.5">
-          <small className="text-[10px] text-[#89958e] warm:text-[#73624E] dark:text-[#B9AEA0]">{text.lastOpened}: {lastOpened}</small>
-          <span className="pointer-events-none inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full bg-[#e8efff] px-3.5 py-1.5 text-xs font-extrabold leading-none text-[#274fb3] shadow-[0_2px_0_rgba(49,95,206,0.14)] transition-[transform,background,color] duration-150 group-hover:bg-[#315fce] group-hover:text-white warm:bg-[#DBC282] warm:text-[#3E3226] warm:shadow-[0_2px_0_#B3934E] warm:group-hover:bg-[#D1B46D] warm:group-hover:text-[#2B2623] dark:bg-[#352D20] dark:text-[#F5D284] dark:group-hover:bg-[#EAB952] dark:group-hover:text-[#1D1710]">
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <small className="min-w-0 truncate text-[clamp(10px,1.5vw,11px)] text-[#89958e] warm:text-[#73624E] dark:text-[#B9AEA0]">{text.lastOpened}: {lastOpened}</small>
+          <span className="pointer-events-none inline-flex min-h-[clamp(30px,4.6vw,36px)] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#e8efff] px-[clamp(9px,1.8vw,14px)] py-1 text-[clamp(11px,1.6vw,12px)] font-extrabold leading-none text-[#274fb3] shadow-[0_2px_0_rgba(49,95,206,0.14)] transition-[transform,background,color] duration-150 group-hover:bg-[#315fce] group-hover:text-white warm:bg-[#DBC282] warm:text-[#3E3226] warm:shadow-[0_2px_0_#B3934E] warm:group-hover:bg-[#D1B46D] warm:group-hover:text-[#2B2623] dark:bg-[#352D20] dark:text-[#F5D284] dark:group-hover:bg-[#EAB952] dark:group-hover:text-[#1D1710]">
             {text.continueReading}<ArrowRightIcon className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
           </span>
         </div>

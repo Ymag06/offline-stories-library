@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import AudioAvailabilityBadge from '../components/AudioAvailabilityBadge.jsx'
 import BackButton from '../components/BackButton.jsx'
+import CelebrationBurst from '../components/CelebrationBurst.jsx'
 import FavoriteButton from '../components/FavoriteButton.jsx'
+import OwlMascot from '../components/OwlMascot.jsx'
+import PageLoader from '../components/PageLoader.jsx'
 import { primaryButtonClasses, secondaryButtonClasses, textButtonClasses } from '../components/buttonClasses.js'
 import {
   ArrowRightIcon,
@@ -13,14 +16,17 @@ import {
   ImageIcon,
   PlusIcon,
   SparklesIcon,
+  SproutIcon,
   TrashIcon,
   UploadIcon,
 } from '../components/Icons.jsx'
 import { getStoryArtClass } from '../components/storyArtClasses.js'
 import { categories as allLibraryCategories, getStoryCategory } from '../data/stories.js'
+import { grantStorytellerSeed } from '../lib/garden.js'
+import { awardUserStoryWritingPoints, USER_STORY_WRITING_POINTS } from '../lib/points.js'
 import { getStoryDescription } from '../lib/storyContent.js'
 import { compressCoverImageFile, isPresetCoverImage, PRESET_STORY_COVERS } from '../lib/storyCovers.js'
-import { getAllUserStories, removeUserStory, saveUserStory } from '../lib/userStories.js'
+import { getAllUserStories, removeUserStory, saveUserStory, USER_STORIES_UPDATED_EVENT } from '../lib/userStories.js'
 
 const storyParts = [
   {
@@ -52,14 +58,14 @@ const storyParts = [
 const eyebrowClasses =
   'inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#577065] warm:text-[#73624E] dark:text-[#EAB952]'
 const headingTitleClasses =
-  'mt-[6px] mb-1 font-story text-[clamp(26px,3vw,36px)] font-semibold leading-[1.2] tracking-[-0.03em] text-green-dark max-compact:text-[26px]'
+  'mt-[6px] mb-1 font-story text-[clamp(26px,3vw,36px)] font-semibold leading-[1.2] tracking-[-0.03em] text-green-dark my:mb-2 my:leading-[1.58] my:tracking-normal max-compact:text-[26px]'
 const storyIconButtonClasses =
-  'inline-flex min-h-[38px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#d6e0f0] bg-white px-3 py-1.5 text-xs font-bold text-[#3d5275] shadow-[0_2px_0_rgba(38,65,120,0.08)] transition-[transform,background,border-color] hover:-translate-y-px hover:border-[#315fce]/40 hover:bg-[#f4f8ff] active:translate-y-px active:shadow-none warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] warm:hover:border-[#B3934E] warm:hover:bg-[#DFCA9E] dark:border-line dark:bg-[#2B2723] dark:text-[#E7DDD0] dark:hover:border-[#EAB952]/45 dark:hover:bg-[#35302B]'
+  'inline-flex min-h-[clamp(32px,4.8vw,38px)] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#d6e0f0] bg-white px-[clamp(8px,1.6vw,12px)] py-[clamp(4px,0.8vw,6px)] text-[clamp(11px,1.6vw,12px)] font-bold text-[#3d5275] shadow-[0_2px_0_rgba(38,65,120,0.08)] transition-[transform,background,border-color] hover:-translate-y-px hover:border-[#315fce]/40 hover:bg-[#f4f8ff] active:translate-y-px active:shadow-none warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] warm:hover:border-[#B3934E] warm:hover:bg-[#DFCA9E] dark:border-line dark:bg-[#2B2723] dark:text-[#E7DDD0] dark:hover:border-[#EAB952]/45 dark:hover:bg-[#35302B]'
 const storyDeleteButtonClasses = 'text-[#9b5748] dark:text-[#f0a594]'
 const storyErrorClasses =
   'my-4 rounded-2xl border border-[#e7b9ae] bg-[#fdf0ec] px-4 py-3 text-xs font-semibold leading-[1.55] text-[#934234] warm:border-[#C98F7D] warm:bg-[#F3DFD6] warm:text-[#7E3428] dark:border-[#633630] dark:bg-[#3A2322] dark:text-[#ffd9cc]'
 const storyTextareaClasses =
-  'min-h-[132px] w-full resize-y rounded-xl border border-[rgba(28,48,43,0.14)] bg-white px-3.5 py-3 text-[15px] leading-[1.75] text-[#24362e] placeholder:text-[#96a29c] focus:border-[#315fce] focus:outline-[3px] focus:outline-[rgba(49,95,206,0.18)] warm:border-[#C6A76E] warm:bg-[#FAF1DE] warm:text-[#2B2623] warm:placeholder:text-[#8A7760] warm:focus:border-[#8C6D32] warm:focus:outline-[#DBC282]/55 dark:border-line dark:bg-[#171513] dark:text-ink dark:placeholder:text-[#857B6E] dark:focus:border-[#EAB952] dark:focus:outline-[#EAB952]/25 max-compact:min-h-[118px] max-compact:text-sm'
+  'min-h-[clamp(104px,16vw,132px)] w-full resize-y rounded-xl border border-[rgba(28,48,43,0.14)] bg-white px-[clamp(10px,1.8vw,14px)] py-[clamp(8px,1.5vw,12px)] text-[clamp(13px,1.9vw,15px)] leading-[1.7] text-[#24362e] placeholder:text-[#96a29c] focus:border-[#315fce] focus:outline-[3px] focus:outline-[rgba(49,95,206,0.18)] warm:border-[#C6A76E] warm:bg-[#FAF1DE] warm:text-[#2B2623] warm:placeholder:text-[#8A7760] warm:focus:border-[#8C6D32] warm:focus:outline-[#DBC282]/55 dark:border-line dark:bg-[#171513] dark:text-ink dark:placeholder:text-[#857B6E] dark:focus:border-[#EAB952] dark:focus:outline-[#EAB952]/25'
 
 function createDraft() {
   return {
@@ -92,7 +98,7 @@ function newStoryId() {
   return `written-${randomId || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`}`
 }
 
-export default function MyStoriesPage({ text, language, onChooseStory, favoriteIds, onToggleFavorite, onBack }) {
+export default function MyStoriesPage({ text, language, onChooseStory, onOpenGarden, favoriteIds, onToggleFavorite, onBack }) {
   const [stories, setStories] = useState([])
   const [status, setStatus] = useState('loading')
   const [editorOpen, setEditorOpen] = useState(false)
@@ -104,6 +110,7 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
   const [coverError, setCoverError] = useState('')
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const [gardenRewardEarned, setGardenRewardEarned] = useState(false)
   const [deleteId, setDeleteId] = useState(null)
 
   const titleInputRef = useRef(null)
@@ -122,17 +129,22 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
 
   useEffect(() => {
     let active = true
-    getAllUserStories()
-      .then((items) => {
-        if (!active) return
-        setStories(items)
-        setStatus('ready')
-      })
-      .catch(() => {
-        if (active) setStatus('error')
-      })
+    const loadStories = () => {
+      getAllUserStories()
+        .then((items) => {
+          if (!active) return
+          setStories(items)
+          setStatus('ready')
+        })
+        .catch(() => {
+          if (active) setStatus('error')
+        })
+    }
+    loadStories()
+    window.addEventListener(USER_STORIES_UPDATED_EVENT, loadStories)
     return () => {
       active = false
+      window.removeEventListener(USER_STORIES_UPDATED_EVENT, loadStories)
     }
   }, [])
 
@@ -279,7 +291,30 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
       setStories((current) => [story, ...current.filter((item) => item.id !== story.id)])
       setEditorOpen(false)
       setEditingId(null)
-      setMessage(text.storySaved)
+
+      let rewardMessage = text.storySaved
+      let earnedGardenReward = false
+      try {
+        const [pointsRes, seedRes] = await Promise.all([
+          awardUserStoryWritingPoints(),
+          grantStorytellerSeed(),
+        ])
+        const seedName = seedRes?.seed ? (seedRes.seed.name[language] || seedRes.seed.name.en) : ''
+        if (pointsRes?.awarded && seedRes?.granted && seedName) {
+          rewardMessage = text.gardenWritingRewardBanner
+            .replace('{points}', String(USER_STORY_WRITING_POINTS))
+            .replace('{plant}', seedName)
+          earnedGardenReward = true
+        } else if (seedRes?.granted && seedName) {
+          rewardMessage = text.gardenWritingSeedOnlyBanner.replace('{plant}', seedName)
+          earnedGardenReward = true
+        }
+      } catch {
+        // Keep story save successful even if garden reward check fails.
+      }
+
+      setGardenRewardEarned(earnedGardenReward)
+      setMessage(rewardMessage)
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch {
       setError(text.storySaveError)
@@ -307,20 +342,22 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
             label={text.backToMyStories}
             onClick={cancelEditing}
             disabled={saving}
-            className="max-compact:w-full max-compact:justify-center"
           />
         </div>
 
         <form onSubmit={handleSave} noValidate>
-          <div className="rounded-[26px] border border-[rgba(28,48,43,0.1)] bg-card p-6 shadow-[0_12px_30px_rgba(44,57,47,0.06)] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:shadow-[0_10px_24px_rgba(115,98,78,0.12)] dark:border-line dark:shadow-[0_14px_30px_rgba(0,0,0,0.3)] max-compact:rounded-[20px] max-compact:p-4">
-            <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-ink/10 pb-4 dark:border-line">
-              <div>
-                <span className={eyebrowClasses}>{text.writtenByYou}</span>
-                <h1 className="mt-1 mb-0 font-story text-[clamp(24px,3vw,32px)] font-semibold leading-[1.2] text-green-dark">
-                  {editingId ? text.editStory : text.createStory}
-                </h1>
+          <div className="rounded-[clamp(18px,3vw,26px)] border border-[rgba(28,48,43,0.1)] bg-card p-[clamp(14px,2.8vw,24px)] shadow-[0_12px_30px_rgba(44,57,47,0.06)] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:shadow-[0_10px_24px_rgba(115,98,78,0.12)] dark:border-line dark:shadow-[0_14px_30px_rgba(0,0,0,0.3)]">
+            <div className="mb-[clamp(14px,2.4vw,20px)] flex flex-wrap items-center justify-between gap-2.5 border-b border-ink/10 pb-[clamp(12px,2vw,16px)] dark:border-line">
+              <div className="flex items-center gap-[clamp(8px,1.6vw,12px)]">
+                <OwlMascot pose="writing" className="size-[clamp(44px,7vw,64px)] shrink-0" />
+                <div>
+                  <span className={eyebrowClasses}>{text.writtenByYou}</span>
+                  <h1 className="mt-1 mb-0 font-story text-[clamp(20px,3vw,32px)] font-semibold leading-[1.2] text-green-dark my:mb-1 my:leading-[1.55]">
+                    {editingId ? text.editStory : text.createStory}
+                  </h1>
+                </div>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#edf3e9] px-3 py-1.5 text-xs font-extrabold text-[#3c6848] warm:bg-[#C6D8B9] warm:text-[#3E3226] dark:bg-[#233529] dark:text-[#A9DFBA]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#edf3e9] px-[clamp(9px,1.8vw,12px)] py-1 text-[clamp(10.5px,1.5vw,12px)] font-extrabold text-[#3c6848] warm:bg-[#C6D8B9] warm:text-[#3E3226] dark:bg-[#233529] dark:text-[#A9DFBA]">
                 <SparklesIcon className="size-3.5" />
                 {text.partsWrittenCount.replace('{count}', String(filledPartsCount))}
               </span>
@@ -359,12 +396,13 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
                   >
                     {draft.coverImage ? (
                       <img
-                        className="absolute inset-0 size-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+                        key={draft.coverImage}
+                        className="cover-swap-pop absolute inset-0 size-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
                         src={draft.coverImage}
                         alt=""
                       />
                     ) : (
-                      <div className="relative z-[1] grid place-items-center gap-1 text-[#2d53a8] warm:text-[#5B4631] dark:text-[#EAB952]">
+                      <div key="default-cover" className="cover-swap-pop relative z-[1] grid place-items-center gap-1 text-[#2d53a8] warm:text-[#5B4631] dark:text-[#EAB952]">
                         <span className="grid size-12 place-items-center rounded-2xl border-2 border-white/85 bg-white/75 shadow-sm transition-transform duration-200 group-hover:scale-105 warm:border-[#F2E6CE] warm:bg-[#F2E6CE]/85 dark:border-[#EAB952]/30 dark:bg-[#221F1C]/80 max-tablet:size-10">
                           <FeatherPenIcon className="size-6 max-tablet:size-5" />
                         </span>
@@ -388,7 +426,7 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
                       </span>
                     )}
                     <p
-                      className={`m-0 line-clamp-2 break-words font-story text-[16px] font-bold leading-[1.3] ${
+                      className={`m-0 line-clamp-2 break-words font-story text-[16px] font-bold leading-[1.3] my:leading-[1.55] ${
                         draft.title.trim() ? 'text-green-dark' : 'text-muted/75 italic'
                       }`}
                     >
@@ -416,7 +454,7 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
                   <input
                     id="story-title-input"
                     ref={titleInputRef}
-                    className="min-h-[50px] w-full rounded-2xl border-2 border-[rgba(28,48,43,0.14)] bg-white px-4 py-2.5 font-story text-base font-semibold text-ink placeholder:font-sans placeholder:font-medium placeholder:text-[#96a29c] focus:border-[#315fce] focus:outline-[3px] focus:outline-[rgba(49,95,206,0.18)] warm:border-[#C6A76E] warm:bg-[#FAF1DE] warm:text-[#2B2623] warm:placeholder:text-[#8A7760] warm:focus:border-[#8C6D32] warm:focus:outline-[#DBC282]/55 dark:border-line dark:bg-[#171513] dark:text-ink dark:placeholder:text-[#857B6E] dark:focus:border-[#EAB952] dark:focus:outline-[#EAB952]/25"
+                    className="min-h-[clamp(42px,6vw,50px)] w-full rounded-[clamp(12px,2vw,16px)] border-2 border-[rgba(28,48,43,0.14)] bg-white px-[clamp(12px,2vw,16px)] py-2 font-story text-[clamp(14px,2vw,16px)] font-semibold text-ink placeholder:font-sans placeholder:font-medium placeholder:text-[#96a29c] focus:border-[#315fce] focus:outline-[3px] focus:outline-[rgba(49,95,206,0.18)] warm:border-[#C6A76E] warm:bg-[#FAF1DE] warm:text-[#2B2623] warm:placeholder:text-[#8A7760] warm:focus:border-[#8C6D32] warm:focus:outline-[#DBC282]/55 dark:border-line dark:bg-[#171513] dark:text-ink dark:placeholder:text-[#857B6E] dark:focus:border-[#EAB952] dark:focus:outline-[#EAB952]/25"
                     autoFocus={!editingId}
                     maxLength={90}
                     lang={language === 'my' ? 'my' : 'en'}
@@ -468,7 +506,7 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
                           type="button"
                           aria-pressed={active}
                           onClick={() => toggleCategory(category.id)}
-                          className={`inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-extrabold transition-[transform,background,border-color,color] duration-150 active:scale-[0.97] ${
+                          className={`inline-flex min-h-[clamp(32px,5vw,40px)] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-[clamp(10px,1.8vw,14px)] py-1 text-[clamp(11px,1.6vw,12px)] font-extrabold transition-[transform,background,border-color,color] duration-150 active:scale-[0.97] ${
                             active
                               ? 'border-[#315fce] bg-[#315fce] text-white shadow-[0_3px_0_#224499] warm:border-[#8FA97E] warm:bg-[#C6D8B9] warm:text-[#3E3226] warm:shadow-[0_3px_0_#9AB389] dark:border-[#EAB952] dark:bg-[#EAB952] dark:text-[#1D1710] dark:shadow-[0_3px_0_#A87B22]'
                               : 'border-[#d6e0f0] bg-white text-[#3d5275] hover:border-[#315fce]/45 hover:bg-[#f2f6ff] warm:border-[#C6A76E] warm:bg-[#FAF1DE] warm:text-[#4F4031] warm:hover:bg-[#E7D5B4] dark:border-line dark:bg-[#1A1816] dark:text-[#D9CEBE] dark:hover:border-[#EAB952]/45 dark:hover:bg-[#2B2723]'
@@ -483,7 +521,7 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
                 </div>
 
                 {/* Compact Cover Image Menu Trigger */}
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[rgba(28,48,43,0.1)] bg-[#f9fbff] px-4 py-3.5 warm:border-[#C6A76E] warm:bg-[#E7D5B4]/65 dark:border-line dark:bg-[#1B1815] max-compact:flex-col max-compact:items-stretch max-compact:px-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[rgba(28,48,43,0.1)] bg-[#f9fbff] px-[clamp(12px,2vw,16px)] py-[clamp(10px,1.8vw,14px)] warm:border-[#C6A76E] warm:bg-[#E7D5B4]/65 dark:border-line dark:bg-[#1B1815]">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <ImageIcon className="size-4 text-[#315fce] warm:text-[#6B4E24] dark:text-[#EAB952]" />
@@ -495,28 +533,24 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
                     <p className="mt-0.5 mb-0 text-xs font-semibold text-muted">{activeCoverLabel}</p>
                   </div>
 
-                  <div
-                    className={`flex flex-wrap items-center gap-2 max-compact:grid max-compact:w-full ${
-                      draft.coverImage ? 'max-compact:grid-cols-2' : 'max-compact:grid-cols-1'
-                    }`}
-                  >
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
-                      className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#315fce]/35 bg-white px-3.5 py-2 text-center text-xs font-extrabold text-[#264178] shadow-[0_2px_0_rgba(38,65,120,0.1)] transition-[transform,background,border-color] hover:-translate-y-px hover:border-[#315fce] hover:bg-[#edf3ff] active:translate-y-px active:shadow-none warm:border-[#B3934E] warm:bg-[#F2E6CE] warm:text-[#3E3226] warm:hover:bg-[#DBC282]/70 dark:border-[#EAB952]/45 dark:bg-[#2B2723] dark:text-[#F5D284] dark:hover:bg-[#3A3020] max-compact:w-full"
+                      className="inline-flex min-h-[clamp(34px,5.2vw,42px)] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#315fce]/35 bg-white px-[clamp(10px,1.8vw,14px)] py-1.5 text-center text-[clamp(11px,1.6vw,12px)] font-extrabold text-[#264178] shadow-[0_2px_0_rgba(38,65,120,0.1)] transition-[transform,background,border-color] hover:-translate-y-px hover:border-[#315fce] hover:bg-[#edf3ff] active:translate-y-px active:shadow-none warm:border-[#B3934E] warm:bg-[#F2E6CE] warm:text-[#3E3226] warm:hover:bg-[#DBC282]/70 dark:border-[#EAB952]/45 dark:bg-[#2B2723] dark:text-[#F5D284] dark:hover:bg-[#3A3020]"
                       onClick={() => {
                         setCoverError('')
                         setCoverMenuOpen(true)
                       }}
                       disabled={saving}
                     >
-                      <ImageIcon className="size-4 shrink-0" />
+                      <ImageIcon className="size-[clamp(13px,1.9vw,16px)] shrink-0" />
                       <span>{draft.coverImage ? text.changeCover : text.chooseCover}</span>
                     </button>
 
                     {draft.coverImage && (
                       <button
                         type="button"
-                        className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#e3c3bc] bg-white px-3 py-2 text-center text-xs font-bold text-[#9b493b] transition-colors hover:bg-[#fdf0ec] warm:border-[#C99B89] warm:bg-[#F2E6CE] warm:text-[#863B2E] warm:hover:bg-[#EBCEC2] dark:border-[#5E3A35] dark:bg-[#2B2220] dark:text-[#f0a594] dark:hover:bg-[#3B2A27] max-compact:w-full"
+                        className="inline-flex min-h-[clamp(34px,5.2vw,42px)] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#e3c3bc] bg-white px-[clamp(9px,1.6vw,12px)] py-1.5 text-center text-[clamp(11px,1.6vw,12px)] font-bold text-[#9b493b] transition-colors hover:bg-[#fdf0ec] warm:border-[#C99B89] warm:bg-[#F2E6CE] warm:text-[#863B2E] warm:hover:bg-[#EBCEC2] dark:border-[#5E3A35] dark:bg-[#2B2220] dark:text-[#f0a594] dark:hover:bg-[#3B2A27]"
                         onClick={clearCover}
                         disabled={saving}
                       >
@@ -545,28 +579,28 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
                   return (
                     <div
                       key={part.id}
-                      className={`rounded-2xl border bg-[#fffefa] p-4 transition-colors warm:bg-[#E7D5B4]/75 dark:bg-[#1C1A17] max-compact:p-3.5 ${
+                      className={`rounded-2xl border bg-[#fffefa] p-[clamp(12px,2.2vw,16px)] transition-colors warm:bg-[#E7D5B4]/75 dark:bg-[#1C1A17] ${
                         hasText
                           ? part.filledBorderClasses
                           : 'border-[rgba(28,48,43,0.1)] warm:border-[#C6A76E] dark:border-line'
                       }`}
                     >
-                      <div className="mb-2.5 flex items-start justify-between gap-3">
+                      <div className="mb-2.5 flex items-start justify-between gap-2.5">
                         <label
                           className="flex cursor-pointer items-center gap-2.5"
                           htmlFor={`story-part-${part.id}`}
                         >
                           <span
-                            className={`grid size-8 shrink-0 place-items-center rounded-xl text-xs font-extrabold ${part.badgeClasses}`}
+                            className={`grid size-[clamp(26px,4.2vw,32px)] shrink-0 place-items-center rounded-xl text-[clamp(11px,1.6vw,12px)] font-extrabold ${part.badgeClasses}`}
                             aria-hidden="true"
                           >
                             {index + 1}
                           </span>
                           <span>
-                            <span className="block font-story text-[17px] font-bold leading-snug text-green-dark">
+                            <span className="block font-story text-[clamp(14.5px,2.1vw,17px)] font-bold leading-snug text-green-dark">
                               {text[part.title]}
                             </span>
-                            <span className="block text-xs leading-[1.45] text-[#667770] warm:text-[#73624E] dark:text-[#B9AEA0]">
+                            <span className="block text-[clamp(11px,1.6vw,12px)] leading-[1.45] text-[#667770] warm:text-[#73624E] dark:text-[#B9AEA0]">
                               {text[part.guide]}
                             </span>
                           </span>
@@ -602,7 +636,7 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
             </div>
 
             {/* Footer Save Bar */}
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-ink/10 pt-5 dark:border-line max-compact:flex-col max-compact:items-stretch">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-ink/10 pt-5 dark:border-line">
               <p className="m-0 flex items-center gap-2 text-xs leading-[1.5] text-[#65756b] warm:text-[#73624E] dark:text-[#B9AEA0]">
                 <span className="text-[#59916d] warm:text-[#6B875B] dark:text-[#6FA684]" aria-hidden="true">
                   ●
@@ -610,9 +644,9 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
                 <span>{text.storyStoredLocally}</span>
               </p>
 
-              <div className="flex items-center justify-end gap-3 max-compact:flex-col-reverse max-compact:items-stretch max-compact:w-full">
+              <div className="flex items-center justify-end gap-[clamp(8px,1.5vw,12px)]">
                 <button
-                  className={`${secondaryButtonClasses} max-compact:w-full max-compact:whitespace-normal`}
+                  className={secondaryButtonClasses}
                   type="button"
                   onClick={cancelEditing}
                   disabled={saving}
@@ -620,7 +654,7 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
                   {text.cancel}
                 </button>
                 <button
-                  className={`${primaryButtonClasses} max-compact:w-full max-compact:whitespace-normal`}
+                  className={primaryButtonClasses}
                   type="submit"
                   disabled={saving || uploadingCover}
                 >
@@ -634,13 +668,13 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
         {/* Cover Image Picker Modal */}
         {coverMenuOpen && (
           <div
-            className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[rgba(17,31,58,0.55)] p-4 backdrop-blur-[5px]"
+            className="dialog-backdrop-in fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[rgba(17,31,58,0.55)] p-4 backdrop-blur-[5px]"
             onMouseDown={(event) => {
               if (event.target === event.currentTarget) setCoverMenuOpen(false)
             }}
           >
             <div
-              className="my-auto w-full max-w-[680px] rounded-[24px] border border-[#d6e0f0] bg-card p-6 text-ink shadow-[0_24px_70px_rgba(17,31,58,0.28)] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] dark:border-line dark:bg-[#221F1C] dark:shadow-[0_26px_72px_rgba(0,0,0,0.55)] max-compact:rounded-[20px] max-compact:p-4"
+              className="dialog-panel-in my-auto w-full max-w-[680px] rounded-[24px] border border-[#d6e0f0] bg-card p-6 text-ink shadow-[0_24px_70px_rgba(17,31,58,0.28)] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] dark:border-line dark:bg-[#221F1C] dark:shadow-[0_26px_72px_rgba(0,0,0,0.55)] max-compact:rounded-[20px] max-compact:p-4"
               role="dialog"
               aria-modal="true"
               aria-labelledby="cover-picker-title"
@@ -652,7 +686,7 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
                   <span className={eyebrowClasses}>{text.storyCover}</span>
                   <h2
                     id="cover-picker-title"
-                    className="mt-1 mb-1 font-story text-[clamp(20px,3vw,26px)] font-semibold leading-[1.2] text-green-dark"
+                    className="mt-1 mb-1 font-story text-[clamp(20px,3vw,26px)] font-semibold leading-[1.2] text-green-dark my:mb-2 my:leading-[1.55]"
                   >
                     {text.coverModalTitle}
                   </h2>
@@ -670,7 +704,7 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
                 </button>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center gap-2.5 border-y border-ink/10 py-3.5 dark:border-line max-compact:flex-col max-compact:items-stretch">
+              <div className="mt-4 flex flex-wrap items-center gap-2 border-y border-ink/10 py-3.5 dark:border-line">
                 <input
                   ref={coverFileInputRef}
                   type="file"
@@ -680,16 +714,16 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
                 />
                 <button
                   type="button"
-                  className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#315fce]/35 bg-[#edf3ff] px-4 py-2 text-xs font-extrabold text-[#22459c] shadow-[0_2px_0_rgba(38,65,120,0.12)] transition-[transform,background,border-color] hover:-translate-y-px hover:border-[#315fce] hover:bg-[#dfeaff] active:translate-y-px active:shadow-none disabled:cursor-wait disabled:opacity-65 warm:border-[#B3934E] warm:bg-[#DBC282] warm:text-[#3E3226] warm:hover:bg-[#D1B46D] dark:border-[#EAB952]/45 dark:bg-[#362C1B] dark:text-[#F5D284] dark:hover:bg-[#463822] max-compact:w-full"
+                  className="inline-flex min-h-[clamp(34px,5.2vw,44px)] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#315fce]/35 bg-[#edf3ff] px-[clamp(10px,2vw,16px)] py-1.5 text-[clamp(11px,1.6vw,12px)] font-extrabold text-[#22459c] shadow-[0_2px_0_rgba(38,65,120,0.12)] transition-[transform,background,border-color] hover:-translate-y-px hover:border-[#315fce] hover:bg-[#dfeaff] active:translate-y-px active:shadow-none disabled:cursor-wait disabled:opacity-65 warm:border-[#B3934E] warm:bg-[#DBC282] warm:text-[#3E3226] warm:hover:bg-[#D1B46D] dark:border-[#EAB952]/45 dark:bg-[#362C1B] dark:text-[#F5D284] dark:hover:bg-[#463822]"
                   onClick={() => coverFileInputRef.current?.click()}
                   disabled={uploadingCover}
                 >
-                  <UploadIcon className="size-4 shrink-0" />
+                  <UploadIcon className="size-[clamp(13px,1.9vw,16px)] shrink-0" />
                   <span>{uploadingCover ? text.uploadingCover : text.uploadCover}</span>
                 </button>
 
                 {hasCustomUploadedCover && (
-                  <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#e6f3e8] px-3 py-1 text-[11px] font-extrabold text-[#2e6542] warm:bg-[#C6D8B9] warm:text-[#3E3226] dark:bg-[#23372A] dark:text-[#A9DFBA] max-compact:self-center">
+                  <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#e6f3e8] px-3 py-1 text-[11px] font-extrabold text-[#2e6542] warm:bg-[#C6D8B9] warm:text-[#3E3226] dark:bg-[#23372A] dark:text-[#A9DFBA]">
                     <CheckCircleIcon className="size-3.5" />
                     <span>{text.customCoverBadge}</span>
                   </span>
@@ -698,7 +732,7 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
                 {draft.coverImage && (
                   <button
                     type="button"
-                    className="ml-auto inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-[#e3c3bc] bg-white px-3.5 py-2 text-xs font-bold text-[#9b493b] transition-colors hover:bg-[#fdf0ec] warm:border-[#C99B89] warm:bg-[#E7D5B4] warm:text-[#863B2E] warm:hover:bg-[#DFC6B4] dark:border-[#5E3A35] dark:bg-[#2B2220] dark:text-[#f0a594] dark:hover:bg-[#3B2A27] max-compact:ml-0 max-compact:w-full"
+                    className="ml-auto inline-flex min-h-[clamp(34px,5.2vw,44px)] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-[#e3c3bc] bg-white px-[clamp(10px,1.8vw,14px)] py-1.5 text-[clamp(11px,1.6vw,12px)] font-bold text-[#9b493b] transition-colors hover:bg-[#fdf0ec] warm:border-[#C99B89] warm:bg-[#E7D5B4] warm:text-[#863B2E] warm:hover:bg-[#DFC6B4] dark:border-[#5E3A35] dark:bg-[#2B2220] dark:text-[#f0a594] dark:hover:bg-[#3B2A27]"
                     onClick={clearCover}
                     disabled={uploadingCover}
                   >
@@ -767,33 +801,50 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
   return (
     <section className="pt-2 pb-6">
       {onBack && <BackButton label={text.back} onClick={onBack} className="mb-4" />}
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4 max-compact:flex-col max-compact:items-stretch">
-        <div>
-          <span className={eyebrowClasses}>{text.brand}</span>
-          <h1 className={headingTitleClasses}>{text.myStoriesTitle}</h1>
-          <p className="m-0 max-w-[580px] text-[14px] leading-[1.6] text-muted max-compact:text-[13px]">
-            {text.myStoriesText}
-          </p>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-[clamp(10px,2vw,16px)]">
+        <div className="flex min-w-0 flex-1 items-center gap-4 max-compact:gap-3">
+          <OwlMascot pose="writing" className="size-20 shrink-0 max-compact:size-14" />
+          <div className="min-w-0">
+            <span className={eyebrowClasses}>{text.brand}</span>
+            <h1 className={headingTitleClasses}>{text.myStoriesTitle}</h1>
+            <p className="m-0 max-w-[580px] text-[14px] leading-[1.6] text-muted max-compact:text-[13px]">
+              {text.myStoriesText}
+            </p>
+          </div>
         </div>
 
         <button
-          className={`${primaryButtonClasses} shrink-0 max-compact:w-full`}
+          className={`${primaryButtonClasses} shrink-0`}
           type="button"
           onClick={startNewStory}
         >
-          <PlusIcon className="size-4 shrink-0" />
+          <PlusIcon className="size-[clamp(14px,1.9vw,16px)] shrink-0" />
           <span>{text.createStory}</span>
         </button>
       </div>
 
       {message && (
-        <p
-          className="my-4 flex items-center gap-2 rounded-2xl border border-[#b8d8bd] bg-[#e9f4ea] px-4 py-3 text-xs font-bold leading-[1.5] text-[#2f6440] warm:border-[#9AB589] warm:bg-[#D4E4C8] warm:text-[#3E3226] dark:border-[#3A5C44] dark:bg-[#23372A] dark:text-[#d6ebd8]"
+        <div
+          key={message}
+          className="ui-fade-up relative my-4 flex flex-wrap items-center justify-between gap-2.5 overflow-hidden rounded-2xl border border-[#b8d8bd] bg-[#e9f4ea] px-4 py-3 text-xs font-bold leading-[1.5] text-[#2f6440] warm:border-[#9AB589] warm:bg-[#D4E4C8] warm:text-[#3E3226] dark:border-[#3A5C44] dark:bg-[#23372A] dark:text-[#d6ebd8]"
           role="status"
         >
-          <CheckCircleIcon className="size-4 shrink-0" />
-          <span>{message}</span>
-        </p>
+          {gardenRewardEarned && <CelebrationBurst />}
+          <span className="relative z-[1] flex items-center gap-2">
+            <CheckCircleIcon className="size-4 shrink-0" />
+            <span>{message}</span>
+          </span>
+          {gardenRewardEarned && typeof onOpenGarden === 'function' && (
+            <button
+              type="button"
+              onClick={onOpenGarden}
+              className="relative z-[1] inline-flex min-h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border-0 bg-[#2a8c4a] px-3.5 py-1 text-[11px] font-extrabold text-white transition-colors hover:bg-[#21703b] warm:bg-[#6b4e24] warm:text-[#F7EBD3] dark:bg-[#6FA684] dark:text-[#142018]"
+            >
+              <SproutIcon className="size-3.5 shrink-0" />
+              <span>{text.gardenPlantInGardenCta}</span>
+            </button>
+          )}
+        </div>
       )}
       {error && (
         <p className={storyErrorClasses} role="alert">
@@ -802,9 +853,7 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
       )}
 
       {status === 'loading' ? (
-        <p className="grid min-h-[320px] place-content-center text-center text-muted" role="status">
-          {text.progressLoading}
-        </p>
+        <PageLoader label={text.progressLoading} compact />
       ) : status === 'error' ? (
         <p className={storyErrorClasses} role="alert">
           {text.storyLoadError}
@@ -837,24 +886,24 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
               ))}
             </div>
             <button
-              className={`${primaryButtonClasses} mt-2 max-compact:w-full`}
+              className={`${primaryButtonClasses} mt-2`}
               type="button"
               onClick={startNewStory}
             >
-              <PlusIcon className="size-4 shrink-0" />
+              <PlusIcon className="size-[clamp(14px,1.9vw,16px)] shrink-0" />
               <span>{text.createFirstStory}</span>
             </button>
           </div>
         </div>
       ) : (
-        <div className="mt-5 grid grid-cols-3 gap-5 max-wide:grid-cols-2 max-compact:grid-cols-1">
+        <div className="mt-5 grid grid-cols-3 gap-[clamp(10px,2vw,20px)] max-wide:grid-cols-2">
           {stories.map((story) => {
             const category = getStoryCategory(story.category)
             const partCount = story.pages.length
             return (
               <article
                 key={story.id}
-                className="group flex min-w-0 flex-col overflow-hidden rounded-[20px] border-[3px] border-white bg-card shadow-[0_9px_20px_rgba(41,56,81,0.12)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(41,56,81,0.16)] warm:border-2 warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:shadow-[0_8px_20px_rgba(115,98,78,0.14)] dark:border-2 dark:border-line dark:shadow-[0_10px_24px_rgba(0,0,0,0.34)]"
+                className="group flex min-w-0 flex-col overflow-hidden rounded-[clamp(14px,2.2vw,20px)] border-[3px] border-white bg-card shadow-[0_9px_20px_rgba(41,56,81,0.12)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(41,56,81,0.16)] warm:border-2 warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:shadow-[0_8px_20px_rgba(115,98,78,0.14)] dark:border-2 dark:border-line dark:shadow-[0_10px_24px_rgba(0,0,0,0.34)]"
               >
                 <div
                   className="cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-[-3px] focus-visible:outline-focus"
@@ -882,21 +931,21 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
                       />
                     ) : (
                       <span
-                        className="relative z-[1] grid size-20 place-items-center rounded-[24px] border-4 border-white/85 bg-white/75 text-[#2d53a8] shadow-[0_14px_24px_rgba(47,72,57,0.14)] warm:border-[#F2E6CE] warm:bg-[#F2E6CE]/85 warm:text-[#5B4631] dark:border-[#EAB952]/30 dark:bg-[#221F1C]/80 dark:text-[#EAB952]"
+                        className="relative z-[1] grid size-[clamp(48px,9vw,80px)] place-items-center rounded-[clamp(16px,2.6vw,24px)] border-4 border-white/85 bg-white/75 text-[#2d53a8] shadow-[0_14px_24px_rgba(47,72,57,0.14)] warm:border-[#F2E6CE] warm:bg-[#F2E6CE]/85 warm:text-[#5B4631] dark:border-[#EAB952]/30 dark:bg-[#221F1C]/80 dark:text-[#EAB952]"
                         aria-hidden="true"
                       >
-                        <FeatherPenIcon className="size-9" />
+                        <FeatherPenIcon className="size-[clamp(22px,4vw,36px)]" />
                       </span>
                     )}
-                    <span className="absolute left-3 top-3 max-w-[calc(100%-64px)] truncate rounded-full bg-white/92 px-2.5 py-1 text-[10px] font-extrabold text-[#355744] shadow-xs warm:bg-[#C6D8B9] warm:text-[#3E3226] dark:bg-[#1B1815]/90 dark:text-[#F5D284]">
+                    <span className="absolute left-2.5 top-2.5 max-w-[calc(100%-56px)] truncate rounded-full bg-white/92 px-2 py-0.5 text-[clamp(9.5px,1.4vw,10px)] font-extrabold text-[#355744] shadow-xs warm:bg-[#C6D8B9] warm:text-[#3E3226] dark:bg-[#1B1815]/90 dark:text-[#F5D284]">
                       {category?.label[language] || text.writtenByYou}
                     </span>
-                    <span className="absolute left-3 bottom-3 rounded-full bg-white/92 px-2.5 py-1 text-[10px] font-extrabold text-[#475d7c] shadow-xs warm:bg-[#F2E6CE]/95 warm:text-[#3E3226] dark:bg-[#1B1815]/90 dark:text-[#E7DDD0]">
+                    <span className="absolute left-2.5 bottom-2.5 rounded-full bg-white/92 px-2 py-0.5 text-[clamp(9.5px,1.4vw,10px)] font-extrabold text-[#475d7c] shadow-xs warm:bg-[#F2E6CE]/95 warm:text-[#3E3226] dark:bg-[#1B1815]/90 dark:text-[#E7DDD0]">
                       {story.language === 'my' ? text.burmese : text.english}
                     </span>
                     {typeof onToggleFavorite === 'function' && (
                       <FavoriteButton
-                        className="absolute right-2.5 top-2.5 z-[2] max-compact:right-2 max-compact:top-2"
+                        className="absolute right-2 top-2 z-[2]"
                         isFavorite={favoriteIds?.has(story.id)}
                         title={story.title}
                         text={text}
@@ -905,34 +954,34 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
                     )}
                   </div>
 
-                  <div className="px-4 pt-4 pb-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="px-[clamp(10px,2vw,16px)] pt-[clamp(10px,2vw,16px)] pb-2">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
                       <AudioAvailabilityBadge story={story} language={story.language || language} text={text} />
-                      <small className="text-[11px] font-bold text-[#7d8a83] warm:text-[#73624E] dark:text-[#B9AEA0]">
+                      <small className="text-[clamp(10px,1.4vw,11px)] font-bold text-[#7d8a83] warm:text-[#73624E] dark:text-[#B9AEA0]">
                         {partCount} {partCount === 1 ? text.storyPartOne : text.storyPartMany}
                       </small>
                     </div>
-                    <h2 className="mt-2.5 mb-1.5 line-clamp-2 break-words font-story text-[19px] font-bold leading-[1.3] text-green-dark">
+                    <h2 className="mt-2 mb-1 line-clamp-2 break-words font-story text-[clamp(14px,2.2vw,19px)] font-bold leading-[1.28] text-green-dark my:mb-1.5 my:leading-[1.55]">
                       {story.title}
                     </h2>
-                    <p className="m-0 line-clamp-2 min-h-[38px] break-words text-[13px] leading-[1.55] text-muted dark:text-[#B9AEA0]">
+                    <p className="m-0 line-clamp-2 min-h-[34px] break-words text-[clamp(11.5px,1.7vw,13px)] leading-[1.5] text-muted my:leading-[1.65] dark:text-[#B9AEA0]">
                       {story.description}
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-auto px-4 pt-2 pb-4">
-                  <div className="flex flex-wrap items-center gap-2 border-t border-ink/10 pt-3 dark:border-line max-compact:grid max-compact:grid-cols-2">
+                <div className="mt-auto px-[clamp(10px,2vw,16px)] pt-2 pb-[clamp(10px,2vw,16px)]">
+                  <div className="flex flex-wrap items-center gap-[clamp(6px,1.2vw,8px)] border-t border-ink/10 pt-3 dark:border-line">
                     <button
-                      className={`${textButtonClasses} mt-0 mr-auto px-2.5 max-compact:col-span-2 max-compact:mr-0 max-compact:min-h-[42px] max-compact:w-full max-compact:rounded-xl max-compact:bg-[#eaf1e6] max-compact:text-[#285442] warm:max-compact:bg-[#DBC282] warm:max-compact:text-[#3E3226] dark:max-compact:bg-[#332B20] dark:max-compact:text-[#F5D284]`}
+                      className={`${textButtonClasses} mt-0 mr-auto px-2.5`}
                       type="button"
                       onClick={() => onChooseStory(story)}
                     >
                       <span>{text.readYourStory}</span>
-                      <ArrowRightIcon className="size-4 shrink-0" />
+                      <ArrowRightIcon className="size-[clamp(13px,1.9vw,16px)] shrink-0" />
                     </button>
                     <button
-                      className={`${storyIconButtonClasses} max-compact:min-h-[42px] max-compact:w-full max-compact:px-2`}
+                      className={storyIconButtonClasses}
                       type="button"
                       onClick={() => startEditing(story)}
                       aria-label={`${text.editStory}: ${story.title}`}
@@ -941,7 +990,7 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
                       <span>{text.editStory}</span>
                     </button>
                     <button
-                      className={`${storyIconButtonClasses} ${storyDeleteButtonClasses} max-compact:min-h-[42px] max-compact:w-full max-compact:px-2`}
+                      className={`${storyIconButtonClasses} ${storyDeleteButtonClasses}`}
                       type="button"
                       onClick={() => {
                         setDeleteId(story.id)
@@ -956,7 +1005,7 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
 
                   {deleteId === story.id && (
                     <div
-                      className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-[#e7b9ae] bg-[#fdf0ec] p-3 warm:border-[#C98F7D] warm:bg-[#F3DFD6] dark:border-[#633630] dark:bg-[#2F1F1D] max-compact:flex-col max-compact:items-stretch"
+                      className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-[#e7b9ae] bg-[#fdf0ec] p-3 warm:border-[#C98F7D] warm:bg-[#F3DFD6] dark:border-[#633630] dark:bg-[#2F1F1D]"
                       role="group"
                       aria-label={text.deleteStoryConfirm}
                     >
@@ -964,14 +1013,14 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
                         {text.deleteStoryConfirm}
                       </p>
                       <button
-                        className={`${storyIconButtonClasses} min-h-[38px] rounded-[10px] bg-white px-3 py-1.5 text-[11px] font-extrabold dark:bg-[#1A1816] max-compact:min-h-[42px] max-compact:w-full`}
+                        className={`${storyIconButtonClasses} rounded-[10px] bg-white font-extrabold dark:bg-[#1A1816]`}
                         type="button"
                         onClick={() => handleDelete(story.id)}
                       >
                         <span className={storyDeleteButtonClasses}>{text.confirmDeleteStory}</span>
                       </button>
                       <button
-                        className={`${storyIconButtonClasses} min-h-[38px] rounded-[10px] px-3 py-1.5 text-[11px] font-bold max-compact:min-h-[42px] max-compact:w-full`}
+                        className={`${storyIconButtonClasses} rounded-[10px] font-bold`}
                         type="button"
                         onClick={() => setDeleteId(null)}
                       >

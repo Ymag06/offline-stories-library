@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import StoryCard from '../components/StoryCard.jsx'
 import HomeHero from '../components/HomeHero.jsx'
+import OwlMascot from '../components/OwlMascot.jsx'
 import ScrollReveal from '../components/ScrollReveal.jsx'
 import {
   ArrowRightIcon,
@@ -13,6 +14,7 @@ import {
 } from '../components/Icons.jsx'
 import { categories, getStoryCategory, mainCategories, stories } from '../data/stories.js'
 import { getStoryChallenge } from '../data/storyChallenges/index.js'
+import { getQuizCardStatus, QUIZ_PROGRESS_UPDATED_EVENT } from '../lib/quizProgress.js'
 import { getAllReadingProgress } from '../lib/readingProgress.js'
 import { getStoryTitle } from '../lib/storyContent.js'
 
@@ -39,7 +41,7 @@ function SectionHeading({ id, title, subtitle, align = 'center' }) {
   return (
     <div className={centered ? 'text-center' : 'text-left'}>
       <h2
-        className={`m-0 inline-flex items-center gap-2 font-story text-[clamp(18px,3vw,32px)] font-bold leading-[1.18] tracking-[-0.02em] text-[#1d3966] warm:text-[#3E3226] dark:text-[#F7EFE2] max-compact:gap-1.5 ${centered ? 'justify-center' : ''}`}
+        className={`m-0 inline-flex items-center gap-2 font-story text-[clamp(18px,3vw,32px)] font-bold leading-[1.18] tracking-[-0.02em] text-[#1d3966] my:leading-[1.55] my:tracking-normal warm:text-[#3E3226] dark:text-[#F7EFE2] max-compact:gap-1.5 ${centered ? 'justify-center' : ''}`}
         id={id}
       >
         <span className="text-[clamp(13px,1.6vw,18px)] text-[#f2b830] warm:text-[#B3934E] dark:text-[#EAB952]" aria-hidden="true">✦</span>
@@ -47,7 +49,7 @@ function SectionHeading({ id, title, subtitle, align = 'center' }) {
         <span className="text-[clamp(13px,1.6vw,18px)] text-[#f2b830] warm:text-[#B3934E] dark:text-[#EAB952]" aria-hidden="true">✦</span>
       </h2>
       {subtitle && (
-        <p className={`mt-1.5 mb-0 text-[clamp(12px,1.4vw,14px)] font-semibold text-[#5b718f] warm:text-[#73624E] dark:text-[#B9AEA0] max-compact:mt-1 ${centered ? 'mx-auto max-w-[540px]' : ''}`}>
+        <p className={`mt-1.5 mb-0 text-[clamp(12px,1.4vw,14px)] font-semibold text-[#5b718f] my:mt-2 my:leading-[1.7] warm:text-[#73624E] dark:text-[#B9AEA0] max-compact:mt-1 ${centered ? 'mx-auto max-w-[540px]' : ''}`}>
           {subtitle}
         </p>
       )}
@@ -60,10 +62,11 @@ function StorybookSignpost({ text, onNavigate }) {
     { id: 'library', label: text.readNav, tilt: '-rotate-2', bg: 'bg-[#c58246] hover:bg-[#b77439] border-[#8f5727]' },
     { id: 'quiz', label: text.quizNav, tilt: 'rotate-2', bg: 'bg-[#b7733a] hover:bg-[#a6652f] border-[#824d21]' },
     { id: 'myStories', label: text.createNav, tilt: '-rotate-1', bg: 'bg-[#a96630] hover:bg-[#975825] border-[#75431c]' },
+    { id: 'progress', label: text.readingNav, tilt: 'rotate-1', bg: 'bg-[#9b5b28] hover:bg-[#894f21] border-[#6a3c17]' },
   ]
 
   return (
-    <div className="pointer-events-auto relative hidden w-[124px] shrink-0 flex-col items-center pt-5 select-none wide:flex" aria-hidden="false">
+    <div className="pointer-events-auto relative hidden w-[124px] shrink-0 flex-col items-center pt-3 select-none wide:flex" aria-hidden="false">
       {/* Cute little bluebird perched on top of the post */}
       <svg className="-mb-1.5 h-10 w-12 drop-shadow-[0_3px_6px_rgba(24,52,92,0.16)]" viewBox="0 0 64 52" fill="none" aria-hidden="true">
         <ellipse cx="30" cy="30" rx="16" ry="13" fill="#4fa8e8" />
@@ -76,11 +79,11 @@ function StorybookSignpost({ text, onNavigate }) {
         <path d="M27 42V48M33 42V48" stroke="#d9872b" strokeWidth="2.4" strokeLinecap="round" />
       </svg>
       {/* Wooden post spine */}
-      <div className="relative flex flex-col items-center gap-2 pb-5">
-        <div className="pointer-events-none absolute top-0 bottom-0 left-1/2 w-3.5 -translate-x-1/2 rounded-t-md bg-[#8d5529] shadow-inner warm:bg-[#7d522f]" aria-hidden="true" />
+      <div className="relative flex flex-col items-center gap-2 pb-2.5">
+        <div className="pointer-events-none absolute top-0 bottom-0 left-1/2 w-3.5 -translate-x-1/2 rounded-md bg-[#8d5529] shadow-inner warm:bg-[#7d522f]" aria-hidden="true" />
         {boards.map((board) => (
           <button
-            className={`relative z-[1] min-w-[96px] cursor-pointer rounded-xl border-b-4 px-3 py-1.5 text-center font-story text-[13px] font-bold leading-tight text-[#fff9ee] shadow-[0_4px_10px_rgba(45,27,12,0.2)] transition-transform duration-150 hover:scale-105 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${board.tilt} ${board.bg}`}
+            className={`relative z-[1] min-w-[96px] cursor-pointer rounded-xl border-b-4 px-3 py-1.5 text-center font-story text-[13px] font-bold leading-tight my:leading-[1.48] text-[#fff9ee] shadow-[0_4px_10px_rgba(45,27,12,0.2)] transition-transform duration-150 hover:scale-105 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${board.tilt} ${board.bg}`}
             key={board.id}
             type="button"
             onClick={() => onNavigate(board.id)}
@@ -88,8 +91,6 @@ function StorybookSignpost({ text, onNavigate }) {
             {board.label}
           </button>
         ))}
-        {/* Little grassy mound base */}
-        <div className="relative z-[1] -mt-1 h-3.5 w-20 rounded-full bg-[#7bc16c]/80 warm:bg-[#95B185] dark:bg-[#3A5A46]" aria-hidden="true" />
       </div>
     </div>
   )
@@ -106,9 +107,12 @@ export default function HomePage({
   onToggleFavorite,
 }) {
   const [recentStories, setRecentStories] = useState([])
-  const [canScrollPrev, setCanScrollPrev] = useState(false)
-  const [canScrollNext, setCanScrollNext] = useState(true)
   const shelfRef = useRef(null)
+  const firstShelfGroupRef = useRef(null)
+  const shelfPausedRef = useRef(false)
+  const shelfTouchTimerRef = useRef(null)
+  const shelfTweenRef = useRef(null)
+  const shelfPosRef = useRef(0)
 
   const featuredStories = useMemo(
     () => stories.filter((story) => story.featured),
@@ -122,6 +126,17 @@ export default function HomePage({
       .slice(0, 4),
     [],
   )
+  const [, setQuizProgressVersion] = useState(0)
+
+  useEffect(() => {
+    const refresh = () => setQuizProgressVersion((current) => current + 1)
+    window.addEventListener(QUIZ_PROGRESS_UPDATED_EVENT, refresh)
+    window.addEventListener('storage', refresh)
+    return () => {
+      window.removeEventListener(QUIZ_PROGRESS_UPDATED_EVENT, refresh)
+      window.removeEventListener('storage', refresh)
+    }
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -144,25 +159,128 @@ export default function HomePage({
     return () => { active = false }
   }, [])
 
-  const updateShelfArrows = useCallback(() => {
+  const getLoopSpan = useCallback(() => {
+    const groupWidth = firstShelfGroupRef.current?.offsetWidth || 0
+    if (groupWidth > 0) return groupWidth
+    const el = shelfRef.current
+    return el ? el.scrollWidth / 2 : 0
+  }, [])
+
+  const wrapShelfScroll = useCallback(() => {
     const el = shelfRef.current
     if (!el) return
-    setCanScrollPrev(el.scrollLeft > 8)
-    setCanScrollNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 8)
+    const loopSpan = getLoopSpan()
+    if (loopSpan <= 0) return
+    if (el.scrollLeft >= loopSpan) {
+      el.scrollLeft -= loopSpan
+    } else if (el.scrollLeft < 0) {
+      el.scrollLeft += loopSpan
+    }
+    shelfPosRef.current = el.scrollLeft
+  }, [getLoopSpan])
+
+  const pauseShelfTemporarily = useCallback((durationMs = 1500) => {
+    shelfPausedRef.current = true
+    if (shelfTouchTimerRef.current) window.clearTimeout(shelfTouchTimerRef.current)
+    shelfTouchTimerRef.current = window.setTimeout(() => {
+      shelfPausedRef.current = false
+      shelfTouchTimerRef.current = null
+    }, durationMs)
   }, [])
 
   useEffect(() => {
-    updateShelfArrows()
-    const onResize = () => updateShelfArrows()
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
-  }, [updateShelfArrows, featuredStories.length])
+    const el = shelfRef.current
+    if (!el || featuredStories.length === 0) return undefined
+
+    const reducedMotionQuery = typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-reduced-motion: reduce)')
+      : null
+    let rafId = 0
+    let lastTime = 0
+    const SPEED_PX_PER_SEC = 32 // Gentle & calm right-to-left bookshelf glide
+
+    const tick = (now) => {
+      if (!lastTime) lastTime = now
+      const dt = Math.min(0.05, (now - lastTime) / 1000)
+      lastTime = now
+
+      const isReducedMotion = Boolean(reducedMotionQuery?.matches)
+      const isTweening = Boolean(shelfTweenRef.current)
+      if (!isReducedMotion && !shelfPausedRef.current && !isTweening) {
+        const loopSpan = getLoopSpan()
+        if (loopSpan > 0 && el.scrollWidth > el.clientWidth) {
+          // Keep float accumulator synced if the user swiped manually.
+          if (Math.abs(el.scrollLeft - shelfPosRef.current) > 2) {
+            shelfPosRef.current = el.scrollLeft
+          }
+          shelfPosRef.current += SPEED_PX_PER_SEC * dt
+          if (shelfPosRef.current >= loopSpan) {
+            shelfPosRef.current -= loopSpan
+          }
+          el.scrollLeft = shelfPosRef.current
+        }
+      }
+
+      rafId = window.requestAnimationFrame(tick)
+    }
+
+    rafId = window.requestAnimationFrame(tick)
+    return () => {
+      window.cancelAnimationFrame(rafId)
+      if (shelfTouchTimerRef.current) window.clearTimeout(shelfTouchTimerRef.current)
+      if (shelfTweenRef.current) {
+        window.cancelAnimationFrame(shelfTweenRef.current)
+        shelfTweenRef.current = null
+      }
+    }
+  }, [featuredStories.length, getLoopSpan])
 
   const scrollShelf = (direction) => {
     const el = shelfRef.current
     if (!el) return
-    const delta = Math.max(176, Math.round(el.clientWidth * 0.72)) * direction
-    el.scrollBy({ left: delta, behavior: 'smooth' })
+    const loopSpan = getLoopSpan()
+    if (loopSpan <= 0) return
+
+    if (shelfTweenRef.current) {
+      window.cancelAnimationFrame(shelfTweenRef.current)
+      shelfTweenRef.current = null
+    }
+
+    const firstCard = firstShelfGroupRef.current?.firstElementChild
+    const cardStep = firstCard ? firstCard.getBoundingClientRect().width + 16 : Math.max(184, Math.round(el.clientWidth * 0.4))
+    const delta = cardStep * direction
+
+    // Seamless pre-wrap so left/right arrow clicks never hit a dead end.
+    let startPos = el.scrollLeft
+    if (direction < 0 && startPos + delta < 0) {
+      startPos += loopSpan
+      el.scrollLeft = startPos
+    } else if (direction > 0 && startPos >= loopSpan) {
+      startPos -= loopSpan
+      el.scrollLeft = startPos
+    }
+
+    const durationMs = 340
+    const startTime = performance.now()
+    pauseShelfTemporarily(1300)
+
+    const animateStep = (now) => {
+      const progress = Math.min(1, (now - startTime) / durationMs)
+      const eased = 1 - ((1 - progress) ** 3)
+      let nextPos = startPos + delta * eased
+      if (nextPos >= loopSpan) nextPos -= loopSpan
+      if (nextPos < 0) nextPos += loopSpan
+      el.scrollLeft = nextPos
+      shelfPosRef.current = nextPos
+
+      if (progress < 1) {
+        shelfTweenRef.current = window.requestAnimationFrame(animateStep)
+      } else {
+        shelfTweenRef.current = null
+      }
+    }
+
+    shelfTweenRef.current = window.requestAnimationFrame(animateStep)
   }
 
   return (
@@ -178,7 +296,7 @@ export default function HomePage({
         className="relative z-[1] bg-gradient-to-b from-[#e4f6fb] via-[#ecf9fa] to-[#f4fbfa] px-6 pt-8 pb-12 transition-colors duration-500 warm:bg-none warm:bg-[#E7D5B4] dark:bg-none dark:bg-[#1D1A17] max-compact:px-4 max-compact:pt-7 max-compact:pb-9"
         aria-labelledby="category-title"
       >
-        <div className="mx-auto max-w-[1160px]">
+        <div className="mx-auto max-w-[1160px]" data-tour-target="home-sections">
           <ScrollReveal>
             <SectionHeading
               id="category-title"
@@ -190,7 +308,7 @@ export default function HomePage({
           <div className="mt-7 flex items-end justify-between gap-6 max-wide:justify-center">
             <div className="hidden w-[124px] shrink-0 justify-center wide:flex" aria-hidden="true">
               <img
-                className="h-auto w-[118px] select-none drop-shadow-[0_12px_20px_rgba(24,52,92,0.14)]"
+                className="bunny-float h-auto w-[118px] select-none drop-shadow-[0_12px_20px_rgba(24,52,92,0.14)]"
                 src="/home/mascot-bunny.webp"
                 alt=""
                 loading="lazy"
@@ -218,11 +336,11 @@ export default function HomePage({
                           loading="lazy"
                         />
                       </span>
-                      <span className="mt-[clamp(6px,5.2cqw,14px)] grid min-w-0 gap-[clamp(2px,1.5cqw,4px)]">
-                        <strong className="font-story text-[clamp(11.5px,7.8cqw,20px)] leading-[1.18] text-[#1c355e] warm:text-[#3E3226] dark:text-[#F7EFE2]">
+                      <span className="mt-[clamp(6px,5.2cqw,14px)] grid min-w-0 gap-[clamp(2px,1.5cqw,4px)] my:gap-1">
+                        <strong className="font-story text-[clamp(11.5px,7.8cqw,20px)] leading-[1.18] text-[#1c355e] my:leading-[1.52] warm:text-[#3E3226] dark:text-[#F7EFE2]">
                           {category.label[language]}
                         </strong>
-                        <span className="text-[clamp(9.5px,4.8cqw,12px)] font-bold text-[#526a8b] warm:text-[#73624E] dark:text-[#B9AEA0]">
+                        <span className="text-[clamp(9.5px,4.8cqw,12px)] font-bold text-[#526a8b] my:leading-[1.55] warm:text-[#73624E] dark:text-[#B9AEA0]">
                           {text.subcategoryCount.replace('{count}', String(subcategoryCount))}
                         </span>
                       </span>
@@ -243,15 +361,18 @@ export default function HomePage({
         id="featured-stories"
         aria-labelledby="featured-title"
       >
-        <div className="mx-auto max-w-[1160px]">
+        <div className="mx-auto max-w-[1160px]" data-tour-target="home-featured">
           <ScrollReveal>
             <div className="mb-6 flex flex-wrap items-end justify-between gap-3 max-compact:mb-4 max-compact:items-center">
-              <SectionHeading
-                id="featured-title"
-                title={text.featured}
-                subtitle={text.featuredSub}
-                align="left"
-              />
+              <div className="flex items-center gap-3 max-compact:gap-2">
+                <OwlMascot pose="reading" className="size-16 max-tablet:size-14 max-compact:size-11" />
+                <SectionHeading
+                  id="featured-title"
+                  title={text.featured}
+                  subtitle={text.featuredSub}
+                  align="left"
+                />
+              </div>
               <button
                 className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[#d6e3f5] bg-[#f5f9ff] px-4 text-sm font-extrabold text-[#2751b8] transition-colors hover:bg-[#e7f0ff] warm:border-[#C6A76E] warm:bg-[#E7D5B4] warm:text-[#3E3226] warm:hover:bg-[#DFCA9E] dark:border-[#f5e5c8]/15 dark:bg-[#24201C] dark:text-[#F5D284] dark:hover:bg-[#332C24] max-tablet:min-h-9 max-tablet:px-3 max-tablet:text-xs max-compact:min-h-8 max-compact:px-2.5 max-compact:text-[11px]"
                 type="button"
@@ -263,46 +384,91 @@ export default function HomePage({
             </div>
           </ScrollReveal>
 
-          <div className="relative flex items-center">
-            <button
-              className="absolute -left-4 z-[3] grid size-11 cursor-pointer place-items-center rounded-full border-2 border-white bg-[#3978d6] text-white shadow-[0_6px_16px_rgba(34,76,148,0.28)] transition-[transform,background,opacity] hover:scale-105 hover:bg-[#2c66bf] disabled:pointer-events-none disabled:opacity-35 warm:border-[#F2E6CE] warm:bg-[#B88B36] warm:text-white warm:shadow-[0_6px_14px_rgba(107,78,36,0.28)] warm:hover:bg-[#a3792c] dark:border-[#171513] dark:bg-[#EAB952] dark:text-[#1D1710] dark:hover:bg-[#F2C666] max-wide:left-1 max-wide:size-9 max-compact:left-0.5 max-compact:size-8"
-              type="button"
-              onClick={() => scrollShelf(-1)}
-              disabled={!canScrollPrev}
-              aria-label={text.previousStories}
-            >
-              <ChevronLeftIcon className="size-5 max-wide:size-4" />
-            </button>
+          <div
+            className="relative"
+            onMouseEnter={() => { shelfPausedRef.current = true }}
+            onMouseLeave={() => {
+              if (!shelfTouchTimerRef.current) shelfPausedRef.current = false
+            }}
+            onFocus={() => { shelfPausedRef.current = true }}
+            onBlur={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget) && !shelfTouchTimerRef.current) {
+                shelfPausedRef.current = false
+              }
+            }}
+          >
+            <div className="relative flex items-center">
+              <button
+                className="absolute -left-4 z-[4] grid size-11 cursor-pointer place-items-center rounded-full border-2 border-white bg-[#3978d6] text-white shadow-[0_6px_16px_rgba(34,76,148,0.28)] transition-[transform,background] hover:scale-105 hover:bg-[#2c66bf] active:scale-95 warm:border-[#F2E6CE] warm:bg-[#B88B36] warm:text-white warm:shadow-[0_6px_14px_rgba(107,78,36,0.28)] warm:hover:bg-[#a3792c] dark:border-[#171513] dark:bg-[#EAB952] dark:text-[#1D1710] dark:hover:bg-[#F2C666] max-wide:left-1 max-wide:size-9 max-compact:left-0.5 max-compact:size-8"
+                type="button"
+                onClick={() => scrollShelf(-1)}
+                aria-label={text.previousStories}
+              >
+                <ChevronLeftIcon className="size-5 max-wide:size-4" />
+              </button>
 
-            <div
-              ref={shelfRef}
-              onScroll={updateShelfArrows}
-              className="no-scrollbar flex w-full snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-1 pt-1 pb-4 max-tablet:gap-3 max-compact:gap-2.5"
-              aria-label={text.featured}
-            >
-              {featuredStories.map((story) => (
-                <StoryCard
-                  key={story.id}
-                  className="w-[260px] shrink-0 snap-start max-wide:w-[224px] max-tablet:w-[196px] max-compact:w-[168px]"
-                  story={story}
-                  language={language}
-                  text={text}
-                  onChoose={onChooseStory}
-                  isFavorite={favoriteIds?.has(story.id)}
-                  onToggleFavorite={onToggleFavorite}
-                />
-              ))}
+              {/* Soft edge fades so books glide gently onto and off the shelf */}
+              <div
+                className="pointer-events-none absolute inset-y-0 left-0 z-[2] w-8 bg-gradient-to-r from-white to-transparent warm:from-[#F2E6CE] dark:from-[#171513] max-compact:w-4"
+                aria-hidden="true"
+              />
+              <div
+                className="pointer-events-none absolute inset-y-0 right-0 z-[2] w-8 bg-gradient-to-l from-white to-transparent warm:from-[#F2E6CE] dark:from-[#171513] max-compact:w-4"
+                aria-hidden="true"
+              />
+
+              <div
+                ref={shelfRef}
+                onScroll={wrapShelfScroll}
+                onTouchStart={() => pauseShelfTemporarily(2200)}
+                onPointerDown={() => pauseShelfTemporarily(2200)}
+                className="no-scrollbar flex w-full overflow-x-auto px-1 pt-2 pb-4"
+                aria-label={text.featured}
+              >
+                {[0, 1].map((copyIndex) => (
+                  <div
+                    key={copyIndex}
+                    ref={copyIndex === 0 ? firstShelfGroupRef : undefined}
+                    className="flex shrink-0 gap-4 pr-4 max-tablet:gap-3 max-tablet:pr-3 max-compact:gap-2.5 max-compact:pr-2.5"
+                  >
+                    {featuredStories.map((story) => (
+                      <StoryCard
+                        key={`${copyIndex}-${story.id}`}
+                        className="w-[260px] shrink-0 max-wide:w-[224px] max-tablet:w-[196px] max-compact:w-[168px]"
+                        story={story}
+                        language={language}
+                        text={text}
+                        onChoose={onChooseStory}
+                        isFavorite={favoriteIds?.has(story.id)}
+                        onToggleFavorite={onToggleFavorite}
+                      />
+                    ))}
+                  </div>
+                ))}
+              </div>
+
+              <button
+                className="absolute -right-4 z-[4] grid size-11 cursor-pointer place-items-center rounded-full border-2 border-white bg-[#3978d6] text-white shadow-[0_6px_16px_rgba(34,76,148,0.28)] transition-[transform,background] hover:scale-105 hover:bg-[#2c66bf] active:scale-95 warm:border-[#F2E6CE] warm:bg-[#B88B36] warm:text-white warm:shadow-[0_6px_14px_rgba(107,78,36,0.28)] warm:hover:bg-[#a3792c] dark:border-[#171513] dark:bg-[#EAB952] dark:text-[#1D1710] dark:hover:bg-[#F2C666] max-wide:right-1 max-wide:size-9 max-compact:right-0.5 max-compact:size-8"
+                type="button"
+                onClick={() => scrollShelf(1)}
+                aria-label={text.nextStories}
+              >
+                <ChevronRightIcon className="size-5 max-wide:size-4" />
+              </button>
             </div>
 
-            <button
-              className="absolute -right-4 z-[3] grid size-11 cursor-pointer place-items-center rounded-full border-2 border-white bg-[#3978d6] text-white shadow-[0_6px_16px_rgba(34,76,148,0.28)] transition-[transform,background,opacity] hover:scale-105 hover:bg-[#2c66bf] disabled:pointer-events-none disabled:opacity-35 warm:border-[#F2E6CE] warm:bg-[#B88B36] warm:text-white warm:shadow-[0_6px_14px_rgba(107,78,36,0.28)] warm:hover:bg-[#a3792c] dark:border-[#171513] dark:bg-[#EAB952] dark:text-[#1D1710] dark:hover:bg-[#F2C666] max-wide:right-1 max-wide:size-9 max-compact:right-0.5 max-compact:size-8"
-              type="button"
-              onClick={() => scrollShelf(1)}
-              disabled={!canScrollNext}
-              aria-label={text.nextStories}
-            >
-              <ChevronRightIcon className="size-5 max-wide:size-4" />
-            </button>
+            {/* Cozy 3D Wooden Bookshelf Plank & Corbel Brackets */}
+            <div className="pointer-events-none relative -mt-2 px-1 select-none" aria-hidden="true">
+              {/* Top sunlit wooden ledge surface */}
+              <div className="h-3 w-full rounded-t-[10px] border-x border-t border-[#e5be8a] bg-gradient-to-b from-[#e8c18b] via-[#d7a468] to-[#c48b4f] warm:border-[#d3ab74] warm:from-[#d9ad72] warm:via-[#c59052] warm:to-[#b0793d] dark:border-[#6d5136] dark:from-[#5d442d] dark:via-[#4b3623] dark:to-[#3c2a1b]" />
+              {/* Front wooden plank fascia with soft floor depth shadow */}
+              <div className="h-3.5 w-full rounded-b-[10px] border-x border-b border-[#8e5c29] bg-gradient-to-b from-[#b67b3e] to-[#98622b] shadow-[0_10px_18px_rgba(74,46,18,0.22)] warm:border-[#7d4e21] warm:from-[#a46c34] warm:to-[#855323] warm:shadow-[0_10px_18px_rgba(74,46,18,0.24)] dark:border-[#241910] dark:from-[#38271a] dark:to-[#291c12] dark:shadow-[0_10px_22px_rgba(0,0,0,0.55)]" />
+              {/* Subtle left & right wooden shelf brackets */}
+              <div className="flex items-start justify-between px-10 max-compact:px-6">
+                <span className="block h-3 w-6 rounded-b-lg border-x border-b border-[#7c4e21] bg-gradient-to-b from-[#8f5a26] to-[#74471b] shadow-sm dark:border-[#1c130c] dark:from-[#2e2015] dark:to-[#21160e]" />
+                <span className="block h-3 w-6 rounded-b-lg border-x border-b border-[#7c4e21] bg-gradient-to-b from-[#8f5a26] to-[#74471b] shadow-sm dark:border-[#1c130c] dark:from-[#2e2015] dark:to-[#21160e]" />
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -313,15 +479,18 @@ export default function HomePage({
           className="bg-[#e6f6f2] px-6 py-12 transition-colors duration-500 warm:border-t warm:border-[#C7A66E] warm:bg-[#E1CE9E] dark:border-t dark:border-[#f5e5c8]/8 dark:bg-[#1D1A17] max-compact:px-4 max-compact:py-9"
           aria-labelledby="home-quiz-title"
         >
-          <div className="mx-auto max-w-[1160px]">
+          <div className="mx-auto max-w-[1160px]" data-tour-target="home-quizzes">
             <ScrollReveal>
               <div className="mb-6 flex flex-wrap items-end justify-between gap-3 max-compact:mb-4 max-compact:items-center">
-                <SectionHeading
-                  id="home-quiz-title"
-                  title={text.homeQuizTitle}
-                  subtitle={text.homeQuizSub}
-                  align="left"
-                />
+                <div className="flex items-center gap-3 max-compact:gap-2">
+                  <OwlMascot pose="thinking" className="size-16 max-tablet:size-14 max-compact:size-11" />
+                  <SectionHeading
+                    id="home-quiz-title"
+                    title={text.homeQuizTitle}
+                    subtitle={text.homeQuizSub}
+                    align="left"
+                  />
+                </div>
                 <button
                   className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[#bce1d8] bg-white px-4 text-sm font-extrabold text-[#176e62] shadow-[0_3px_0_rgba(23,110,98,0.1)] transition-colors hover:bg-[#f2fbf9] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] warm:hover:bg-[#E7D5B4] dark:border-[#f5e5c8]/15 dark:bg-[#24201C] dark:text-[#A9DFBA] dark:hover:bg-[#2E2924] max-tablet:min-h-9 max-tablet:px-3 max-tablet:text-xs max-compact:min-h-8 max-compact:px-2.5 max-compact:text-[11px]"
                   type="button"
@@ -337,6 +506,13 @@ export default function HomePage({
               {homeQuizStories.map(({ story, questions }, index) => {
                 const title = getStoryTitle(story, language)
                 const category = getStoryCategory(story.category)
+                const quizStatus = getQuizCardStatus(story.id, questions)
+                const actionLabel =
+                  quizStatus.status === 'completed'
+                    ? text.challengePlayAgain
+                    : quizStatus.status === 'in_progress'
+                      ? text.continueQuiz
+                      : text.startQuiz
                 return (
                   <ScrollReveal
                     key={story.id}
@@ -347,7 +523,7 @@ export default function HomePage({
                       className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-[22px] border-2 border-white bg-white shadow-[0_8px_20px_rgba(23,78,76,0.1)] transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-[0_14px_28px_rgba(23,78,76,0.16)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus active:scale-[0.99] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:shadow-[0_8px_18px_rgba(115,98,78,0.14)] dark:border-[#f5e5c8]/12 dark:bg-[#24201C] dark:shadow-[0_8px_20px_rgba(0,0,0,0.34)] max-tablet:rounded-[18px] max-compact:rounded-[16px]"
                       role="button"
                       tabIndex={0}
-                      aria-label={`${text.startQuiz}: ${title}`}
+                      aria-label={`${actionLabel}: ${title}`}
                       onClick={() => onStartQuiz?.(story)}
                       onKeyDown={(event) => {
                         if (event.key === 'Enter' || event.key === ' ') {
@@ -368,6 +544,21 @@ export default function HomePage({
                           <span className="grid size-full place-items-center text-5xl max-compact:text-3xl" aria-hidden="true">{story.icon}</span>
                         )}
                         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/55 to-transparent" aria-hidden="true" />
+                        {quizStatus.status === 'completed' && (
+                          <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-[#e3f6ea]/95 px-2.5 py-1 text-[11px] font-extrabold text-[#1e7545] shadow-sm warm:bg-[#C6D8B9] warm:text-[#2a4a2a] dark:bg-[#203428]/95 dark:text-[#88d7a8] max-wide:top-2 max-wide:right-2 max-wide:px-2 max-wide:py-0.5 max-wide:text-[10px]">
+                            <CheckCircleIcon className="size-3.5 max-wide:size-3" />
+                            <span>{text.quizCompletedBadge}</span>
+                          </span>
+                        )}
+                        {quizStatus.status === 'in_progress' && (
+                          <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-[#fff1d5]/95 px-2.5 py-1 text-[11px] font-extrabold text-[#8a5b10] shadow-sm warm:bg-[#DFCA9E] warm:text-[#3E3226] dark:bg-[#352C1B]/95 dark:text-[#F5D284] max-wide:top-2 max-wide:right-2 max-wide:px-2 max-wide:py-0.5 max-wide:text-[10px]">
+                            <span>
+                              {text.quizProgressBadge
+                                .replace('{solved}', String(quizStatus.solvedCount))
+                                .replace('{total}', String(quizStatus.totalCount))}
+                            </span>
+                          </span>
+                        )}
                         <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-extrabold text-[#185950] shadow-sm warm:bg-[#F2E6CE] warm:text-[#3E3226] dark:bg-[#171513]/95 dark:text-[#F5D284] max-wide:bottom-2 max-wide:left-2 max-wide:px-2 max-wide:py-0.5 max-wide:text-[10px]">
                           <HelpCircleIcon className="size-3.5 max-wide:size-3" />
                           <span>{text.quizQuestionCount.replace('{count}', String(questions.length))}</span>
@@ -381,7 +572,7 @@ export default function HomePage({
                         >
                           <PlayIcon className="ml-0.5 size-4 max-wide:size-3.5 max-compact:size-3" />
                         </span>
-                        <h3 className="m-0 font-story text-[16px] font-bold leading-[1.28] text-[#1c355e] warm:text-[#3E3226] dark:text-[#F7EFE2] max-wide:text-[14px] max-compact:text-[13px]">
+                        <h3 className="m-0 font-story text-[16px] font-bold leading-[1.28] text-[#1c355e] my:leading-[1.55] warm:text-[#3E3226] dark:text-[#F7EFE2] max-wide:text-[14px] max-compact:text-[13px]">
                           {title}
                         </h3>
                         {category && (
@@ -404,7 +595,7 @@ export default function HomePage({
         className="bg-white px-6 py-12 transition-colors duration-500 warm:border-t warm:border-[#CFAF78] warm:bg-[#F2E6CE] dark:border-t dark:border-[#f5e5c8]/8 dark:bg-[#171513] max-compact:px-4 max-compact:py-9"
         aria-labelledby="home-create-title"
       >
-        <div className="mx-auto max-w-[1040px]">
+        <div className="mx-auto max-w-[1040px]" data-tour-target="home-create">
           <ScrollReveal>
             <SectionHeading id="home-create-title" title={text.homeCreateTitle} />
           </ScrollReveal>
@@ -419,6 +610,49 @@ export default function HomePage({
                   aria-hidden="true"
                   loading="lazy"
                 />
+                {/* Subtle magical golden sparkles drifting around the flying boat and open books */}
+                <div className="pointer-events-none absolute inset-0 overflow-hidden select-none" aria-hidden="true">
+                  {[
+                    { id: 'cs-1', left: '13%', top: '57%', size: 13, dur: '4.1s', delay: '0s', star: true },
+                    { id: 'cs-2', left: '61%', top: '24%', size: 11, dur: '4.8s', delay: '-1.5s', star: true },
+                    { id: 'cs-3', left: '68%', top: '39%', size: 10, dur: '3.9s', delay: '-2.6s', star: true },
+                    { id: 'cs-4', left: '47%', top: '87%', size: 11, dur: '4.5s', delay: '-0.9s', star: true },
+                    { id: 'cs-5', left: '30%', top: '78%', size: 6, dur: '5.8s', delay: '-1.8s', star: false },
+                    { id: 'cs-6', left: '72%', top: '63%', size: 6, dur: '6.4s', delay: '-3.4s', star: false },
+                  ].map((spark) =>
+                    spark.star ? (
+                      <svg
+                        key={spark.id}
+                        className="banner-twinkle absolute text-[#ffe27a] drop-shadow-[0_0_5px_rgba(255,216,102,0.85)] warm:text-[#f8c662] dark:text-[#ffea9c]"
+                        viewBox="0 0 16 16"
+                        fill="currentColor"
+                        style={{
+                          left: spark.left,
+                          top: spark.top,
+                          width: `${spark.size}px`,
+                          height: `${spark.size}px`,
+                          '--banner-dur': spark.dur,
+                          '--banner-delay': spark.delay,
+                        }}
+                      >
+                        <path d="M8 0.5L9.5 6.5L15.5 8L9.5 9.5L8 15.5L6.5 9.5L0.5 8L6.5 6.5Z" />
+                      </svg>
+                    ) : (
+                      <span
+                        key={spark.id}
+                        className="banner-mote absolute rounded-full bg-[#fff5c2] shadow-[0_0_7px_rgba(255,218,112,0.85)]"
+                        style={{
+                          left: spark.left,
+                          top: spark.top,
+                          width: `${spark.size}px`,
+                          height: `${spark.size}px`,
+                          '--banner-dur': spark.dur,
+                          '--banner-delay': spark.delay,
+                        }}
+                      />
+                    ),
+                  )}
+                </div>
                 <div
                   className="pointer-events-none absolute inset-y-0 right-0 w-[clamp(16px,6cqw,80px)] bg-gradient-to-r from-transparent to-[#e8f5ff] warm:to-[#E7D5B4] dark:to-[#221F1C]"
                   aria-hidden="true"
@@ -426,10 +660,10 @@ export default function HomePage({
               </div>
 
               <div className="flex flex-col justify-center p-[clamp(12px,3.4cqw,36px)]">
-                <h3 className="m-0 font-story text-[clamp(13px,2.8cqw,30px)] font-bold leading-[1.16] text-[#1c355e] warm:text-[#3E3226] dark:text-[#F7EFE2]">
+                <h3 className="m-0 font-story text-[clamp(13px,2.8cqw,30px)] font-bold leading-[1.16] text-[#1c355e] my:leading-[1.55] warm:text-[#3E3226] dark:text-[#F7EFE2]">
                   {text.homeCreateBannerTitle}
                 </h3>
-                <p className="mt-[clamp(4px,1.1cqw,12px)] mb-0 text-[clamp(10px,1.45cqw,15px)] font-semibold leading-[1.38] text-[#456084] warm:text-[#63523f] dark:text-[#B9AEA0] tablet:leading-relaxed">
+                <p className="mt-[clamp(4px,1.1cqw,12px)] mb-0 text-[clamp(10px,1.45cqw,15px)] font-semibold leading-[1.38] text-[#456084] my:mt-[clamp(6px,1.4cqw,14px)] my:leading-[1.7] warm:text-[#63523f] dark:text-[#B9AEA0] tablet:leading-relaxed">
                   {text.homeCreateBannerText}
                 </p>
                 <div className="mt-[clamp(8px,2.2cqw,24px)]">
@@ -514,7 +748,7 @@ export default function HomePage({
                         )}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <h3 className="m-0 truncate font-story text-[16px] font-bold text-[#1c355e] warm:text-[#3E3226] dark:text-[#F7EFE2] max-wide:text-[14px] max-compact:text-[13px]">
+                        <h3 className="m-0 truncate font-story text-[16px] font-bold text-[#1c355e] my:py-0.5 my:leading-[1.5] warm:text-[#3E3226] dark:text-[#F7EFE2] max-wide:text-[14px] max-compact:text-[13px]">
                           {title}
                         </h3>
                         <div
@@ -547,50 +781,111 @@ export default function HomePage({
         </section>
       )}
 
-      {/* Band 6: Read Anywhere, Even Offline! mascot banner */}
+      {/* Band 6: Read Anywhere, Even Offline! compact mascot band */}
       <section
-        className="@container relative isolate aspect-[1376/435] w-full overflow-hidden bg-[#bfe6fc] text-center transition-colors duration-500 warm:bg-[#DBC69D] dark:bg-[#171513]"
+        data-tour-target="home-offline"
+        className="relative overflow-hidden border-t border-[#d4eaf8] bg-gradient-to-b from-[#e4f5fe] via-[#ebf8fc] to-[#e6f5ee] px-6 py-10 text-center transition-colors duration-500 warm:border-[#C7A66E] warm:bg-none warm:bg-[#E1CE9E] dark:border-[#f5e5c8]/8 dark:bg-none dark:bg-[#1D1A17] max-tablet:py-8 max-compact:px-4 max-compact:py-7"
         aria-labelledby="home-offline-title"
       >
-        <img
-          className="pointer-events-none absolute inset-0 size-full object-cover object-bottom select-none warm:brightness-[0.9] warm:sepia-[0.12] dark:brightness-[0.65] dark:sepia-[0.25]"
-          src="/home/offline-banner.webp"
-          width={1376}
-          height={560}
-          alt=""
-          aria-hidden="true"
-          loading="lazy"
-        />
-        {/* Subtle theme-matching tint without bright glare over the sky */}
-        <div
-          className="pointer-events-none absolute inset-0 bg-transparent warm:bg-[#e7d5b4]/24 dark:bg-[#171513]/68"
-          aria-hidden="true"
-        />
-
-        {/* Centered in the open sky between the tortoise and rabbit, scaled proportionally across phone, iPad, and desktop */}
-        <div className="absolute inset-0 z-[1] flex items-center justify-center pb-[2%]">
-          <ScrollReveal className="mx-auto w-[56%] max-w-[540px]">
-            <h2
-              className="m-0 font-story text-[clamp(11.5px,2.5cqw,34px)] font-bold leading-[1.12] tracking-[-0.02em] text-[#1e3d6b] warm:text-[#443526] dark:text-[#E7DAC7]"
-              id="home-offline-title"
-            >
-              {text.homeOfflineTitle}
-            </h2>
-            <p className="mx-auto mt-[clamp(2px,0.65cqw,10px)] mb-0 max-w-[92%] text-[clamp(8px,1.35cqw,15px)] font-semibold leading-[1.32] text-[#315075] warm:text-[#5c4a38] dark:text-[#C5B9A8] tablet:leading-relaxed">
-              {text.homeOfflineText}
-            </p>
-            <div className="mt-[clamp(4px,1.1cqw,18px)] flex flex-wrap items-center justify-center gap-[clamp(4px,0.75cqw,10px)]">
-              <span className="inline-flex items-center gap-[clamp(3px,0.5cqw,7px)] whitespace-nowrap rounded-full border border-[#b8dce6] bg-white/88 px-[clamp(7px,1.15cqw,15px)] py-[clamp(2.5px,0.5cqw,7px)] text-[clamp(7px,1.05cqw,12.5px)] font-bold leading-none text-[#1e5c53] shadow-[0_3px_10px_rgba(24,52,92,0.08)] warm:border-[#C6A76E] warm:bg-[#F2E6CE]/92 warm:text-[#443526] dark:border-[#f5e5c8]/15 dark:bg-[#24201C]/90 dark:text-[#A4D1B2]">
-                <CheckCircleIcon className="size-[clamp(8.5px,1.1cqw,15px)] shrink-0" />
-                <span>{text.homeOfflineDevicePill}</span>
-              </span>
-              <span className="inline-flex items-center gap-[clamp(3px,0.5cqw,7px)] whitespace-nowrap rounded-full border border-[#b8dce6] bg-white/88 px-[clamp(7px,1.15cqw,15px)] py-[clamp(2.5px,0.5cqw,7px)] text-[clamp(7px,1.05cqw,12.5px)] font-bold leading-none text-[#244a7a] shadow-[0_3px_10px_rgba(24,52,92,0.08)] warm:border-[#C6A76E] warm:bg-[#F2E6CE]/92 warm:text-[#443526] dark:border-[#f5e5c8]/15 dark:bg-[#24201C]/90 dark:text-[#E4C27A]">
-                <BookOpenIcon className="size-[clamp(8.5px,1.1cqw,15px)] shrink-0" />
-                <span>{text.homeOfflineBilingualPill}</span>
-              </span>
-            </div>
-          </ScrollReveal>
+        {/* Subtle ambient sunlit motes (Light/Warm) and warm fireflies (Dark) across the offline band */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden select-none" aria-hidden="true">
+          {[
+            { id: 'off-1', left: '9%', top: '24%', size: 6, dur: '6.2s', delay: '0s' },
+            { id: 'off-2', left: '22%', top: '76%', size: 5, dur: '7.1s', delay: '-2.2s' },
+            { id: 'off-3', left: '36%', top: '18%', size: 5, dur: '6.6s', delay: '-4.0s' },
+            { id: 'off-4', left: '66%', top: '20%', size: 6, dur: '7.4s', delay: '-1.3s' },
+            { id: 'off-5', left: '79%', top: '78%', size: 5, dur: '6.5s', delay: '-3.1s' },
+            { id: 'off-6', left: '92%', top: '28%', size: 6, dur: '6.9s', delay: '-4.9s' },
+          ].map((mote) => (
+            <span
+              key={mote.id}
+              className="banner-mote absolute rounded-full bg-[#fff7cc] shadow-[0_0_8px_rgba(249,203,73,0.75)] warm:bg-[#fff2c2] dark:bg-[#ffe48c] dark:shadow-[0_0_9px_2px_rgba(234,185,82,0.75)]"
+              style={{
+                left: mote.left,
+                top: mote.top,
+                width: `${mote.size}px`,
+                height: `${mote.size}px`,
+                '--banner-dur': mote.dur,
+                '--banner-delay': mote.delay,
+              }}
+            />
+          ))}
         </div>
+
+        <ScrollReveal className="relative z-[1] mx-auto max-w-[1060px]">
+          <div className="grid grid-cols-[164px_minmax(0,1fr)_164px] items-center gap-6 max-wide:grid-cols-[138px_minmax(0,1fr)_138px] max-wide:gap-5 max-tablet:grid-cols-[112px_minmax(0,1fr)_112px] max-tablet:gap-4 max-compact:grid-cols-2 max-compact:justify-items-center max-compact:gap-x-3 max-compact:gap-y-4">
+            {/* Left cropped animal: Tortoise with tablet */}
+            <div className="order-1 justify-self-center max-compact:justify-self-end">
+              <div className="relative size-[160px] -rotate-2 overflow-hidden rounded-[24px] border-[3px] border-white bg-[#d8effc] shadow-[0_10px_22px_rgba(24,52,92,0.14)] transition-transform duration-200 hover:rotate-0 warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:shadow-[0_10px_20px_rgba(115,98,78,0.18)] dark:border-[#EAB952]/35 dark:bg-[#24201C] dark:shadow-[0_12px_24px_rgba(0,0,0,0.42)] max-wide:size-[136px] max-wide:rounded-[20px] max-tablet:size-[112px] max-tablet:rounded-[18px] max-compact:size-[104px]">
+                <img
+                  className="size-full object-cover select-none dark:brightness-[0.9] dark:contrast-[1.03]"
+                  src="/home/offline-tortoise.webp"
+                  width={400}
+                  height={400}
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                />
+                <svg
+                  className="banner-twinkle pointer-events-none absolute right-[15%] top-[24%] size-3 text-[#ffe06b] drop-shadow-[0_0_4px_rgba(255,212,92,0.85)]"
+                  viewBox="0 0 16 16"
+                  fill="currentColor"
+                  aria-hidden="true"
+                  style={{ '--banner-dur': '4.3s', '--banner-delay': '-0.7s' }}
+                >
+                  <path d="M8 0.5L9.5 6.5L15.5 8L9.5 9.5L8 15.5L6.5 9.5L0.5 8L6.5 6.5Z" />
+                </svg>
+              </div>
+            </div>
+
+            {/* Centered Offline Title, Text & Pills */}
+            <div className="order-2 min-w-0 max-compact:order-3 max-compact:col-span-2">
+              <h2
+                className="m-0 font-story text-[clamp(22px,2.8vw,34px)] font-bold leading-[1.16] tracking-[-0.02em] text-[#1e3d6b] my:leading-[1.55] my:tracking-normal warm:text-[#3E3226] dark:text-[#F7EFE2]"
+                id="home-offline-title"
+              >
+                {text.homeOfflineTitle}
+              </h2>
+              <p className="mx-auto mt-2.5 mb-0 max-w-[520px] text-[clamp(13px,1.45vw,15px)] font-semibold leading-[1.6] text-[#3a597c] warm:text-[#63523f] dark:text-[#C5B9A8]">
+                {text.homeOfflineText}
+              </p>
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#b8dce6] bg-white/92 px-3.5 py-2 text-xs font-extrabold leading-none text-[#1e5c53] shadow-[0_3px_10px_rgba(24,52,92,0.08)] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] dark:border-[#f5e5c8]/15 dark:bg-[#24201C] dark:text-[#A4D1B2]">
+                  <CheckCircleIcon className="size-4 shrink-0" />
+                  <span>{text.homeOfflineDevicePill}</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#b8dce6] bg-white/92 px-3.5 py-2 text-xs font-extrabold leading-none text-[#244a7a] shadow-[0_3px_10px_rgba(24,52,92,0.08)] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] dark:border-[#f5e5c8]/15 dark:bg-[#24201C] dark:text-[#E4C27A]">
+                  <BookOpenIcon className="size-4 shrink-0" />
+                  <span>{text.homeOfflineBilingualPill}</span>
+                </span>
+              </div>
+            </div>
+
+            {/* Right cropped animal: Rabbit reading storybook */}
+            <div className="order-3 justify-self-center max-compact:order-2 max-compact:justify-self-start">
+              <div className="relative size-[160px] rotate-2 overflow-hidden rounded-[24px] border-[3px] border-white bg-[#d8effc] shadow-[0_10px_22px_rgba(24,52,92,0.14)] transition-transform duration-200 hover:rotate-0 warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:shadow-[0_10px_20px_rgba(115,98,78,0.18)] dark:border-[#EAB952]/35 dark:bg-[#24201C] dark:shadow-[0_12px_24px_rgba(0,0,0,0.42)] max-wide:size-[136px] max-wide:rounded-[20px] max-tablet:size-[112px] max-tablet:rounded-[18px] max-compact:size-[104px]">
+                <img
+                  className="size-full object-cover select-none dark:brightness-[0.9] dark:contrast-[1.03]"
+                  src="/home/offline-rabbit.webp"
+                  width={400}
+                  height={400}
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                />
+                <svg
+                  className="banner-twinkle pointer-events-none absolute left-[18%] top-[36%] size-3 text-[#ffe06b] drop-shadow-[0_0_4px_rgba(255,212,92,0.85)]"
+                  viewBox="0 0 16 16"
+                  fill="currentColor"
+                  aria-hidden="true"
+                  style={{ '--banner-dur': '4.7s', '--banner-delay': '-2.1s' }}
+                >
+                  <path d="M8 0.5L9.5 6.5L15.5 8L9.5 9.5L8 15.5L6.5 9.5L0.5 8L6.5 6.5Z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </ScrollReveal>
       </section>
     </div>
   )

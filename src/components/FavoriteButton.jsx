@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { HeartIcon } from './Icons.jsx'
 
 export default function FavoriteButton({
@@ -7,6 +8,7 @@ export default function FavoriteButton({
   onToggle,
   className = '',
 }) {
+  const [popping, setPopping] = useState(false)
   const ariaLabel = (isFavorite ? text.removeFromFavorites : text.addToFavorites).replace('{title}', title)
   const tooltip = isFavorite ? text.removeFavoriteShort : text.addFavoriteShort
 
@@ -25,6 +27,7 @@ export default function FavoriteButton({
       title={tooltip}
       onClick={(event) => {
         event.stopPropagation()
+        if (!isFavorite) setPopping(true)
         onToggle?.()
       }}
       onKeyDown={(event) => {
@@ -33,7 +36,12 @@ export default function FavoriteButton({
         }
       }}
     >
-      <HeartIcon className="size-[52%] min-h-3.5 min-w-3.5 max-h-[18px] max-w-[18px]" filled={isFavorite} />
+      <span
+        className={`grid size-[52%] min-h-3.5 min-w-3.5 max-h-[18px] max-w-[18px] place-items-center ${popping ? 'heart-pop' : ''}`}
+        onAnimationEnd={() => setPopping(false)}
+      >
+        <HeartIcon className="size-full" filled={isFavorite} />
+      </span>
     </button>
   )
 }
