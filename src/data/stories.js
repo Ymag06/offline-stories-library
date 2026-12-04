@@ -120,7 +120,7 @@ export const stories = [
     },
     timingFiles: {
       en: '/stories/ma-pu-choi-and-the-little-snail/ma-pu-choi-and-the-little-snail-timing-en.json',
-      my: '/stories/ma-pu-choi-and-the-little-snail/ma-pu-choi-and-the-little-snail-timing-my.json',
+      my: '/stories/ma-pu-choi-and-the-little-snail/mapukwel_my.json',
     },
   },
   {
@@ -226,12 +226,58 @@ export const stories = [
     pageImages: storyImages('prince-who-stole-sesame-seeds', 1, 9),
     audioFiles: {
       en: '/stories/prince-who-stole-sesame-seeds/audio-en.mp3',
-      my: '/stories/prince-who-stole-sesame-seeds/audio-my.mp3',
     },
     timingFiles: {
       en: '/stories/prince-who-stole-sesame-seeds/prince-who-stole-sesame-seeds-timing-en.json',
-      my: '/stories/prince-who-stole-sesame-seeds/prince-who-stole-sesame-seeds-timing-my.json',
     },
+  },
+  {
+    id: 'shwedagon-pagoda',
+    title: { en: 'The History of the Shwedagon Pagoda', my: 'ရွှေတိဂုံစေတီတော်ကြီး၏ သမိုင်းကြောင်း' },
+    description: {
+      en: 'Discover how two merchant brothers brought eight sacred hair relics to Singuttara Hill to build the golden Shwedagon Pagoda.',
+      my: 'ကုန်သည်ညီနောင်နှစ်ဦးက ဆံတော်ရှစ်ဆူကို သိင်္ဂုတ္တရကုန်းတော်သို့ ပင့်ဆောင်ကာ ရွှေတိဂုံစေတီတော်ကြီး တည်ထားခဲ့ပုံ သမိုင်းကြောင်း။',
+    },
+    category: 'history-journeys',
+    minutes: 4,
+    icon: '🛕',
+    art: 'learning',
+    featured: true,
+    popularityRank: 9,
+    addedOrder: 109,
+    coverImage: '/stories/%E1%80%9B%E1%80%BD%E1%80%BE%E1%80%B1%E1%80%90%E1%80%AD%E1%80%82%E1%80%AF%E1%80%B6%E1%80%85%E1%80%B1%E1%80%90%E1%80%AE%E1%80%90%E1%80%B1%E1%80%AC%E1%80%BA%E1%80%80%E1%80%BC%E1%80%AE%E1%80%B8%E1%80%9B%E1%80%B2%E1%80%B7%20%E1%80%9E%E1%80%99%E1%80%AD%E1%80%AF%E1%80%84%E1%80%BA%E1%80%B8%E1%80%80%E1%80%BC%E1%80%B1%E1%80%AC%E1%80%84%E1%80%BA%E1%80%B8/%E1%80%9B%E1%80%BD%E1%80%BE%E1%80%B1%E1%80%90%E1%80%AD%E1%80%82%E1%80%AF%E1%80%B6%E1%80%85%E1%80%B1%E1%80%90%E1%80%AE%E1%80%90%E1%80%B1%E1%80%AC%E1%80%BA%E1%80%80%E1%80%BC%E1%80%AE%E1%80%B8%E1%80%9B%E1%80%B2%E1%80%B7%20%E1%80%9E%E1%80%99%E1%80%AD%E1%80%AF%E1%80%84%E1%80%BA%E1%80%B8%E1%80%80%E1%80%BC%E1%80%B1%E1%80%AC%E1%80%84%E1%80%BA%E1%80%B8.jpg',
+  },
+  {
+    id: 'little-magnet',
+    title: { en: 'The Magic Power of the Little Magnet', my: 'သံလိုက်လေးရဲ့ မှော်အစွမ်း' },
+    description: {
+      en: 'Follow curious Little Magnet as he discovers what he can pull, how north and south poles work, and how compasses guide sailors.',
+      my: 'ဖိုးသံလိုက်လေးရဲ့ မမြင်ရတဲ့ ဆွဲအား၊ မြောက်ဝင်ရိုးစွန်းနဲ့ တောင်ဝင်ရိုးစွန်းအကြောင်းနဲ့ သံလိုက်အိမ်မြှောင် ဖြစ်လာပုံ။',
+    },
+    category: 'science-world',
+    minutes: 3,
+    icon: '🧲',
+    art: 'learning',
+    featured: true,
+    popularityRank: 10,
+    addedOrder: 110,
+    coverImage: '/stories/%E1%80%9E%E1%80%B6%E1%80%9C%E1%80%AD%E1%80%AF%E1%80%80%E1%80%BA%E1%80%9C%E1%80%B1%E1%80%B8%E1%80%9B%E1%80%B2%E1%80%B7%20%E1%80%99%E1%80%BE%E1%80%B1%E1%80%AC%E1%80%BA%E1%80%A1%E1%80%85%E1%80%BD%E1%80%99%E1%80%BA%E1%80%B8/%E1%80%9E%E1%80%B6%E1%80%9C%E1%80%AD%E1%80%AF%E1%80%80%E1%80%BA%E1%80%9C%E1%80%B1%E1%80%B8%E1%80%9B%E1%80%B2%E1%80%B7%20%E1%80%99%E1%80%BE%E1%80%B1%E1%80%AC%E1%80%BA%E1%80%A1%E1%80%85%E1%80%BD%E1%80%99%E1%80%BA%E1%80%B8.jpg',
+  },
+  {
+    id: 'our-little-earth-in-space',
+    title: { en: 'Our Little Earth in Space', my: 'အာကာသထဲက ကျွန်ုပ်တို့ရဲ့ ကမ္ဘာလေး' },
+    description: {
+      en: 'Explore why Earth shines blue from space, how gravity holds us steady, and how the Sun and Moon give us day, night, and seasons.',
+      my: 'ကမ္ဘာကြီး အပြာရောင် တောက်ပနေရတဲ့အကြောင်း၊ ကမ္ဘာမြေဆွဲအားနဲ့ နေမင်းကြီး၊ လမင်းကြီးတို့ရဲ့ အံ့ဖွယ်အကြောင်းအရာများ။',
+    },
+    category: 'space-world',
+    minutes: 4,
+    icon: '🌍',
+    art: 'nature',
+    featured: true,
+    popularityRank: 11,
+    addedOrder: 111,
+    coverImage: '/stories/%E1%80%A1%E1%80%AC%E1%80%80%E1%80%AC%E1%80%9E%E1%80%91%E1%80%B2%E1%80%80%20%E1%80%80%E1%80%BB%E1%80%BD%E1%80%94%E1%80%BA%E1%80%AF%E1%80%95%E1%80%BA%E1%80%90%E1%80%AD%E1%80%AF%E1%80%B7%E1%80%9B%E1%80%B2%E1%80%B7%20%E1%80%80%E1%80%99%E1%80%B9%E1%80%98%E1%80%AC%E1%80%9C%E1%80%B1%E1%80%B8/%E1%80%A1%E1%80%AC%E1%80%80%E1%80%AC%E1%80%9E%E1%80%91%E1%80%B2%E1%80%80%20%E1%80%80%E1%80%BB%E1%80%BD%E1%80%94%E1%80%BA%E1%80%AF%E1%80%95%E1%80%BA%E1%80%90%E1%80%AD%E1%80%AF%E1%80%B7%E1%80%9B%E1%80%B2%E1%80%B7%20%E1%80%80%E1%80%99%E1%80%B9%E1%80%98%E1%80%AC%E1%80%9C%E1%80%B1%E1%80%B8.jpg',
   },
 ]
 

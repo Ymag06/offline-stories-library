@@ -32,6 +32,7 @@ import {
   createChildProfile,
   getCurrentSession,
   pullChildProfileIntoLocal,
+  resetLocalStateToFreshGuest,
   signOutAccount,
   subscribeAuthChanges,
   syncActiveProfileWithCloud,
@@ -92,7 +93,16 @@ function readSavedTheme() {
   }
 }
 
+function isSupabaseAuthHash(hashValue) {
+  return /(^#|&)(access_token|refresh_token|error_description)=|(^#|&)type=(signup|recovery|magiclink|invite)(&|$)/i.test(
+    String(hashValue || ''),
+  )
+}
+
 function parseHashRoute(hashValue) {
+  if (isSupabaseAuthHash(hashValue)) {
+    return { section: 'home', libraryMainCategory: 'stories', storyId: null, readerMode: 'read' }
+  }
   const cleaned = String(hashValue || '')
     .replace(/^#/, '')
     .replace(/^\/+/, '')
@@ -223,10 +233,12 @@ export default function App() {
   const [profileName, setProfileName] = useState(readProfileNickname)
   const [profileAvatar, setProfileAvatar] = useState(readProfileAvatar)
   const [activeChildId, setActiveChildId] = useState(readLocalProfileId)
+  const [accountSwitchNonce, setAccountSwitchNonce] = useState(0)
   const [authUser, setAuthUser] = useState(null)
   const [childProfiles, setChildProfiles] = useState([])
   const [syncStatus, setSyncStatus] = useState('idle')
   const [profileOpen, setProfileOpen] = useState(false)
+  const [syncMenuOpen, setSyncMenuOpen] = useState(false)
   const [accountDialogOpen, setAccountDialogOpen] = useState(false)
   const [accountPromptMode, setAccountPromptMode] = useState(false)
   const [pendingFirstVisitAuthPrompt, setPendingFirstVisitAuthPrompt] = useState(false)
@@ -281,6 +293,8 @@ export default function App() {
   const text = messages[language]
   const closeProfileMenu = useCallback(() => setProfileOpen(false), [])
   const toggleProfileMenu = useCallback(() => setProfileOpen((open) => !open), [])
+  const closeSyncMenu = useCallback(() => setSyncMenuOpen(false), [])
+  const toggleSyncMenu = useCallback(() => setSyncMenuOpen((open) => !open), [])
   const runCloudSync = useCallback(async (targetUser, options) => {
     if (!targetUser || !isSupabaseConfigured) return null
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
@@ -288,6 +302,7 @@ export default function App() {
       return null
     }
     setSyncStatus('syncing')
+    const previousChildId = readLocalProfileId()
     try {
       const result = await syncActiveProfileWithCloud(targetUser, options)
       if (result) {
@@ -298,6 +313,12 @@ export default function App() {
           setProfileAvatar(readProfileAvatar())
         }
         setFavoriteEntries(readCachedFavorites())
+        if (
+          result.switchedLocalData ||
+          (result.activeProfile?.id && result.activeProfile.id !== previousChildId)
+        ) {
+          setAccountSwitchNonce((current) => current + 1)
+        }
         setSyncStatus('synced')
       }
       return result
@@ -321,11 +342,7 @@ export default function App() {
       setAuthUser(nextUser)
       if (nextUser) {
         runCloudSync(nextUser)
-      } else if (
-        typeof navigator !== 'undefined' &&
-        navigator.onLine !== false &&
-        !readAccountPromptDismissed()
-      ) {
+      } else if (!readAccountPromptDismissed()) {
         setPendingFirstVisitAuthPrompt(true)
       }
     })
@@ -351,12 +368,9 @@ export default function App() {
     }
   }, [runCloudSync])
 
-  // Wait until the first-visit Welcome page finishes before showing the optional Sign-in prompt.
+  // Wait until the first-visit Welcome page finishes before showing the Sign in / Guest choice modal.
   useEffect(() => {
     if (!pendingFirstVisitAuthPrompt || authUser || accountDialogOpen || readAccountPromptDismissed()) {
-      return undefined
-    }
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       return undefined
     }
     if (showWelcome || isPageTransitioning || pendingStory || profileOpen) {
@@ -367,7 +381,7 @@ export default function App() {
       setPendingFirstVisitAuthPrompt(false)
       setAccountPromptMode(true)
       setAccountDialogOpen(true)
-    }, 350)
+    }, 250)
 
     return () => window.clearTimeout(promptTimer)
   }, [
@@ -427,6 +441,7 @@ export default function App() {
       setProfileName(readProfileNickname())
       setProfileAvatar(readProfileAvatar())
       setFavoriteEntries(readCachedFavorites())
+      setAccountSwitchNonce((current) => current + 1)
       setSyncStatus('synced')
     } catch (error) {
       setSyncStatus(typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'error')
@@ -449,6 +464,7 @@ export default function App() {
       setProfileName(readProfileNickname())
       setProfileAvatar(readProfileAvatar())
       setFavoriteEntries(readCachedFavorites())
+      setAccountSwitchNonce((current) => current + 1)
       setSyncStatus('synced')
     } catch (error) {
       setSyncStatus(typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'error')
@@ -458,14 +474,31 @@ export default function App() {
 
   const handleSignOut = useCallback(async () => {
     try {
-      await signOutAccount()
+      if (authUser && (typeof navigator === 'undefined' || navigator.onLine !== false)) {
+        await syncActiveProfileWithCloud(authUser, { adoptExistingIfLocalEmpty: false }).catch(() => {})
+      }
+      await signOutAccount().catch(() => {})
     } finally {
+      const freshGuest = await resetLocalStateToFreshGuest().catch(() => ({
+        profileId: readLocalProfileId(),
+        nickname: '',
+        avatarId: 'owl',
+      }))
       setAuthUser(null)
       setChildProfiles([])
       setSyncStatus('idle')
+      setActiveChildId(freshGuest.profileId)
+      setProfileName(freshGuest.nickname)
+      setProfileAvatar(freshGuest.avatarId)
+      setFavoriteEntries([])
+      setPendingStory(null)
+      setActiveStoryId(null)
+      setSelectedStory(null)
+      setAccountSwitchNonce((current) => current + 1)
       closeProfileMenu()
+      closeSyncMenu()
     }
-  }, [closeProfileMenu])
+  }, [authUser, closeProfileMenu, closeSyncMenu])
   const commitBrowserHash = useCallback((nextHash) => {
     if (typeof window === 'undefined') return
     saveSessionRoute(nextHash)
@@ -490,6 +523,7 @@ export default function App() {
   }, [])
   const applyRoute = useCallback((route, { storyOverride } = {}) => {
     closeProfileMenu()
+    closeSyncMenu()
     window.speechSynthesis?.cancel()
     setPendingStory(null)
     setSection(route.section)
@@ -510,17 +544,19 @@ export default function App() {
     } else {
       setSelectedStory((current) => (current?.id === route.storyId ? current : builtIn))
     }
-  }, [closeProfileMenu])
+  }, [closeProfileMenu, closeSyncMenu])
   const handleSaveNickname = useCallback((nickname) => {
+    if (!authUser) return false
     const result = saveProfileNickname(nickname)
     setProfileName(result.nickname)
     return result.saved
-  }, [])
+  }, [authUser])
   const handleSelectAvatar = useCallback((avatarId) => {
+    if (!authUser) return false
     const result = saveProfileAvatar(avatarId)
     setProfileAvatar(result.avatarId)
     return result.saved
-  }, [])
+  }, [authUser])
   const handleToggleFavorite = useCallback((storyId) => {
     if (!storyId) return
     setFavoriteEntries((current) => {
@@ -626,7 +662,7 @@ export default function App() {
       readerMode,
     })
     saveSessionRoute(currentHash)
-    if (window.location.hash !== currentHash) {
+    if (!isSupabaseAuthHash(window.location.hash) && window.location.hash !== currentHash) {
       window.history.replaceState(null, '', currentHash)
     }
   }, [activeStoryId, libraryMainCategory, readerMode, section])
@@ -684,25 +720,39 @@ export default function App() {
       if (event.data?.type !== 'STORY_CONTENT_CACHE_STATUS' || disposed) return
       setOfflineStatus(event.data.ready ? 'ready' : 'partial')
     }
+    const requestContentCache = (worker) => {
+      if (disposed || !worker) return
+      setOfflineStatus((prev) => (prev === 'ready' ? prev : 'preparing'))
+      worker.postMessage({ type: 'CACHE_STORY_CONTENT' })
+    }
+    const onControllerChange = () => {
+      requestContentCache(navigator.serviceWorker.controller)
+    }
     const prepareOfflineContent = async () => {
       const currentController = navigator.serviceWorker.controller
-      currentController?.postMessage({ type: 'CACHE_STORY_CONTENT' })
+      if (currentController) {
+        requestContentCache(currentController)
+      }
       try {
         const registration = await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
         await navigator.serviceWorker.ready
-        const activeWorker = registration.active || navigator.serviceWorker.controller
-        if (!disposed && activeWorker && activeWorker !== currentController) activeWorker.postMessage({ type: 'CACHE_STORY_CONTENT' })
+        const activeWorker = navigator.serviceWorker.controller || registration.active
+        if (!disposed && activeWorker && activeWorker !== currentController) {
+          requestContentCache(activeWorker)
+        }
       } catch {
         if (!disposed && !currentController) setOfflineStatus('unsupported')
       }
     }
 
     navigator.serviceWorker.addEventListener('message', onMessage)
+    navigator.serviceWorker.addEventListener('controllerchange', onControllerChange)
     window.addEventListener('online', prepareOfflineContent)
     prepareOfflineContent()
     return () => {
       disposed = true
       navigator.serviceWorker.removeEventListener('message', onMessage)
+      navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange)
       window.removeEventListener('online', prepareOfflineContent)
     }
   }, [])
@@ -745,6 +795,7 @@ export default function App() {
 
   const openStoryChoice = (story) => {
     closeProfileMenu()
+    closeSyncMenu()
     setPendingStory(story)
   }
 
@@ -803,6 +854,7 @@ export default function App() {
 
   const openAccountDialog = () => {
     closeProfileMenu()
+    closeSyncMenu()
     setAccountPromptMode(false)
     setAccountDialogOpen(true)
   }
@@ -854,6 +906,7 @@ export default function App() {
           section={section}
           isStoryOpen={Boolean(activeStoryId || selectedStory || pendingStory)}
           profileOpen={profileOpen}
+          syncMenuOpen={syncMenuOpen}
           profileName={profileName}
           profileAvatar={profileAvatar}
           language={language}
@@ -866,6 +919,8 @@ export default function App() {
           onSelectAvatar={handleSelectAvatar}
           onCloseProfile={closeProfileMenu}
           onToggleProfile={toggleProfileMenu}
+          onCloseSyncMenu={closeSyncMenu}
+          onToggleSyncMenu={toggleSyncMenu}
           onSearchInLibrary={openSearchInLibrary}
           onChooseStory={openStoryChoice}
           onOpenAccount={openAccountDialog}
@@ -897,10 +952,11 @@ export default function App() {
                 onBack={goBack}
               />
             ) : (
-              <ReaderPage key={selectedStory.id} story={selectedStory} mode={readerMode} language={language} text={text} theme={theme} readerFont={fontStyle} onReaderFontChange={handleFontChange} onLanguageChange={setLanguage} onThemeChange={handleThemeChange} onStartQuiz={startStoryQuiz} onOpenGarden={() => navigate('garden')} suspendAudio={profileOpen || accountDialogOpen} onBack={goBack} />
+              <ReaderPage key={selectedStory.id} story={selectedStory} mode={readerMode} language={language} text={text} theme={theme} readerFont={fontStyle} onReaderFontChange={handleFontChange} onThemeChange={handleThemeChange} onStartQuiz={startStoryQuiz} onOpenGarden={() => navigate('garden')} suspendAudio={profileOpen || syncMenuOpen || accountDialogOpen} onBack={goBack} />
             )
           ) : contentSection === 'home' ? (
             <HomePage
+              key={`home-${accountSwitchNonce}`}
               text={text}
               language={language}
               onNavigate={navigate}
@@ -912,7 +968,7 @@ export default function App() {
             />
           ) : contentSection === 'library' ? (
             <LibraryPage
-              key={libraryMainCategory}
+              key={`${libraryMainCategory}-${accountSwitchNonce}`}
               text={text}
               language={language}
               initialMainCategory={libraryMainCategory}
@@ -924,9 +980,10 @@ export default function App() {
               onBack={goBack}
             />
           ) : contentSection === 'quiz' ? (
-            <QuizPage text={text} language={language} onStartQuiz={startStoryQuiz} onBack={goBack} />
+            <QuizPage key={`quiz-${accountSwitchNonce}`} text={text} language={language} onStartQuiz={startStoryQuiz} onBack={goBack} />
           ) : contentSection === 'myStories' ? (
             <MyStoriesPage
+              key={`myStories-${accountSwitchNonce}`}
               text={text}
               language={language}
               onChooseStory={openStoryChoice}
@@ -937,6 +994,7 @@ export default function App() {
             />
           ) : contentSection === 'progress' ? (
             <ProgressPage
+              key={`progress-${accountSwitchNonce}`}
               text={text}
               language={language}
               onContinueStory={openStoryChoice}
@@ -948,6 +1006,7 @@ export default function App() {
             />
           ) : contentSection === 'garden' ? (
             <GardenPage
+              key={`garden-${accountSwitchNonce}`}
               text={text}
               language={language}
               onNavigate={navigate}
@@ -984,6 +1043,7 @@ export default function App() {
           <AccountDialog
             text={text}
             isFirstVisitPrompt={accountPromptMode}
+            authUser={authUser}
             onClose={() => {
               setPendingFirstVisitAuthPrompt(false)
               setAccountDialogOpen(false)

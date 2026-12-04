@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { getStoryTitle } from '../lib/storyContent.js'
-import CompanionBanner from './CompanionBanner.jsx'
+import FoxMascot from './FoxMascot.jsx'
 import {
   ArrowRightIcon,
   BookOpenIcon,
@@ -12,6 +12,8 @@ export default function StoryModeDialog({ story, language, text, onChoose, onCan
   const readButtonRef = useRef(null)
   const voiceLanguage = story.userCreated ? (story.language || language) : language
   const recordedAvailable = story.audioEnabled !== false && Boolean(story.audioFiles?.[voiceLanguage])
+  const storyTitle = getStoryTitle(story, language)
+  const pipMessage = recordedAvailable ? text.companionStoryStartAudio : text.companionStoryStartRead
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -28,9 +30,14 @@ export default function StoryModeDialog({ story, language, text, onChoose, onCan
   ]
 
   return (
-    <div className="dialog-backdrop-in fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[rgba(17,31,58,0.55)] p-5 backdrop-blur-[5px]" onMouseDown={(event) => { if (event.target === event.currentTarget) onCancel() }}>
+    <div
+      className="dialog-backdrop-in fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[rgba(17,31,58,0.55)] p-5 backdrop-blur-[5px]"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onCancel()
+      }}
+    >
       <section
-        className="dialog-panel-in w-full max-w-[490px] rounded-[24px] border border-[#d6e0f0] bg-card p-[clamp(22px,5vw,32px)] text-ink shadow-[0_24px_70px_rgba(17,31,58,0.28)] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] dark:border-line dark:shadow-[0_26px_72px_rgba(0,0,0,0.55)]"
+        className="dialog-panel-in w-full max-w-[470px] rounded-[24px] border border-[#d6e0f0] bg-card p-[clamp(20px,5vw,28px)] text-ink shadow-[0_24px_70px_rgba(17,31,58,0.28)] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] dark:border-line dark:shadow-[0_26px_72px_rgba(0,0,0,0.55)]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="story-mode-title"
@@ -38,10 +45,12 @@ export default function StoryModeDialog({ story, language, text, onChoose, onCan
         onMouseDown={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
-          <div>
-            <span className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#315fce] warm:text-[#73624E] dark:text-[#EAB952]">{text.brand}</span>
-            <h2 className="mt-[6px] mb-1.5 font-story text-[clamp(22px,5vw,28px)] leading-[1.25] text-green-dark my:mb-2.5 my:leading-[1.58]" id="story-mode-title">{text.storyModeTitle}</h2>
-          </div>
+          <h2
+            className="m-0 font-story text-[clamp(21px,4.8vw,27px)] leading-[1.25] text-green-dark my:leading-[1.58]"
+            id="story-mode-title"
+          >
+            {storyTitle}
+          </h2>
           <button
             className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-[#d6e0f0] bg-white text-[#4a5a75] shadow-[0_2px_0_rgba(35,51,77,0.08)] transition-[transform,background] hover:bg-[#edf2fb] active:translate-y-px active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#315fce] warm:border-[#C6A76E] warm:bg-[#E7D5B4] warm:text-[#3E3226] warm:hover:bg-[#DFCA9E] dark:border-line dark:bg-[#2B2723] dark:text-[#F3ECE1] dark:hover:bg-[#38322C]"
             type="button"
@@ -51,19 +60,30 @@ export default function StoryModeDialog({ story, language, text, onChoose, onCan
             <CloseIcon className="size-4" />
           </button>
         </div>
-        <p className="m-0 text-[13px] leading-[1.6] text-muted" id="story-mode-description">{text.storyModeDescription}</p>
-        <strong className="mt-3.5 mb-2.5 block font-story text-[16px] text-ink">{getStoryTitle(story, language)}</strong>
-        <CompanionBanner
-          pose="curious"
-          name={text.companionName}
-          message={(recordedAvailable ? text.companionStoryStartAudio : text.companionStoryStartRead).replace(
-            '{title}',
-            getStoryTitle(story, language),
-          )}
-          tone="warm"
-          compact
-          className="mb-3.5"
-        />
+
+        <div className="mt-4 mb-5 flex items-end gap-3">
+          <FoxMascot
+            pose="curious"
+            className="size-[clamp(60px,13vw,74px)] shrink-0 drop-shadow-[0_6px_12px_rgba(32,54,74,0.12)]"
+            loading="eager"
+          />
+          <div className="relative min-w-0 flex-1 rounded-[18px] rounded-bl-[6px] bg-[#f2f6ff] px-3.5 py-2.5 text-left warm:bg-[#E7D5B4]/85 dark:bg-[#2A251F]">
+            <span
+              className="pointer-events-none absolute -left-[7px] bottom-3 block size-3.5 rotate-45 rounded-[2px] bg-[#f2f6ff] warm:bg-[#E7D5B4]/85 dark:bg-[#2A251F]"
+              aria-hidden="true"
+            />
+            <span className="relative mb-0.5 block text-[10.5px] font-extrabold uppercase tracking-wide text-[#2751b8] warm:text-[#6B5028] dark:text-[#EAB952]">
+              {text.companionName}
+            </span>
+            <p
+              className="relative m-0 text-[clamp(12.5px,2.2vw,13.5px)] font-semibold leading-[1.55] text-[#1e3357] my:leading-[1.78] warm:text-[#3E3226] dark:text-[#F3ECE1]"
+              id="story-mode-description"
+            >
+              {pipMessage}
+            </p>
+          </div>
+        </div>
+
         <div className="grid gap-[10px]">
           {options.map((option, index) => {
             const unavailable = !option.enabled
@@ -71,7 +91,7 @@ export default function StoryModeDialog({ story, language, text, onChoose, onCan
               <button
                 key={option.mode}
                 ref={index === 0 ? readButtonRef : undefined}
-                className={`grid min-h-[76px] cursor-pointer grid-cols-[44px_minmax(0,1fr)_18px] items-center gap-3 rounded-[16px] border px-[15px] py-3 text-left text-ink transition-[border-color,background,transform,box-shadow] duration-150 hover:-translate-y-px disabled:cursor-not-allowed disabled:hover:transform-none max-compact:grid-cols-[38px_minmax(0,1fr)_14px] max-compact:gap-[9px] max-compact:p-[11px] ${
+                className={`grid min-h-[72px] cursor-pointer grid-cols-[44px_minmax(0,1fr)_18px] items-center gap-3 rounded-[16px] border px-[15px] py-3 text-left text-ink transition-[border-color,background,transform,box-shadow] duration-150 hover:-translate-y-px disabled:cursor-not-allowed disabled:hover:transform-none max-compact:grid-cols-[38px_minmax(0,1fr)_14px] max-compact:gap-[9px] max-compact:p-[11px] ${
                   unavailable
                     ? 'border-[rgba(180,55,49,0.25)] bg-[#fff4f1] warm:border-[#c99584] warm:bg-[#ecd8cb] dark:border-[rgba(229,141,116,0.35)] dark:bg-[#322220]'
                     : option.recommended
@@ -94,7 +114,7 @@ export default function StoryModeDialog({ story, language, text, onChoose, onCan
                 >
                   <option.Icon className="size-5" />
                 </span>
-                <span className="grid gap-[3px]">
+                <span className="grid gap-[2px]">
                   <span className="flex flex-wrap items-center gap-2">
                     <strong className="text-sm text-green-dark">{unavailable ? text.storyModeReadAlongUnavailable : option.title}</strong>
                     {option.recommended && (
@@ -103,7 +123,9 @@ export default function StoryModeDialog({ story, language, text, onChoose, onCan
                       </span>
                     )}
                   </span>
-                  <small className="text-[11px] leading-[1.45] text-muted">{unavailable ? text.storyReadAlongUnavailableHelp : option.help}</small>
+                  <small className="text-[11.5px] leading-[1.45] text-muted">
+                    {unavailable ? text.storyModeReadAlongUnavailableHelp : option.help}
+                  </small>
                 </span>
                 <span className={`${unavailable ? 'text-[#ad4942] dark:text-[#ffc3bc]' : 'text-[#315fce] warm:text-[#3E3226] dark:text-[#EAB952]'}`} aria-hidden="true">
                   {unavailable ? <CloseIcon className="size-4" /> : <ArrowRightIcon className="size-4" />}
@@ -112,7 +134,6 @@ export default function StoryModeDialog({ story, language, text, onChoose, onCan
             )
           })}
         </div>
-        <button className="mx-auto mt-3.5 block min-h-10 cursor-pointer rounded-[10px] border-0 bg-transparent px-[14px] text-xs font-bold text-muted hover:text-ink" type="button" onClick={onCancel}>{text.cancel}</button>
       </section>
     </div>
   )

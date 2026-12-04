@@ -41,16 +41,7 @@ create table if not exists public.favorite_stories (
   primary key (child_id, story_id)
 );
 
--- 4. Unique point awards per child (prevents duplicate points across devices)
-create table if not exists public.points_awards (
-  child_id uuid not null references public.child_profiles(id) on delete cascade,
-  award_id text not null,
-  points integer not null default 0,
-  earned_at timestamptz not null default now(),
-  primary key (child_id, award_id)
-);
-
--- 5. User-written stories per child (with soft-delete tombstone for clean offline sync)
+-- 4. User-written stories per child (with soft-delete tombstone for clean offline sync)
 create table if not exists public.user_stories (
   id text not null,
   child_id uuid not null references public.child_profiles(id) on delete cascade,
@@ -66,14 +57,14 @@ create table if not exists public.user_stories (
   primary key (child_id, id)
 );
 
--- 6. Learning Garden state per child
+-- 5. Learning Garden state per child
 create table if not exists public.garden_state (
   child_id uuid primary key references public.child_profiles(id) on delete cascade,
   state jsonb not null default '{}'::jsonb,
   updated_at timestamptz not null default now()
 );
 
--- 7. Quiz progress per child & story
+-- 6. Quiz progress per child & story
 create table if not exists public.quiz_progress (
   child_id uuid not null references public.child_profiles(id) on delete cascade,
   story_id text not null,
@@ -86,13 +77,12 @@ create table if not exists public.quiz_progress (
 );
 
 -- Explicit least-privilege API grants for signed-in users
-grant select, insert, update, delete on public.child_profiles, public.reading_progress, public.favorite_stories, public.points_awards, public.user_stories, public.garden_state, public.quiz_progress to authenticated;
+grant select, insert, update, delete on public.child_profiles, public.reading_progress, public.favorite_stories, public.user_stories, public.garden_state, public.quiz_progress to authenticated;
 
 -- Enable Row Level Security on every table
 alter table public.child_profiles enable row level security;
 alter table public.reading_progress enable row level security;
 alter table public.favorite_stories enable row level security;
-alter table public.points_awards enable row level security;
 alter table public.user_stories enable row level security;
 alter table public.garden_state enable row level security;
 alter table public.quiz_progress enable row level security;
@@ -142,26 +132,6 @@ create policy "Parents manage own favorite stories"
     exists (
       select 1 from public.child_profiles cp
       where cp.id = favorite_stories.child_id
-        and cp.parent_id = (select auth.uid())
-    )
-  );
-
-drop policy if exists "Parents manage own points awards" on public.points_awards;
-create policy "Parents manage own points awards"
-  on public.points_awards
-  for all
-  to authenticated
-  using (
-    exists (
-      select 1 from public.child_profiles cp
-      where cp.id = points_awards.child_id
-        and cp.parent_id = (select auth.uid())
-    )
-  )
-  with check (
-    exists (
-      select 1 from public.child_profiles cp
-      where cp.id = points_awards.child_id
         and cp.parent_id = (select auth.uid())
     )
   );

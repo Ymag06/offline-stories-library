@@ -71,12 +71,16 @@ function offlineAppShell() {
       const builtFiles = Object.keys(bundle)
         .filter((fileName) => !fileName.endsWith('.map'))
         .map((fileName) => `/${fileName}`)
-      const storyAssets = stories.flatMap((story) => [
+      const storyImageAssets = stories.flatMap((story) => [
         story.coverImage,
         ...(story.pageImages || []),
         ...Object.values(story.pageImagesByLanguage || {}).flat(),
-        ...Object.values(story.audioFiles || {}),
+      ]).filter((asset) => typeof asset === 'string' && asset.startsWith('/'))
+      const storyTimingAssets = stories.flatMap((story) => [
         ...Object.values(story.timingFiles || {}),
+      ]).filter((asset) => typeof asset === 'string' && asset.startsWith('/'))
+      const storyAudioAssets = stories.flatMap((story) => [
+        ...Object.values(story.audioFiles || {}),
       ]).filter((asset) => typeof asset === 'string' && asset.startsWith('/'))
       const mascotAssets = [
         '/mascot/fox-reading.svg',
@@ -111,46 +115,116 @@ function offlineAppShell() {
       const coverAssets = suppliedStoryCards.map((item) => item.image)
       const presetCoverAssets = PRESET_STORY_COVERS.map((item) => item.src)
       const gardenAssets = listGardenAssets()
-      const contentUrls = [...new Set([...homeAssets, ...gardenAssets, ...presetCoverAssets, ...storyAssets, ...coverAssets])]
-      const cacheName = `story-library-${Date.now()}`
+      // Prioritize small, visible images first and large MP3 narrations last so images cache quickly.
+      const contentUrls = [...new Set([
+        ...homeAssets,
+        ...presetCoverAssets,
+        ...gardenAssets,
+        ...storyImageAssets,
+        ...coverAssets,
+        ...storyTimingAssets,
+        ...storyAudioAssets,
+      ])]
+      const shellCacheName = `story-library-shell-${Date.now()}`
+      const mediaCacheName = 'story-library-media-v1'
       const source = `
-const CACHE_NAME = ${JSON.stringify(cacheName)};
+const SHELL_CACHE = ${JSON.stringify(shellCacheName)};
+const MEDIA_CACHE = ${JSON.stringify(mediaCacheName)};
 const SHELL_URLS = ${JSON.stringify(shellUrls)};
 const CONTENT_URLS = ${JSON.stringify(contentUrls)};
+const CONTENT_URL_SET = new Set(CONTENT_URLS.map((url) => new URL(url, self.location.origin).pathname));
+const CACHE_BATCH_CONCURRENCY = 6;
+let activeCachePromise = null;
+
+function isMediaPathname(pathname) {
+  return (
+    CONTENT_URL_SET.has(pathname) ||
+    pathname.startsWith('/stories/') ||
+    pathname.startsWith('/home/') ||
+    pathname.startsWith('/covers/') ||
+    pathname.startsWith('/garden/')
+  );
+}
+
+async function broadcastCacheStatus(ready, failed) {
+  const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  for (const client of clients) {
+    client.postMessage({
+      type: 'STORY_CONTENT_CACHE_STATUS',
+      ready,
+      failed,
+    });
+  }
+}
+
+async function cacheStoryContent() {
+  if (activeCachePromise) return activeCachePromise;
+  activeCachePromise = (async () => {
+    const cache = await caches.open(MEDIA_CACHE);
+    let nextIndex = 0;
+    let failed = 0;
+
+    async function worker() {
+      while (nextIndex < CONTENT_URLS.length) {
+        const url = CONTENT_URLS[nextIndex++];
+        try {
+          if (await cache.match(url, { ignoreVary: true })) continue;
+          const response = await fetch(url);
+          if (!response.ok) throw new Error('Could not cache ' + url);
+          await cache.put(url, response);
+        } catch {
+          failed += 1;
+        }
+      }
+    }
+
+    const workers = Array.from(
+      { length: Math.min(CACHE_BATCH_CONCURRENCY, CONTENT_URLS.length) },
+      () => worker()
+    );
+    await Promise.all(workers);
+    await broadcastCacheStatus(failed === 0, failed);
+    return { ready: failed === 0, failed };
+  })().finally(() => {
+    activeCachePromise = null;
+  });
+
+  return activeCachePromise;
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
+    caches.open(SHELL_CACHE)
       .then((cache) => cache.addAll(SHELL_URLS))
       .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key.startsWith('story-library-') && key !== CACHE_NAME).map((key) => caches.delete(key))))
-      .then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(
+      keys
+        .filter((key) => key.startsWith('story-library-') && key !== SHELL_CACHE && key !== MEDIA_CACHE)
+        .map((key) => caches.delete(key))
+    );
+    const mediaCache = await caches.open(MEDIA_CACHE);
+    const cachedRequests = await mediaCache.keys();
+    await Promise.all(
+      cachedRequests
+        .filter((req) => {
+          const pathname = new URL(req.url).pathname;
+          return !CONTENT_URL_SET.has(pathname);
+        })
+        .map((req) => mediaCache.delete(req))
+    );
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener('message', (event) => {
   if (event.data?.type !== 'CACHE_STORY_CONTENT') return;
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_NAME);
-    const results = await Promise.allSettled(CONTENT_URLS.map(async (url) => {
-      if (await cache.match(url)) return;
-      const response = await fetch(url, { cache: 'reload' });
-      if (!response.ok) throw new Error('Could not cache ' + url);
-      await cache.put(url, response);
-    }));
-    const failed = results.filter((result) => result.status === 'rejected').length;
-    event.source?.postMessage({
-      type: 'STORY_CONTENT_CACHE_STATUS',
-      ready: failed === 0,
-      failed,
-    });
-  })());
+  event.waitUntil(cacheStoryContent());
 });
 
 self.addEventListener('fetch', (event) => {
@@ -160,7 +234,7 @@ self.addEventListener('fetch', (event) => {
 
   if (request.headers.has('range')) {
     event.respondWith((async () => {
-      const cached = await caches.match(request.url);
+      const cached = await caches.match(request.url, { ignoreVary: true });
       if (!cached) return fetch(request);
 
       const audio = await cached.blob();
@@ -190,19 +264,20 @@ self.addEventListener('fetch', (event) => {
       fetch(request)
         .then((response) => {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          caches.open(SHELL_CACHE).then((cache) => cache.put(request, copy));
           return response;
         })
-        .catch(async () => (await caches.match(request)) || (await caches.match('/index.html')) || (await caches.match('/')))
+        .catch(async () => (await caches.match(request, { ignoreVary: true })) || (await caches.match('/index.html')) || (await caches.match('/')))
     );
     return;
   }
 
+  const targetCacheName = isMediaPathname(url.pathname) ? MEDIA_CACHE : SHELL_CACHE;
   event.respondWith(
-    caches.match(request).then((cached) => cached || fetch(request).then((response) => {
+    caches.match(request, { ignoreVary: true }).then((cached) => cached || fetch(request).then((response) => {
       if (response.ok) {
         const copy = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+        caches.open(targetCacheName).then((cache) => cache.put(request, copy));
       }
       return response;
     }))

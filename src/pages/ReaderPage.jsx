@@ -470,7 +470,9 @@ const TimedStorySegment = memo(function TimedStorySegment({
     if (event.detail > 0) event.currentTarget.blur();
     onSeek(segment, pageIndex);
   };
-  const wordSpacing = isBurmese ? "" : "-mx-[0.14em] px-[0.14em]";
+  const wordSpacing = isBurmese
+    ? "-mx-[0.08em] px-[0.08em] py-[0.1em] rounded-[0.22em]"
+    : "-mx-[0.14em] px-[0.14em] rounded-[0.16em]";
 
   return (
     <button
@@ -482,7 +484,8 @@ const TimedStorySegment = memo(function TimedStorySegment({
     >
       <mark
         data-reader-timing-mark="true"
-        className={`${wordSpacing} [box-decoration-break:clone] [-webkit-box-decoration-break:clone] transition-colors duration-[120ms] ease-out motion-reduce:transition-none rounded-[0.16em] bg-transparent text-inherit`}
+        data-reader-timing-lang={isBurmese ? "my" : "en"}
+        className={`${wordSpacing} [box-decoration-break:clone] [-webkit-box-decoration-break:clone] transition-colors duration-[120ms] ease-out motion-reduce:transition-none bg-transparent text-inherit`}
       >
         {text}
       </mark>
@@ -539,17 +542,13 @@ export default function ReaderPage({
   theme,
   readerFont: controlledReaderFont,
   onReaderFontChange,
-  onLanguageChange,
   onThemeChange,
   onStartQuiz,
   onOpenGarden,
   onBack,
   suspendAudio = false,
 }) {
-  const [storyLanguage, setStoryLanguage] = useState(language);
-  useEffect(() => {
-    setStoryLanguage(language);
-  }, [language]);
+  const storyLanguage = language;
   const sourcePages = useMemo(
     () => getStoryPages(story, storyLanguage),
     [story, storyLanguage],
@@ -751,12 +750,21 @@ export default function ReaderPage({
     const selector = `[data-reader-timing-segment="${displayIndex}"] [data-reader-timing-mark]`;
     const marks = Array.from(bookRef.current?.querySelectorAll(selector) || []);
     const isDark = themeRef.current === "dark";
+    const highlightColor = isDark ? "#f2cf5e" : "#f4d574";
+    const highlightInk = isDark ? "#202819" : "#27311f";
     marks.forEach((mark) => {
-      mark.style.backgroundColor = "transparent";
-      mark.style.backgroundImage = `linear-gradient(to bottom, transparent 0.1em, ${isDark ? "#f2cf5e" : "#f4d574"} 0.1em calc(100% - 0.1em), transparent calc(100% - 0.1em))`;
-      mark.style.backgroundRepeat = "no-repeat";
-      mark.style.backgroundSize = "100% 100%";
-      mark.style.color = isDark ? "#202819" : "#27311f";
+      if (mark.dataset.readerTimingLang === "my") {
+        mark.style.backgroundColor = highlightColor;
+        mark.style.removeProperty("background-image");
+        mark.style.removeProperty("background-repeat");
+        mark.style.removeProperty("background-size");
+      } else {
+        mark.style.backgroundColor = "transparent";
+        mark.style.backgroundImage = `linear-gradient(to bottom, transparent 0.1em, ${highlightColor} 0.1em calc(100% - 0.1em), transparent calc(100% - 0.1em))`;
+        mark.style.backgroundRepeat = "no-repeat";
+        mark.style.backgroundSize = "100% 100%";
+      }
+      mark.style.color = highlightInk;
     });
     activeTimedMarksRef.current = marks;
   }, []);
@@ -2087,31 +2095,6 @@ export default function ReaderPage({
           className={`${inTopBar ? "absolute top-[calc(100%+10px)] right-0 z-40" : ""} grid max-h-[min(70vh,520px)] w-[min(308px,calc(100vw-32px))] gap-1 overflow-y-auto rounded-[20px] border border-[#dfcfb9] bg-[#fffaf2]/98 p-4 text-[#2c221b] shadow-[0_14px_34px_rgba(31,42,68,0.22)] backdrop-blur-md warm:border-[#C6A76E] warm:bg-[#F2E6CE]/98 warm:text-[#3E3226] dark:border-line dark:bg-[#221F1C]/98 dark:text-[#F3ECE1] dark:shadow-[0_16px_38px_rgba(0,0,0,0.5)] max-compact:p-3`}
           aria-label={text.readerControls}
         >
-          <section className={sidebarGroupClasses}>
-            <span className={sidebarLabelClasses}>{text.language}</span>
-            <div
-              className="grid grid-cols-2 gap-1.5"
-              role="group"
-              aria-label={text.selectLanguage}
-            >
-              <button
-                className={`inline-flex h-10 items-center justify-center whitespace-nowrap leading-none ${sidebarButtonClasses} ${storyLanguage === "en" ? sidebarOptionActiveClasses : sidebarOptionIdleClasses}`}
-                type="button"
-                onClick={() => setStoryLanguage("en")}
-                aria-pressed={storyLanguage === "en"}
-              >
-                {text.english}
-              </button>
-              <button
-                className={`inline-flex h-10 items-center justify-center whitespace-nowrap leading-none ${sidebarButtonClasses} ${storyLanguage === "my" ? sidebarOptionActiveClasses : sidebarOptionIdleClasses}`}
-                type="button"
-                onClick={() => setStoryLanguage("my")}
-                aria-pressed={storyLanguage === "my"}
-              >
-                {text.burmese}
-              </button>
-            </div>
-          </section>
           <section className={sidebarGroupClasses}>
             <span className={sidebarLabelClasses}>{text.textSize}</span>
             <div
