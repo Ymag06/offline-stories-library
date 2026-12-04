@@ -509,7 +509,7 @@ export default function ChallengePage({
               learningOutcome?.eligible &&
               typeof onOpenGarden === "function" && (
                 <button
-                  className="inline-flex min-h-[clamp(44px,6.4vw,54px)] w-full cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-[#2f8f5b] px-5 text-[clamp(13px,1.9vw,15px)] font-extrabold text-white shadow-[0_4px_0_#206941] transition hover:-translate-y-0.5 hover:bg-[#277b4d] active:translate-y-0.5 warm:bg-[#3A7D56] warm:shadow-[0_4px_0_#26563B] dark:bg-[#4B9B6C] dark:text-[#0F1B14] dark:shadow-[0_4px_0_#2A6141]"
+                  className="inline-flex min-h-[clamp(44px,6.4vw,54px)] w-full cursor-pointer items-center justify-center gap-2 rounded-full border-0 bg-[#2f8f5b] px-5 text-[clamp(13px,1.9vw,15px)] font-extrabold text-white shadow-[0_4px_0_#206941] transition hover:-translate-y-0.5 hover:bg-[#277b4d] active:translate-y-0.5 warm:bg-[#3A7D56] warm:shadow-[0_4px_0_#26563B] warm:hover:bg-[#316B49] dark:bg-[#4B9B6C] dark:text-[#0F1B14] dark:shadow-[0_4px_0_#2A6141] dark:hover:bg-[#5CAE7E]"
                   type="button"
                   onClick={onOpenGarden}
                 >
@@ -524,7 +524,7 @@ export default function ChallengePage({
               !learningOutcome.storyReadCompleted &&
               typeof onReadStory === "function" && (
                 <button
-                  className="inline-flex min-h-[clamp(40px,5.8vw,48px)] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#95c9a3] bg-[#eaf9ee] px-5 text-[clamp(12.5px,1.8vw,14px)] font-extrabold text-[#1f623a] shadow-[0_3px_0_rgba(38,118,68,0.16)] transition hover:-translate-y-0.5 hover:bg-[#daf3e1] active:translate-y-0.5 warm:border-[#8BA879] warm:bg-[#C6D8B9] warm:text-[#3E3226] warm:shadow-[0_3px_0_#95B185] dark:border-[#3A5C44] dark:bg-[#223428] dark:text-[#A9DFBA]"
+                  className="inline-flex min-h-[clamp(40px,5.8vw,48px)] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#95c9a3] bg-[#eaf9ee] px-5 text-[clamp(12.5px,1.8vw,14px)] font-extrabold text-[#1f623a] shadow-[0_3px_0_rgba(38,118,68,0.16)] transition hover:-translate-y-0.5 hover:bg-[#daf3e1] active:translate-y-0.5 warm:border-[#8BA879] warm:bg-[#C6D8B9] warm:text-[#3E3226] warm:shadow-[0_3px_0_#95B185] warm:hover:bg-[#B8CCA9] dark:border-[#3A5C44] dark:bg-[#223428] dark:text-[#A9DFBA] dark:hover:bg-[#2B4234]"
                   type="button"
                   onClick={() => onReadStory(story)}
                 >

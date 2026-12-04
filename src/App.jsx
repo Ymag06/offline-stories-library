@@ -226,8 +226,51 @@ function saveSessionHistory(stack) {
   }
 }
 
+const BROWSE_STATE_SESSION_KEY = 'story-library-browse-state-v1'
+const VALID_SORT_ORDERS = new Set(['default', 'popular', 'recent', 'az', 'za'])
+const VALID_PROGRESS_TABS = new Set(['continue', 'favorites'])
+
+function readSavedBrowseState() {
+  const fallback = {
+    mainCategory: 'stories',
+    subcategory: 'all',
+    searchQuery: '',
+    sortOrder: 'default',
+    readableOnly: false,
+    audioOnly: false,
+    progressTab: 'continue',
+  }
+  if (typeof window === 'undefined') return fallback
+  try {
+    const raw = window.sessionStorage.getItem(BROWSE_STATE_SESSION_KEY)
+    if (!raw) return fallback
+    const parsed = JSON.parse(raw)
+    if (!parsed || typeof parsed !== 'object') return fallback
+    return {
+      mainCategory: VALID_MAIN_CATEGORIES.has(parsed.mainCategory) ? parsed.mainCategory : 'stories',
+      subcategory: typeof parsed.subcategory === 'string' && parsed.subcategory ? parsed.subcategory : 'all',
+      searchQuery: typeof parsed.searchQuery === 'string' ? parsed.searchQuery : '',
+      sortOrder: VALID_SORT_ORDERS.has(parsed.sortOrder) ? parsed.sortOrder : 'default',
+      readableOnly: Boolean(parsed.readableOnly),
+      audioOnly: Boolean(parsed.audioOnly),
+      progressTab: VALID_PROGRESS_TABS.has(parsed.progressTab) ? parsed.progressTab : 'continue',
+    }
+  } catch {
+    return fallback
+  }
+}
+
+function saveSessionBrowseState(state) {
+  try {
+    window.sessionStorage.setItem(BROWSE_STATE_SESSION_KEY, JSON.stringify(state))
+  } catch {
+    // Browse selections still stay preserved in memory if sessionStorage is unavailable.
+  }
+}
+
 export default function App() {
   const [initialRoute] = useState(() => parseHashRoute(readInitialHash()))
+  const [initialBrowseState] = useState(readSavedBrowseState)
   const [language, setLanguage] = useState(readSavedLanguage)
   const [theme, setTheme] = useState(readSavedTheme)
   const [fontStyle, setFontStyle] = useState(readSavedFont)
@@ -247,10 +290,17 @@ export default function App() {
   const [showWelcome, setShowWelcome] = useState(
     () => !hasSeenWelcome() && initialRoute.section === 'home' && !initialRoute.storyId,
   )
-  const [librarySearchQuery, setLibrarySearchQuery] = useState('')
+  const [librarySearchQuery, setLibrarySearchQuery] = useState(initialBrowseState.searchQuery)
+  const [librarySubcategory, setLibrarySubcategory] = useState(initialBrowseState.subcategory)
+  const [librarySortOrder, setLibrarySortOrder] = useState(initialBrowseState.sortOrder)
+  const [libraryReadableOnly, setLibraryReadableOnly] = useState(initialBrowseState.readableOnly)
+  const [libraryAudioOnly, setLibraryAudioOnly] = useState(initialBrowseState.audioOnly)
+  const [progressTab, setProgressTab] = useState(initialBrowseState.progressTab)
   const [searchFocusNonce, setSearchFocusNonce] = useState(0)
   const [section, setSection] = useState(initialRoute.section)
-  const [libraryMainCategory, setLibraryMainCategory] = useState(initialRoute.libraryMainCategory)
+  const [libraryMainCategory, setLibraryMainCategory] = useState(
+    initialRoute.section === 'library' ? initialRoute.libraryMainCategory : initialBrowseState.mainCategory,
+  )
   const [activeStoryId, setActiveStoryId] = useState(initialRoute.storyId)
   const [selectedStory, setSelectedStory] = useState(
     () => (initialRoute.storyId ? BUILT_IN_STORY_MAP.get(initialRoute.storyId) || null : null),
@@ -265,6 +315,8 @@ export default function App() {
   if (historyStackRef.current === null) {
     historyStackRef.current = readSavedHistory()
   }
+  const scrollPositionsRef = useRef(new Map())
+  const pendingScrollRestoreRef = useRef(null)
   const expectedHashRef = useRef(null)
   const currentRouteRef = useRef(initialRoute)
   currentRouteRef.current = {
@@ -274,11 +326,32 @@ export default function App() {
     readerMode,
   }
   const routeKey = buildHashRoute(currentRouteRef.current)
-  const previousRouteKeyRef = useRef(routeKey)
+  const pageTransitionKey = section === 'library' && !activeStoryId ? '#/library' : routeKey
+  const previousTransitionKeyRef = useRef(pageTransitionKey)
 
   useEffect(() => {
-    if (previousRouteKeyRef.current === routeKey) return undefined
-    previousRouteKeyRef.current = routeKey
+    saveSessionBrowseState({
+      mainCategory: libraryMainCategory,
+      subcategory: librarySubcategory,
+      searchQuery: librarySearchQuery,
+      sortOrder: librarySortOrder,
+      readableOnly: libraryReadableOnly,
+      audioOnly: libraryAudioOnly,
+      progressTab,
+    })
+  }, [
+    libraryAudioOnly,
+    libraryMainCategory,
+    libraryReadableOnly,
+    librarySearchQuery,
+    librarySortOrder,
+    librarySubcategory,
+    progressTab,
+  ])
+
+  useEffect(() => {
+    if (previousTransitionKeyRef.current === pageTransitionKey) return undefined
+    previousTransitionKeyRef.current = pageTransitionKey
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
@@ -291,7 +364,7 @@ export default function App() {
       setIsPageTransitioning(false)
     }, PAGE_TRANSITION_MS)
     return () => window.clearTimeout(timer)
-  }, [routeKey])
+  }, [pageTransitionKey])
   const text = messages[language]
   const closeProfileMenu = useCallback(() => setProfileOpen(false), [])
   const toggleProfileMenu = useCallback(() => setProfileOpen((open) => !open), [])
@@ -353,6 +426,18 @@ export default function App() {
       }
     })
 
+    let authSyncTimer = null
+    const scheduleAuthSync = (nextUser) => {
+      if (authSyncTimer !== null) window.clearTimeout(authSyncTimer)
+      // Defer outside Supabase's onAuthStateChange callback so supabase.from() never waits on the auth lock.
+      authSyncTimer = window.setTimeout(() => {
+        authSyncTimer = null
+        if (active && nextUser) {
+          runCloudSync(nextUser)
+        }
+      }, 0)
+    }
+
     const unsubscribe = subscribeAuthChanges((session, event) => {
       if (!active) return
       const nextUser = session?.user || null
@@ -364,15 +449,19 @@ export default function App() {
         setAccountPromptMode(false)
         setAccountDialogMode('resetPassword')
         setAccountDialogOpen(true)
-        if (nextUser) runCloudSync(nextUser)
+        if (nextUser) scheduleAuthSync(nextUser)
         return
       }
       if (nextUser) {
         saveAccountPromptDismissed(true)
         setPendingFirstVisitAuthPrompt(false)
         setAccountPromptMode(false)
-        runCloudSync(nextUser)
+        scheduleAuthSync(nextUser)
       } else {
+        if (authSyncTimer !== null) {
+          window.clearTimeout(authSyncTimer)
+          authSyncTimer = null
+        }
         setChildProfiles([])
         setSyncStatus('idle')
       }
@@ -380,6 +469,7 @@ export default function App() {
 
     return () => {
       active = false
+      if (authSyncTimer !== null) window.clearTimeout(authSyncTimer)
       unsubscribe()
     }
   }, [runCloudSync])
@@ -591,7 +681,13 @@ export default function App() {
       window.location.hash = nextHash
     }
   }, [])
+  const saveCurrentScrollPosition = useCallback(() => {
+    if (typeof window === 'undefined') return
+    const prevHash = buildHashRoute(currentRouteRef.current)
+    scrollPositionsRef.current.set(prevHash, window.scrollY)
+  }, [])
   const pushCurrentToHistory = useCallback((nextHash) => {
+    saveCurrentScrollPosition()
     const prevRoute = currentRouteRef.current
     const prevHash = buildHashRoute(prevRoute)
     if (prevHash === nextHash) return
@@ -604,14 +700,16 @@ export default function App() {
       }
       saveSessionHistory(stack)
     }
-  }, [])
+  }, [saveCurrentScrollPosition])
   const applyRoute = useCallback((route, { storyOverride } = {}) => {
     closeProfileMenu()
     closeSyncMenu()
     window.speechSynthesis?.cancel()
     setPendingStory(null)
     setSection(route.section)
-    setLibraryMainCategory(route.libraryMainCategory)
+    if (route.section === 'library' && route.libraryMainCategory) {
+      setLibraryMainCategory(route.libraryMainCategory)
+    }
     setReaderMode(route.readerMode)
     setActiveStoryId(route.storyId)
     if (!route.storyId) {
@@ -716,12 +814,15 @@ export default function App() {
 
       const prevRoute = currentRouteRef.current
       const prevHash = buildHashRoute(prevRoute)
+      let isReturningBack = false
       if (prevHash !== nextHash) {
+        saveCurrentScrollPosition()
         const stack = historyStackRef.current
         const topRoute = stack[stack.length - 1]
         if (topRoute && buildHashRoute(topRoute) === nextHash) {
           stack.pop()
           saveSessionHistory(stack)
+          isReturningBack = true
         } else if (!topRoute || buildHashRoute(topRoute) !== prevHash) {
           stack.push(prevRoute)
           if (stack.length > MAX_HISTORY_ENTRIES) {
@@ -731,12 +832,18 @@ export default function App() {
         }
       }
 
+      if (isReturningBack && scrollPositionsRef.current.has(nextHash)) {
+        pendingScrollRestoreRef.current = scrollPositionsRef.current.get(nextHash)
+      } else {
+        pendingScrollRestoreRef.current = 0
+      }
+
       applyRoute(route)
     }
 
     window.addEventListener('hashchange', onHashChange)
     return () => window.removeEventListener('hashchange', onHashChange)
-  }, [applyRoute])
+  }, [applyRoute, saveCurrentScrollPosition])
 
   useEffect(() => {
     const currentHash = buildHashRoute({
@@ -843,6 +950,8 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = language === 'my' ? 'my' : 'en'
+    document.documentElement.translate = false
+    document.documentElement.classList.add('notranslate')
     try {
       window.localStorage.setItem('story-library-language', language)
     } catch {
@@ -862,15 +971,21 @@ export default function App() {
     document.documentElement.dataset.font = fontStyle
   }, [fontStyle])
 
-  const navigate = (nextSection, nextCategory = 'stories') => {
-    setLibrarySearchQuery('')
+  const navigate = (nextSection, nextCategory = null) => {
+    const hasExplicitCategory = nextSection === 'library' && typeof nextCategory === 'string' && VALID_MAIN_CATEGORIES.has(nextCategory)
+    if (hasExplicitCategory) {
+      setLibrarySearchQuery('')
+      setLibrarySubcategory('all')
+    }
+    const targetCategory = hasExplicitCategory ? nextCategory : libraryMainCategory
     const nextRoute = {
       section: nextSection,
-      libraryMainCategory: nextSection === 'library' ? nextCategory : 'stories',
+      libraryMainCategory: targetCategory,
       storyId: null,
       readerMode: 'read',
     }
     const nextHash = buildHashRoute(nextRoute)
+    pendingScrollRestoreRef.current = null
     pushCurrentToHistory(nextHash)
     applyRoute(nextRoute)
     commitBrowserHash(nextHash)
@@ -892,6 +1007,7 @@ export default function App() {
       readerMode: mode,
     }
     const nextHash = buildHashRoute(nextRoute)
+    pendingScrollRestoreRef.current = null
     pushCurrentToHistory(nextHash)
     applyRoute(nextRoute, { storyOverride: pendingStory })
     commitBrowserHash(nextHash)
@@ -910,6 +1026,7 @@ export default function App() {
       readerMode: 'challenge',
     }
     const nextHash = buildHashRoute(nextRoute)
+    pendingScrollRestoreRef.current = null
     pushCurrentToHistory(nextHash)
     applyRoute(nextRoute, { storyOverride: story })
     commitBrowserHash(nextHash)
@@ -931,16 +1048,18 @@ export default function App() {
 
     const nextRoute = targetRoute || HOME_ROUTE
     const nextHash = buildHashRoute(nextRoute)
+    const savedScrollY = scrollPositionsRef.current.get(nextHash)
+    pendingScrollRestoreRef.current = typeof savedScrollY === 'number' ? savedScrollY : 0
     applyRoute(nextRoute)
     commitBrowserHash(nextHash)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const openAccountDialog = () => {
+  const openAccountDialog = (initialMode = null) => {
+    const nextMode = typeof initialMode === 'string' ? initialMode : null
     closeProfileMenu()
     closeSyncMenu()
     setAccountPromptMode(false)
-    setAccountDialogMode(null)
+    setAccountDialogMode(nextMode)
     setAccountDialogOpen(true)
   }
 
@@ -952,10 +1071,30 @@ export default function App() {
     setAccountDialogOpen(true)
   }
 
+  const openOfflineBackupDialog = () => {
+    closeProfileMenu()
+    closeSyncMenu()
+    setAccountPromptMode(false)
+    setAccountDialogMode('backup')
+    setAccountDialogOpen(true)
+  }
+
+  const handleBackupRestored = async () => {
+    setProfileName(readProfileNickname())
+    setProfileAvatar(readProfileAvatar())
+    try {
+      const refreshedFavorites = await getAllFavorites()
+      setFavoriteEntries(refreshedFavorites)
+    } catch {
+      // Ignore favorite refresh errors after restore.
+    }
+    setAccountSwitchNonce((current) => current + 1)
+  }
+
   const openSearchInLibrary = (queryText = '') => {
     setAccountDialogOpen(false)
     if (section !== 'library' || activeStoryId || selectedStory) {
-      navigate('library', libraryMainCategory)
+      navigate('library')
     } else {
       closeProfileMenu()
       window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -979,6 +1118,26 @@ export default function App() {
   const contentSection = section
   const isResolvingStory = Boolean(activeStoryId && !selectedStory)
 
+  useEffect(() => {
+    if (isPageTransitioning || isResolvingStory) return undefined
+    if (pendingScrollRestoreRef.current === null) return undefined
+    const targetY = pendingScrollRestoreRef.current
+    pendingScrollRestoreRef.current = null
+    let retryTimer = null
+    const frameId = window.requestAnimationFrame(() => {
+      window.scrollTo({ top: targetY, behavior: 'auto' })
+      if (targetY > 0 && Math.abs(window.scrollY - targetY) > 12) {
+        retryTimer = window.setTimeout(() => {
+          window.scrollTo({ top: targetY, behavior: 'auto' })
+        }, 140)
+      }
+    })
+    return () => {
+      window.cancelAnimationFrame(frameId)
+      if (retryTimer !== null) window.clearTimeout(retryTimer)
+    }
+  }, [isPageTransitioning, isResolvingStory, routeKey])
+
   if (showWelcome) {
     return (
       <WelcomePage
@@ -999,7 +1158,6 @@ export default function App() {
           section={section}
           isStoryOpen={Boolean(activeStoryId || selectedStory || pendingStory)}
           profileOpen={profileOpen}
-          syncMenuOpen={syncMenuOpen}
           profileName={profileName}
           profileAvatar={profileAvatar}
           language={language}
@@ -1012,21 +1170,11 @@ export default function App() {
           onSelectAvatar={handleSelectAvatar}
           onCloseProfile={closeProfileMenu}
           onToggleProfile={toggleProfileMenu}
-          onCloseSyncMenu={closeSyncMenu}
-          onToggleSyncMenu={toggleSyncMenu}
           onSearchInLibrary={openSearchInLibrary}
           onChooseStory={openStoryChoice}
           onOpenAccount={openAccountDialog}
-          onOpenChangePassword={openChangePasswordDialog}
           authUser={authUser}
           syncStatus={syncStatus}
-          childProfiles={childProfiles}
-          activeChildId={activeChildId}
-          onSyncNow={handleSyncNow}
-          onSwitchChild={handleSwitchChild}
-          onAddChild={handleAddChild}
-          onDeleteChild={handleDeleteChild}
-          onSignOut={handleSignOut}
           onNavigate={navigate}
         />
 
@@ -1063,11 +1211,21 @@ export default function App() {
             />
           ) : contentSection === 'library' ? (
             <LibraryPage
-              key={`${libraryMainCategory}-${accountSwitchNonce}`}
+              key={`library-${accountSwitchNonce}`}
               text={text}
               language={language}
-              initialMainCategory={libraryMainCategory}
-              initialSearchQuery={librarySearchQuery}
+              activeMainCategory={libraryMainCategory}
+              onMainCategoryChange={setLibraryMainCategory}
+              activeSubcategory={librarySubcategory}
+              onSubcategoryChange={setLibrarySubcategory}
+              searchQuery={librarySearchQuery}
+              onSearchQueryChange={setLibrarySearchQuery}
+              sortOrder={librarySortOrder}
+              onSortOrderChange={setLibrarySortOrder}
+              readableOnly={libraryReadableOnly}
+              onReadableOnlyChange={setLibraryReadableOnly}
+              audioOnly={libraryAudioOnly}
+              onAudioOnlyChange={setLibraryAudioOnly}
               searchFocusNonce={searchFocusNonce}
               onChooseStory={openStoryChoice}
               favoriteIds={favoriteIds}
@@ -1092,6 +1250,8 @@ export default function App() {
               key={`progress-${accountSwitchNonce}`}
               text={text}
               language={language}
+              activeTab={progressTab}
+              onTabChange={setProgressTab}
               onContinueStory={openStoryChoice}
               onExplore={() => navigate('library')}
               favoriteEntries={favoriteEntries}
@@ -1136,11 +1296,20 @@ export default function App() {
         )}
         {accountDialogOpen && (
           <AccountDialog
-            key={`${accountDialogMode || 'default'}-${accountPromptMode ? 'welcome' : 'manual'}`}
+            key={`${accountDialogMode || 'default'}-${accountPromptMode ? 'welcome' : 'manual'}-${authUser?.id || 'guest'}`}
             text={text}
+            language={language}
             isFirstVisitPrompt={accountPromptMode}
             initialMode={accountDialogMode}
             authUser={authUser}
+            syncStatus={syncStatus}
+            childProfiles={childProfiles}
+            activeChildId={activeChildId}
+            onSyncNow={handleSyncNow}
+            onSwitchChild={handleSwitchChild}
+            onAddChild={handleAddChild}
+            onDeleteChild={handleDeleteChild}
+            onSignOut={handleSignOut}
             onClose={() => {
               setPendingFirstVisitAuthPrompt(false)
               setAccountDialogOpen(false)
@@ -1159,12 +1328,12 @@ export default function App() {
                 window.history.replaceState(null, '', '#/')
               }
             }}
+            onBackupRestored={handleBackupRestored}
             onAuthSuccess={(session) => {
               setPendingFirstVisitAuthPrompt(false)
               saveAccountPromptDismissed(true)
               if (session?.user) {
                 setAuthUser(session.user)
-                runCloudSync(session.user)
               }
             }}
           />

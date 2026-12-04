@@ -21,7 +21,7 @@ export default function ReadingProgressCard({ story, record, language, text, onC
     : Math.min(100, Math.round((displayedPage / totalPages) * 100))
   const lastOpened = new Intl.DateTimeFormat(language === 'my' ? 'my-MM' : 'en-US', { dateStyle: 'medium' })
     .format(new Date(record.lastOpenedAt))
-  const cardLayout = 'grid-cols-[84px_1fr] max-compact:grid-cols-[68px_1fr]'
+  const cardLayout = 'grid-cols-[140px_1fr] max-compact:grid-cols-[104px_1fr]'
 
   return (
     <article
@@ -38,7 +38,7 @@ export default function ReadingProgressCard({ story, record, language, text, onC
       }}
     >
       <div
-        className={`relative grid aspect-[2/3] w-full shrink-0 place-items-center overflow-hidden rounded-[10px] border-2 border-white text-[36px] shadow-[0_4px_12px_rgba(36,61,120,0.14)] max-compact:text-[28px] dark:border-line ${story.coverImage ? '' : getStoryArtClass(story.art)}`}
+        className={`relative grid aspect-[4/3] w-full shrink-0 place-items-center overflow-hidden rounded-[12px] border-2 border-white text-[36px] shadow-[0_4px_12px_rgba(36,61,120,0.14)] max-compact:rounded-[10px] max-compact:text-[28px] dark:border-line ${story.coverImage ? '' : getStoryArtClass(story.art)}`}
         aria-hidden="true"
       >
         {story.coverImage ? (
@@ -58,7 +58,11 @@ export default function ReadingProgressCard({ story, record, language, text, onC
         <div className="h-[5px] overflow-hidden rounded-full bg-[#e8ece3] warm:bg-[#DFCA9E] dark:bg-[#342F29]" role="progressbar" aria-label={text.progressTitle} aria-valuemin="0" aria-valuemax="100" aria-valuenow={percent}>
           <span className="block h-full rounded-[inherit] bg-[#75a783] transition-[width] duration-200 warm:bg-[#B3934E] dark:bg-[#EAB952]" style={{ width: `${percent}%` }} />
         </div>
-        <div className="mt-[8px] mb-px"><AudioAvailabilityBadge story={story} language={story.userCreated ? (story.language || language) : language} text={text} /></div>
+        {!story.userCreated && (
+          <div className="mt-[8px] mb-px">
+            <AudioAvailabilityBadge story={story} language={language} text={text} />
+          </div>
+        )}
         <div className="mt-2 flex items-center justify-between gap-2">
           <small className="min-w-0 truncate text-[clamp(10px,1.5vw,11px)] text-[#89958e] warm:text-[#73624E] dark:text-[#B9AEA0]">{text.lastOpened}: {lastOpened}</small>
           <span className="pointer-events-none inline-flex min-h-[clamp(30px,4.6vw,36px)] shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#e8efff] px-[clamp(9px,1.8vw,14px)] py-1 text-[clamp(11px,1.6vw,12px)] font-extrabold leading-none text-[#274fb3] shadow-[0_2px_0_rgba(49,95,206,0.14)] transition-[transform,background,color] duration-150 group-hover:bg-[#315fce] group-hover:text-white warm:bg-[#DBC282] warm:text-[#3E3226] warm:shadow-[0_2px_0_#B3934E] warm:group-hover:bg-[#D1B46D] warm:group-hover:text-[#2B2623] dark:bg-[#352D20] dark:text-[#F5D284] dark:group-hover:bg-[#EAB952] dark:group-hover:text-[#1D1710]">

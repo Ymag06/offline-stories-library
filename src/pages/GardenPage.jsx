@@ -452,29 +452,33 @@ export default function GardenPage({
             </p>
           </div>
 
-          {/* Compact Preview Toggle Pill */}
+          {/* Demo for Judges Toggle Pill */}
           <button
             type="button"
             onClick={() => setPreviewOpen((open) => !open)}
             aria-expanded={previewOpen}
-            className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 self-start rounded-full border px-[clamp(8px,1.6vw,11px)] py-[clamp(4px,0.8vw,5px)] text-[clamp(10px,1.5vw,11px)] font-extrabold transition-colors ${
+            className={`inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 self-start rounded-full border px-4 py-2 text-[13px] font-extrabold transition-[transform,background,border-color,box-shadow] duration-150 hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus my:leading-[1.5] max-compact:min-h-9 max-compact:px-3.5 max-compact:py-1.5 max-compact:text-xs ${
               isPreviewMode || previewOpen
-                ? 'border-[#1f6a3c] bg-[#2f8f5b] text-white shadow-[0_2px_8px_rgba(31,106,60,0.22)] warm:border-[#6B5028] warm:bg-[#6B5028] warm:text-[#FAF1DE] dark:border-[#EAB952] dark:bg-[#EAB952] dark:text-[#1D1710]'
-                : 'border-[#cde4d3] bg-white/85 text-[#2b5b3e] hover:border-[#85bf95] warm:border-[#C6A76E] warm:bg-[#F2E6CE]/92 warm:text-[#4D3B26] dark:border-[#38503E] dark:bg-[#1E2520]/90 dark:text-[#D1DFD4]'
+                ? 'border-[#1f6a3c] bg-[#2f8f5b] text-white shadow-[0_3px_0_#1e643c,0_6px_14px_rgba(31,106,60,0.22)] hover:bg-[#277b4d] warm:border-[#5D4420] warm:bg-[#6B5028] warm:text-[#FAF1DE] warm:shadow-[0_3px_0_#4A3518] warm:hover:bg-[#5E4521] dark:border-[#EAB952] dark:bg-[#EAB952] dark:text-[#1D1710] dark:shadow-[0_3px_0_#A87B22] dark:hover:bg-[#F2C666]'
+                : 'border-[#b9dec3] bg-white/95 text-[#1f5c37] shadow-[0_3px_0_#cce6d3,0_4px_12px_rgba(32,94,54,0.08)] hover:border-[#85bf95] hover:bg-[#f2fbf5] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] warm:shadow-[0_3px_0_#C6A76E] warm:hover:bg-[#FAF1DE] dark:border-[#3A5943] dark:bg-[#1E2721] dark:text-[#D5E7DA] dark:shadow-[0_3px_0_#111713] dark:hover:border-[#6FA684] dark:hover:bg-[#243028]'
             }`}
           >
-            <SparklesIcon className="size-[clamp(11px,1.8vw,13px)] shrink-0" />
-            <span>{isPreviewMode ? `Preview · ${previewCount}` : 'Preview'}</span>
+            <SparklesIcon className="size-4 shrink-0 max-compact:size-3.5" />
+            <span>
+              {isPreviewMode
+                ? text.gardenDemoActiveToggle.replace('{count}', String(previewCount))
+                : text.gardenDemoToggle}
+            </span>
           </button>
         </div>
 
-        {/* Collapsible Compact 0–15 Preview Tester Bar */}
+        {/* Collapsible Compact 0–15 Demo Stage Bar */}
         {previewOpen && (
           <div className="no-scrollbar flex w-fit max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-full border border-[#cde4d3] bg-white/90 px-[clamp(6px,1.4vw,10px)] py-[clamp(4px,0.8vw,6px)] shadow-[0_4px_14px_rgba(32,94,54,0.06)] backdrop-blur-xs warm:border-[#C6A76E] warm:bg-[#F2E6CE]/95 dark:border-[#38503E] dark:bg-[#1E2520]/92 max-compact:w-full">
             <span className="shrink-0 rounded-full bg-[#2f8f5b]/12 px-[clamp(6px,1.2vw,8px)] py-0.5 text-[clamp(9px,1.4vw,10px)] font-extrabold tracking-wide text-[#1f6a3c] uppercase warm:bg-[#6B5028]/14 warm:text-[#5B411E] dark:bg-[#EAB952]/18 dark:text-[#EAB952]">
-              {isPreviewMode ? 'Preview' : 'Live'}
+              {isPreviewMode ? text.gardenDemoBadge : text.gardenDemoLiveBadge}
             </span>
-            <div className="flex flex-nowrap items-center gap-1" role="group" aria-label="Preview garden stage">
+            <div className="flex flex-nowrap items-center gap-1" role="group" aria-label={text.gardenDemoGroupLabel}>
               {Array.from({ length: totalConfiguredRewards + 1 }, (_, stage) => {
                 const active = isPreviewMode && previewCount === stage
                 return (
@@ -503,7 +507,7 @@ export default function GardenPage({
                     : 'border-[#cde4d3] bg-white text-[#2b5b3e] hover:border-[#85bf95] warm:border-[#C6A76E] warm:bg-[#FAF1DE] warm:text-[#4D3B26] dark:border-[#395240] dark:bg-[#232D26] dark:text-[#D1DFD4]'
                 }`}
               >
-                Real ({realUnlockedEntries.length})
+                {text.gardenDemoRealButton.replace('{count}', String(realUnlockedEntries.length))}
               </button>
             </div>
           </div>
@@ -700,7 +704,7 @@ export default function GardenPage({
           <button
             type="button"
             onClick={() => onNavigate?.('library')}
-            className="inline-flex min-h-[clamp(32px,5.4vw,36px)] cursor-pointer items-center justify-center gap-[clamp(4px,1vw,6px)] whitespace-nowrap rounded-full border-0 bg-[#2f8f5b] px-[clamp(10px,1.8vw,15px)] py-[clamp(5px,0.9vw,7px)] text-center text-[clamp(10.5px,1.6vw,12px)] leading-tight font-extrabold text-white shadow-[0_2px_0_#206941,0_6px_14px_rgba(47,143,91,0.2)] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#277b4d] active:translate-y-0.5 active:shadow-none warm:bg-[#3A7D56] warm:shadow-[0_2px_0_#26563B] dark:bg-[#4B9B6C] dark:text-[#0F1B14] dark:shadow-[0_2px_0_#2A6141]"
+            className="inline-flex min-h-[clamp(32px,5.4vw,36px)] cursor-pointer items-center justify-center gap-[clamp(4px,1vw,6px)] whitespace-nowrap rounded-full border-0 bg-[#2f8f5b] px-[clamp(10px,1.8vw,15px)] py-[clamp(5px,0.9vw,7px)] text-center text-[clamp(10.5px,1.6vw,12px)] leading-tight font-extrabold text-white shadow-[0_2px_0_#206941,0_6px_14px_rgba(47,143,91,0.2)] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#277b4d] active:translate-y-0.5 active:shadow-none warm:bg-[#3A7D56] warm:shadow-[0_2px_0_#26563B] warm:hover:bg-[#316B49] dark:bg-[#4B9B6C] dark:text-[#0F1B14] dark:shadow-[0_2px_0_#2A6141] dark:hover:bg-[#5CAE7E]"
           >
             <BookOpenIcon className="size-[clamp(13px,2vw,15px)] shrink-0" />
             <span>{text.browseLibrary}</span>
@@ -709,7 +713,7 @@ export default function GardenPage({
           <button
             type="button"
             onClick={() => onNavigate?.('quiz')}
-            className="inline-flex min-h-[clamp(32px,5.4vw,36px)] cursor-pointer items-center justify-center gap-[clamp(4px,1vw,6px)] whitespace-nowrap rounded-full border-0 bg-[#315fce] px-[clamp(10px,1.8vw,15px)] py-[clamp(5px,0.9vw,7px)] text-center text-[clamp(10.5px,1.6vw,12px)] leading-tight font-extrabold text-white shadow-[0_2px_0_#224499,0_6px_14px_rgba(49,95,206,0.2)] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#264eaf] active:translate-y-0.5 active:shadow-none warm:bg-[#DBC282] warm:text-[#3E3226] warm:shadow-[0_2px_0_#B3934E] dark:bg-[#EAB952] dark:text-[#1D1710] dark:shadow-[0_2px_0_#A87B22]"
+            className="inline-flex min-h-[clamp(32px,5.4vw,36px)] cursor-pointer items-center justify-center gap-[clamp(4px,1vw,6px)] whitespace-nowrap rounded-full border-0 bg-[#315fce] px-[clamp(10px,1.8vw,15px)] py-[clamp(5px,0.9vw,7px)] text-center text-[clamp(10.5px,1.6vw,12px)] leading-tight font-extrabold text-white shadow-[0_2px_0_#224499,0_6px_14px_rgba(49,95,206,0.2)] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#264eaf] active:translate-y-0.5 active:shadow-none warm:bg-[#DBC282] warm:text-[#3E3226] warm:shadow-[0_2px_0_#B3934E] warm:hover:bg-[#D1B46D] dark:bg-[#EAB952] dark:text-[#1D1710] dark:shadow-[0_2px_0_#A87B22] dark:hover:bg-[#F2C666]"
           >
             <HelpCircleIcon className="size-[clamp(13px,2vw,15px)] shrink-0" />
             <span>{text.gardenTakeQuizCta}</span>
@@ -718,7 +722,7 @@ export default function GardenPage({
           <button
             type="button"
             onClick={() => onNavigate?.('myStories')}
-            className="inline-flex min-h-[clamp(32px,5.4vw,36px)] cursor-pointer items-center justify-center gap-[clamp(4px,1vw,6px)] whitespace-nowrap rounded-full border-0 bg-[#c9762e] px-[clamp(10px,1.8vw,15px)] py-[clamp(5px,0.9vw,7px)] text-center text-[clamp(10.5px,1.6vw,12px)] leading-tight font-extrabold text-white shadow-[0_2px_0_#965219,0_6px_14px_rgba(201,118,46,0.2)] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#b56622] active:translate-y-0.5 active:shadow-none warm:bg-[#C28D64] warm:text-[#FAF1DE] warm:shadow-[0_2px_0_#8E603D] dark:bg-[#D98258] dark:text-[#1D1510] dark:shadow-[0_2px_0_#9A5232]"
+            className="inline-flex min-h-[clamp(32px,5.4vw,36px)] cursor-pointer items-center justify-center gap-[clamp(4px,1vw,6px)] whitespace-nowrap rounded-full border-0 bg-[#c9762e] px-[clamp(10px,1.8vw,15px)] py-[clamp(5px,0.9vw,7px)] text-center text-[clamp(10.5px,1.6vw,12px)] leading-tight font-extrabold text-white shadow-[0_2px_0_#965219,0_6px_14px_rgba(201,118,46,0.2)] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#b56622] active:translate-y-0.5 active:shadow-none warm:bg-[#C28D64] warm:text-[#FAF1DE] warm:shadow-[0_2px_0_#8E603D] warm:hover:bg-[#B27B52] dark:bg-[#D98258] dark:text-[#1D1510] dark:shadow-[0_2px_0_#9A5232] dark:hover:bg-[#E4926A]"
           >
             <FeatherPenIcon className="size-[clamp(13px,2vw,15px)] shrink-0" />
             <span>{text.gardenWriteStoryCta}</span>
@@ -779,7 +783,7 @@ export default function GardenPage({
                   className={`group relative flex min-w-0 cursor-pointer flex-col items-center rounded-[clamp(14px,2vw,16px)] border p-[clamp(10px,1.8vw,12px)] text-center transition-[transform,border-color,background,box-shadow] duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
                     isSelected
                       ? 'border-[#2f8f5b] bg-gradient-to-b from-[#edfbf1] to-[#e1f6e8] shadow-[0_6px_16px_rgba(47,143,91,0.16)] ring-2 ring-[#2f8f5b]/25 warm:border-[#6B8B5C] warm:bg-none warm:bg-[#CEDEB9] warm:ring-[#6B8B5C]/25 dark:border-[#EAB952] dark:bg-none dark:bg-[#293227] dark:ring-[#EAB952]/30'
-                      : 'border-[#d3e8d7] bg-[#fafdfb] hover:border-[#94cc9f] hover:bg-white warm:border-[#C6A76E] warm:bg-[#FAF1DE] warm:hover:bg-[#FFF7E6] dark:border-[#344A3A] dark:bg-[#19201B] dark:hover:border-[#4D6E56]'
+                      : 'border-[#d3e8d7] bg-[#fafdfb] hover:border-[#94cc9f] hover:bg-white warm:border-[#C6A76E] warm:bg-[#FAF1DE] warm:hover:bg-[#FFF7E6] dark:border-[#344A3A] dark:bg-[#19201B] dark:hover:border-[#4D6E56] dark:hover:bg-[#232D26]'
                   }`}
                 >
                   <span
@@ -819,7 +823,7 @@ export default function GardenPage({
                 key={reward.id}
                 type="button"
                 onClick={handleTapLockedMilestone}
-                className="flex min-w-0 cursor-pointer flex-col items-center justify-center rounded-[clamp(14px,2vw,16px)] border border-dashed border-[#c7d9cc] bg-[#f4f8f5]/70 p-[clamp(10px,1.8vw,12px)] text-center opacity-85 transition-colors hover:border-[#9ec4a8] hover:bg-[#edf6ef] warm:border-[#C6A76E]/75 warm:bg-[#E7D5B4]/55 dark:border-[#3A473E] dark:bg-[#191D1A]/80"
+                className="flex min-w-0 cursor-pointer flex-col items-center justify-center rounded-[clamp(14px,2vw,16px)] border border-dashed border-[#c7d9cc] bg-[#f4f8f5]/70 p-[clamp(10px,1.8vw,12px)] text-center opacity-85 transition-colors hover:border-[#9ec4a8] hover:bg-[#edf6ef] warm:border-[#C6A76E]/75 warm:bg-[#E7D5B4]/55 warm:hover:border-[#B3934E] warm:hover:bg-[#DFCA9E]/75 dark:border-[#3A473E] dark:bg-[#191D1A]/80 dark:hover:border-[#536958] dark:hover:bg-[#222924]"
               >
                 <span className="text-[clamp(9.5px,1.3vw,10px)] font-extrabold tracking-wide text-muted uppercase">
                   {text.gardenLearningNumber.replace('{number}', String(reward.learningNumber))}

@@ -16,6 +16,7 @@ import {
 } from '../components/Icons.jsx'
 import { categories, mainCategories, stories } from '../data/stories.js'
 import { suppliedStoryCards, toSuppliedStoryCard } from '../data/suppliedStoryCards.js'
+import { suppliedPoemContentByTitle } from '../data/suppliedPoemContent.js'
 import { getStoryTitle } from '../lib/storyContent.js'
 
 const MAIN_CATEGORY_VISUALS = {
@@ -41,19 +42,68 @@ export default function LibraryPage({
   language,
   initialMainCategory = 'stories',
   initialSearchQuery = '',
+  activeMainCategory: controlledMainCategory,
+  onMainCategoryChange,
+  activeSubcategory: controlledSubcategory,
+  onSubcategoryChange,
+  searchQuery: controlledSearchQuery,
+  onSearchQueryChange,
+  sortOrder: controlledSortOrder,
+  onSortOrderChange,
+  readableOnly: controlledReadableOnly,
+  onReadableOnlyChange,
+  audioOnly: controlledAudioOnly,
+  onAudioOnlyChange,
   searchFocusNonce = 0,
   onChooseStory,
   favoriteIds,
   onToggleFavorite,
   onBack,
 }) {
-  const [query, setQuery] = useState(initialSearchQuery)
-  const [activeMainCategory, setActiveMainCategory] = useState(initialMainCategory)
-  const [activeSubcategory, setActiveSubcategory] = useState('all')
-  const [sortOrder, setSortOrder] = useState('default')
+  const [localQuery, setLocalQuery] = useState(initialSearchQuery)
+  const [localMainCategory, setLocalMainCategory] = useState(initialMainCategory)
+  const [localSubcategory, setLocalSubcategory] = useState('all')
+  const [localSortOrder, setLocalSortOrder] = useState('default')
   const [sortMenuOpen, setSortMenuOpen] = useState(false)
-  const [readableOnly, setReadableOnly] = useState(false)
-  const [audioOnly, setAudioOnly] = useState(false)
+  const [localReadableOnly, setLocalReadableOnly] = useState(false)
+  const [localAudioOnly, setLocalAudioOnly] = useState(false)
+  const query = controlledSearchQuery !== undefined ? controlledSearchQuery : localQuery
+  const activeMainCategory = controlledMainCategory !== undefined ? controlledMainCategory : localMainCategory
+  const activeSubcategory = controlledSubcategory !== undefined ? controlledSubcategory : localSubcategory
+  const sortOrder = controlledSortOrder !== undefined ? controlledSortOrder : localSortOrder
+  const readableOnly = controlledReadableOnly !== undefined ? controlledReadableOnly : localReadableOnly
+  const audioOnly = controlledAudioOnly !== undefined ? controlledAudioOnly : localAudioOnly
+
+  const setQuery = (nextValue) => {
+    const resolved = typeof nextValue === 'function' ? nextValue(query) : nextValue
+    if (controlledSearchQuery === undefined) setLocalQuery(resolved)
+    onSearchQueryChange?.(resolved)
+  }
+  const setActiveMainCategory = (nextValue) => {
+    const resolved = typeof nextValue === 'function' ? nextValue(activeMainCategory) : nextValue
+    if (controlledMainCategory === undefined) setLocalMainCategory(resolved)
+    onMainCategoryChange?.(resolved)
+  }
+  const setActiveSubcategory = (nextValue) => {
+    const resolved = typeof nextValue === 'function' ? nextValue(activeSubcategory) : nextValue
+    if (controlledSubcategory === undefined) setLocalSubcategory(resolved)
+    onSubcategoryChange?.(resolved)
+  }
+  const setSortOrder = (nextValue) => {
+    const resolved = typeof nextValue === 'function' ? nextValue(sortOrder) : nextValue
+    if (controlledSortOrder === undefined) setLocalSortOrder(resolved)
+    onSortOrderChange?.(resolved)
+  }
+  const setReadableOnly = (nextValue) => {
+    const resolved = typeof nextValue === 'function' ? nextValue(readableOnly) : nextValue
+    if (controlledReadableOnly === undefined) setLocalReadableOnly(resolved)
+    onReadableOnlyChange?.(resolved)
+  }
+  const setAudioOnly = (nextValue) => {
+    const resolved = typeof nextValue === 'function' ? nextValue(audioOnly) : nextValue
+    if (controlledAudioOnly === undefined) setLocalAudioOnly(resolved)
+    onAudioOnlyChange?.(resolved)
+  }
   const searchInputRef = useRef(null)
   const sortMenuRef = useRef(null)
   const sortTriggerRef = useRef(null)
@@ -61,9 +111,11 @@ export default function LibraryPage({
 
   useEffect(() => {
     if (!searchFocusNonce) return
-    setQuery(initialSearchQuery)
+    if (controlledSearchQuery === undefined) {
+      setLocalQuery(initialSearchQuery)
+    }
     searchInputRef.current?.focus()
-  }, [initialSearchQuery, searchFocusNonce])
+  }, [controlledSearchQuery, initialSearchQuery, searchFocusNonce])
 
   useEffect(() => {
     if (!sortMenuOpen) return undefined
@@ -85,8 +137,23 @@ export default function LibraryPage({
       document.removeEventListener('keydown', handleKeyDown)
     }
   }, [sortMenuOpen])
-  const libraryStories = useMemo(() => [...stories, ...suppliedStoryCards.map(toSuppliedStoryCard)], [])
+  const libraryStories = useMemo(
+    () => [
+      ...stories,
+      ...suppliedStoryCards.map((item, index) =>
+        toSuppliedStoryCard(
+          { ...item, ...suppliedPoemContentByTitle[item.titleEn] },
+          index,
+        ),
+      ),
+    ],
+    [],
+  )
   const subcategories = categories.filter((category) => category.mainCategoryId === activeMainCategory)
+  const effectiveSubcategory =
+    activeSubcategory === 'all' || subcategories.some((category) => category.id === activeSubcategory)
+      ? activeSubcategory
+      : 'all'
   const selectedMainCategory = mainCategories.find((category) => category.id === activeMainCategory) || mainCategories[0]
 
   const visibleStories = useMemo(() => {
@@ -99,7 +166,7 @@ export default function LibraryPage({
         .toLocaleLowerCase(language === 'my' ? 'my' : 'en')
       if (normalizedQuery) return searchText.includes(normalizedQuery)
       const matchesMainCategory = category?.mainCategoryId === activeMainCategory
-      const matchesSubcategory = activeSubcategory === 'all' || story.category === activeSubcategory
+      const matchesSubcategory = effectiveSubcategory === 'all' || story.category === effectiveSubcategory
       return matchesMainCategory && matchesSubcategory
     })
 
@@ -134,7 +201,7 @@ export default function LibraryPage({
         : firstTitle.localeCompare(secondTitle, locale)
       return comparison * direction
     })
-  }, [activeMainCategory, activeSubcategory, audioOnly, language, libraryStories, query, readableOnly, sortOrder])
+  }, [activeMainCategory, audioOnly, effectiveSubcategory, language, libraryStories, query, readableOnly, sortOrder])
 
   const hasActiveFilters = Boolean(query.trim()) || readableOnly || audioOnly || sortOrder !== 'default'
   const countLabel = visibleStories.length === 1
@@ -203,7 +270,7 @@ export default function LibraryPage({
           />
           {query && (
             <button
-              className="grid size-[clamp(22px,3.4vw,28px)] shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-[#edf0e9] text-[#495a78] transition-colors hover:bg-[#dfe6f4] warm:bg-[#DFCA9E] warm:text-[#3E3226] dark:bg-[#332E29] dark:text-[#E7DDD0]"
+              className="grid size-[clamp(22px,3.4vw,28px)] shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-[#edf0e9] text-[#495a78] transition-colors hover:bg-[#dfe6f4] warm:bg-[#DFCA9E] warm:text-[#3E3226] warm:hover:bg-[#D1B784] dark:bg-[#332E29] dark:text-[#E7DDD0] dark:hover:bg-[#433C34]"
               type="button"
               onClick={() => setQuery('')}
               aria-label={text.clearSearch}
@@ -355,16 +422,16 @@ export default function LibraryPage({
         </h2>
         <div className="flex flex-wrap gap-2 max-tablet:gap-1.5" role="group" aria-label={text.subcategoriesLabel}>
           <button
-            className={`${pillBaseClass} ${activeSubcategory === 'all' ? 'border-selected-bg bg-selected-bg text-selected-ink warm:border-[#95B185] dark:border-[#EAB952]' : 'border-ink/12 bg-[rgba(255,254,249,0.55)] text-[#53685d] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] dark:border-line dark:bg-[#24201C] dark:text-[#DFD5C7]'}`}
+            className={`${pillBaseClass} ${effectiveSubcategory === 'all' ? 'border-selected-bg bg-selected-bg text-selected-ink warm:border-[#95B185] dark:border-[#EAB952]' : 'border-ink/12 bg-[rgba(255,254,249,0.55)] text-[#53685d] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] dark:border-line dark:bg-[#24201C] dark:text-[#DFD5C7]'}`}
             type="button"
             onClick={() => setActiveSubcategory('all')}
-            aria-pressed={activeSubcategory === 'all'}
+            aria-pressed={effectiveSubcategory === 'all'}
           >
             {text.allInSection}
           </button>
           {subcategories.map((category) => {
             const count = libraryStories.filter((story) => story.category === category.id).length
-            const selected = activeSubcategory === category.id
+            const selected = effectiveSubcategory === category.id
             return (
               <button
                 className={`${pillBaseClass} ${selected ? 'border-selected-bg bg-selected-bg text-selected-ink warm:border-[#95B185] dark:border-[#EAB952]' : 'border-ink/12 bg-[rgba(255,254,249,0.55)] text-[#53685d] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] dark:border-line dark:bg-[#24201C] dark:text-[#DFD5C7]'}`}

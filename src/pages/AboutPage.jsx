@@ -6,6 +6,8 @@ import {
   ArrowRightIcon,
   BookOpenIcon,
   CheckCircleIcon,
+  CloudIcon,
+  DownloadIcon,
   FeatherPenIcon,
   HeadphonesIcon,
   HeartIcon,
@@ -103,6 +105,18 @@ export default function AboutPage({ text, onNavigate, onBack }) {
       title: text.aboutOffline4Title,
       desc: text.aboutOffline4Text,
       iconBg: 'bg-[#eef0ff] text-[#454ea8] warm:bg-[#DFCA9E] warm:text-[#3E3226] dark:bg-[#2E2924] dark:text-[#E7DDD0]',
+    },
+    {
+      Icon: CloudIcon,
+      title: text.aboutOffline5Title,
+      desc: text.aboutOffline5Text,
+      iconBg: 'bg-[#e1f3fc] text-[#1c6a96] warm:bg-[#D4E4C8] warm:text-[#3E3226] dark:bg-[#1E2E3A] dark:text-[#98D2F5]',
+    },
+    {
+      Icon: DownloadIcon,
+      title: text.aboutOffline6Title,
+      desc: text.aboutOffline6Text,
+      iconBg: 'bg-[#e3f5ee] text-[#1f6b56] warm:bg-[#E4CFA1] warm:text-[#3E3226] dark:bg-[#1E312B] dark:text-[#95DFC4]',
     },
   ]
 

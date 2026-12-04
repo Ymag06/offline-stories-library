@@ -449,3 +449,37 @@ export function EyeOffIcon({ className = 'size-4' }) {
     </SvgIcon>
   )
 }
+
+export function DownloadIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <path d="M12 4v11" />
+      <path d="m7.5 11.5 4.5 4.5 4.5-4.5" />
+      <path d="M4.5 18.5h15" />
+    </SvgIcon>
+  )
+}
+
+export function ShareIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <circle cx="18" cy="5.5" r="2.2" fill="currentColor" fillOpacity="0.18" />
+      <circle cx="6" cy="12" r="2.2" fill="currentColor" fillOpacity="0.18" />
+      <circle cx="18" cy="18.5" r="2.2" fill="currentColor" fillOpacity="0.18" />
+      <path d="m8 10.9 8-4.3" />
+      <path d="m8 13.1 8 4.3" />
+    </SvgIcon>
+  )
+}
+
+export function CloudIcon({ className = 'size-5' }) {
+  return (
+    <SvgIcon className={className}>
+      <path
+        d="M7.5 18h9.2a3.8 3.8 0 0 0 .5-7.57A5.5 5.5 0 0 0 6.5 9.2 4 4 0 0 0 7.5 18Z"
+        fill="currentColor"
+        fillOpacity="0.16"
+      />
+    </SvgIcon>
+  )
+}

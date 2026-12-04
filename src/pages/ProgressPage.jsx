@@ -15,6 +15,8 @@ import { getAllUserStories, USER_STORIES_UPDATED_EVENT } from '../lib/userStorie
 export default function ProgressPage({
   text,
   language,
+  activeTab: controlledTab,
+  onTabChange,
   onContinueStory,
   onExplore,
   favoriteEntries = [],
@@ -22,7 +24,12 @@ export default function ProgressPage({
   onToggleFavorite,
   onBack,
 }) {
-  const [activeTab, setActiveTab] = useState('continue')
+  const [localTab, setLocalTab] = useState('continue')
+  const activeTab = controlledTab !== undefined ? controlledTab : localTab
+  const setActiveTab = (nextTab) => {
+    if (controlledTab === undefined) setLocalTab(nextTab)
+    onTabChange?.(nextTab)
+  }
   const [records, setRecords] = useState([])
   const [userStories, setUserStories] = useState([])
   const [status, setStatus] = useState('loading')

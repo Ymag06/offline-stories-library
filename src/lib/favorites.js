@@ -1,4 +1,4 @@
-import { FAVORITES_STORE, openLocalDatabase } from './localDatabase.js'
+import { FAVORITES_STORE, runWithLocalDatabase } from './localDatabase.js'
 import { notifyLocalDataChanged } from './localProfile.js'
 
 export const FAVORITES_UPDATED_EVENT = 'story-library-favorites-updated'
@@ -118,29 +118,37 @@ export function removeCachedFavorite(storyId) {
   return next
 }
 
-async function replaceDatabaseFavorites(entries) {
-  const database = await openLocalDatabase()
-  return new Promise((resolve, reject) => {
-    const transaction = database.transaction(FAVORITES_STORE, 'readwrite')
-    const store = transaction.objectStore(FAVORITES_STORE)
-    store.clear()
-    for (const entry of entries) {
-      store.put(entry)
+function replaceDatabaseFavorites(entries) {
+  return runWithLocalDatabase((database) => {
+    if (!database.objectStoreNames.contains(FAVORITES_STORE)) {
+      return Promise.resolve(entries)
     }
-    transaction.oncomplete = () => resolve(entries)
-    transaction.onerror = () => reject(transaction.error || new Error('Could not sync favorite stories.'))
-    transaction.onabort = () => reject(transaction.error || new Error('Syncing favorite stories was interrupted.'))
+    return new Promise((resolve, reject) => {
+      const transaction = database.transaction(FAVORITES_STORE, 'readwrite')
+      const store = transaction.objectStore(FAVORITES_STORE)
+      store.clear()
+      for (const entry of entries) {
+        store.put(entry)
+      }
+      transaction.oncomplete = () => resolve(entries)
+      transaction.onerror = () => reject(transaction.error || new Error('Could not sync favorite stories.'))
+      transaction.onabort = () => reject(transaction.error || new Error('Syncing favorite stories was interrupted.'))
+    })
   })
 }
 
-async function readDatabaseFavorites() {
-  const database = await openLocalDatabase()
-  return new Promise((resolve, reject) => {
-    const transaction = database.transaction(FAVORITES_STORE, 'readonly')
-    const request = transaction.objectStore(FAVORITES_STORE).getAll()
-    request.onsuccess = () => resolve(normalizeEntries(request.result || []))
-    request.onerror = () => reject(request.error || new Error('Could not load favorite stories.'))
-    transaction.onabort = () => reject(transaction.error || new Error('Loading favorite stories was interrupted.'))
+function readDatabaseFavorites() {
+  return runWithLocalDatabase((database) => {
+    if (!database.objectStoreNames.contains(FAVORITES_STORE)) {
+      return Promise.resolve([])
+    }
+    return new Promise((resolve, reject) => {
+      const transaction = database.transaction(FAVORITES_STORE, 'readonly')
+      const request = transaction.objectStore(FAVORITES_STORE).getAll()
+      request.onsuccess = () => resolve(normalizeEntries(request.result || []))
+      request.onerror = () => reject(request.error || new Error('Could not load favorite stories.'))
+      transaction.onabort = () => reject(transaction.error || new Error('Loading favorite stories was interrupted.'))
+    })
   })
 }
 

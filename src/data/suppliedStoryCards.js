@@ -10,7 +10,7 @@ export const suppliedStoryCards = [
     "id": "%E1%80%80%E1%80%BB%E1%80%BD%E1%80%94%E1%80%BA%E1%80%AF%E1%80%95%E1%80%BA%E1%80%9B%E1%80%B2%E1%80%B7%20%E1%80%A1%E1%80%9B%E1%80%AD%E1%80%95%E1%80%BA%E1%80%80%E1%80%9C%E1%80%B1%E1%80%B8%20(My%20Shadow%20)",
     "category": "english-poetry",
     "image": "/stories/%E1%80%80%E1%80%BB%E1%80%BD%E1%80%94%E1%80%BA%E1%80%AF%E1%80%95%E1%80%BA%E1%80%9B%E1%80%B2%E1%80%B7%20%E1%80%A1%E1%80%9B%E1%80%AD%E1%80%95%E1%80%BA%E1%80%80%E1%80%9C%E1%80%B1%E1%80%B8%20(My%20Shadow%20)/%E1%80%80%E1%80%BB%E1%80%BD%E1%80%94%E1%80%BA%E1%80%AF%E1%80%95%E1%80%BA%E1%80%9B%E1%80%B2%E1%80%B7%20%E1%80%A1%E1%80%9B%E1%80%AD%E1%80%95%E1%80%BA%E1%80%80%E1%80%9C%E1%80%B1%E1%80%B8%20(My%20Shadow%20).jpg",
-    "titleEn": "My Shadow"
+    "titleEn": "My Shadow",
   },
   {
     "id": "%E1%80%80%E1%80%BB%E1%80%B1%E1%80%AC%E1%80%84%E1%80%BA%E1%80%B8%E1%80%81%E1%80%94%E1%80%BA%E1%80%B8%E1%80%9D%E1%80%84%E1%80%BA",
@@ -28,7 +28,7 @@ export const suppliedStoryCards = [
     "id": "%E1%80%80%E1%80%BC%E1%80%9A%E1%80%BA%E1%80%9C%E1%80%B1%E1%80%B8%E1%80%99%E1%80%BB%E1%80%AC%E1%80%B8%E1%80%94%E1%80%BE%E1%80%84%E1%80%B7%E1%80%BA%20%E1%80%A1%E1%80%AC%E1%80%80%E1%80%AC%E1%80%9E%20(Twinkle%2C%20Twinkle%2C%20Little%20Star%20)",
     "category": "english-poetry",
     "image": "/stories/%E1%80%80%E1%80%BC%E1%80%9A%E1%80%BA%E1%80%9C%E1%80%B1%E1%80%B8%E1%80%99%E1%80%BB%E1%80%AC%E1%80%B8%E1%80%94%E1%80%BE%E1%80%84%E1%80%B7%E1%80%BA%20%E1%80%A1%E1%80%AC%E1%80%80%E1%80%AC%E1%80%9E%20(Twinkle,%20Twinkle,%20Little%20Star%20)/%E1%80%80%E1%80%BC%E1%80%9A%E1%80%BA%E1%80%9C%E1%80%B1%E1%80%B8%E1%80%99%E1%80%BB%E1%80%AC%E1%80%B8%E1%80%94%E1%80%BE%E1%80%84%E1%80%B7%E1%80%BA%20%E1%80%A1%E1%80%AC%E1%80%80%E1%80%AC%E1%80%9E%20(Twinkle,%20Twinkle,%20Little%20Star%20).jpg",
-    "titleEn": "Twinkle, Twinkle, Little Star"
+    "titleEn": "Twinkle, Twinkle, Little Star",
   },
   {
     "id": "%E1%80%80%E1%80%BC%E1%80%B1%E1%80%AC%E1%80%84%E1%80%BA%E1%80%80%E1%80%BC%E1%80%AE%E1%80%B8%E1%80%99%E1%80%BC%E1%80%AE%E1%80%B8%E1%80%90%E1%80%B6%E1%80%90%E1%80%AD%E1%80%AF",
@@ -94,7 +94,7 @@ export const suppliedStoryCards = [
     "id": "%E1%80%91%E1%80%AE%E1%80%B8%E1%80%80%E1%80%9C%E1%80%B1%E1%80%B8%E1%80%94%E1%80%B2%E1%80%B7%20%E1%80%99%E1%80%94%E1%80%AE",
     "category": "myanmar-poetry",
     "image": "/stories/%E1%80%91%E1%80%AE%E1%80%B8%E1%80%80%E1%80%9C%E1%80%B1%E1%80%B8%E1%80%94%E1%80%B2%E1%80%B7%20%E1%80%99%E1%80%94%E1%80%AE/%E1%80%91%E1%80%AE%E1%80%B8%E1%80%80%E1%80%9C%E1%80%B1%E1%80%B8%E1%80%94%E1%80%B2%E1%80%B7%20%E1%80%99%E1%80%94%E1%80%AE.jpg",
-    "titleEn": "The Little Umbrella and Ma Ni"
+    "titleEn": "The Little Umbrella and Ma Ni",
   },
   {
     "id": "%E1%80%92%E1%80%BD%E1%80%B1%E1%80%B8%E1%80%99%E1%80%9A%E1%80%BA%E1%80%94%E1%80%B1%E1%80%AC%E1%80%BA%E1%80%94%E1%80%BE%E1%80%84%E1%80%B7%E1%80%BA%20%E1%80%84%E1%80%BD%E1%80%B1%E1%80%90%E1%80%B1%E1%80%AC%E1%80%84%E1%80%BA%E1%80%95%E1%80%BC%E1%80%8A%E1%80%BA%20%E1%80%81%E1%80%9B%E1%80%AE%E1%80%B8%E1%80%85%E1%80%89%E1%80%BA",
@@ -142,7 +142,7 @@ export const suppliedStoryCards = [
     "id": "%E1%80%96%E1%80%AD%E1%80%AF%E1%80%B8%E1%80%9C%E1%80%99%E1%80%84%E1%80%BA%E1%80%B8",
     "category": "myanmar-poetry",
     "image": "/stories/%E1%80%96%E1%80%AD%E1%80%AF%E1%80%B8%E1%80%9C%E1%80%99%E1%80%84%E1%80%BA%E1%80%B8/%E1%80%96%E1%80%AD%E1%80%AF%E1%80%B8%E1%80%9C%E1%80%99%E1%80%84%E1%80%BA%E1%80%B8.jpg",
-    "titleEn": "Phoe La Min"
+    "titleEn": "Phoe La Min",
   },
   {
     "id": "%E1%80%96%E1%80%AD%E1%80%AF%E1%80%B8%E1%80%9C%E1%80%99%E1%80%84%E1%80%BA%E1%80%B8%E1%80%94%E1%80%BE%E1%80%84%E1%80%B7%E1%80%BA%20%E1%80%9A%E1%80%AF%E1%80%94%E1%80%BA%E1%80%80%E1%80%9C%E1%80%B1%E1%80%B8",
@@ -196,7 +196,7 @@ export const suppliedStoryCards = [
     "id": "%E1%80%99%E1%80%B1%E1%80%9B%E1%80%AE%E1%80%94%E1%80%BE%E1%80%84%E1%80%B7%E1%80%BA%20%E1%80%9E%E1%80%AD%E1%80%AF%E1%80%B8%E1%80%84%E1%80%9A%E1%80%BA%E1%80%9C%E1%80%B1%E1%80%B8%20(Mary%20Had%20a%20Little%20Lamb%20)",
     "category": "english-poetry",
     "image": "/stories/%E1%80%99%E1%80%B1%E1%80%9B%E1%80%AE%E1%80%94%E1%80%BE%E1%80%84%E1%80%B7%E1%80%BA%20%E1%80%9E%E1%80%AD%E1%80%AF%E1%80%B8%E1%80%84%E1%80%9A%E1%80%BA%E1%80%9C%E1%80%B1%E1%80%B8%20(Mary%20Had%20a%20Little%20Lamb%20)/%E1%80%99%E1%80%B1%E1%80%9B%E1%80%AE%E1%80%94%E1%80%BE%E1%80%84%E1%80%B7%E1%80%BA%20%E1%80%9E%E1%80%AD%E1%80%AF%E1%80%B8%E1%80%84%E1%80%9A%E1%80%BA%E1%80%9C%E1%80%B1%E1%80%B8%20(Mary%20Had%20a%20Little%20Lamb%20).jpg",
-    "titleEn": "Mary Had a Little Lamb"
+    "titleEn": "Mary Had a Little Lamb",
   },
   {
     "id": "%E1%80%99%E1%80%B1%E1%80%AC%E1%80%84%E1%80%BA%E1%80%99%E1%80%84%E1%80%BA%E1%80%B8%E1%80%80%E1%80%BC%E1%80%AE%E1%80%B8%E1%80%9E%E1%80%AC%E1%80%B8%E1%80%94%E1%80%BE%E1%80%84%E1%80%B7%E1%80%BA%20%E1%80%99%E1%80%BE%E1%80%B1%E1%80%AC%E1%80%BA%E1%80%85%E1%80%B1%E1%80%AC%E1%80%84%E1%80%BA%E1%80%B8%E1%80%90%E1%80%B1%E1%80%AC%E1%80%BA",
@@ -262,7 +262,7 @@ export const suppliedStoryCards = [
     "id": "%E1%80%9D%E1%80%AB%E1%80%86%E1%80%AD%E1%80%AF%E1%81%8A%20%E1%80%9D%E1%80%AB%E1%80%81%E1%80%B1%E1%80%AB%E1%80%84%E1%80%BA",
     "category": "myanmar-poetry",
     "image": "/stories/%E1%80%9D%E1%80%AB%E1%80%86%E1%80%AD%E1%80%AF%E1%81%8A%20%E1%80%9D%E1%80%AB%E1%80%81%E1%80%B1%E1%80%AB%E1%80%84%E1%80%BA/%E1%80%9D%E1%80%AB%E1%80%86%E1%80%AD%E1%80%AF%E1%81%8A%20%E1%80%9D%E1%80%AB%E1%80%81%E1%80%B1%E1%80%AB%E1%80%84%E1%80%BA.jpg",
-    "titleEn": "Waso and Wagaung"
+    "titleEn": "Waso and Wagaung",
   },
   {
     "id": "%E1%80%9E%E1%80%80%E1%80%BA%E1%80%90%E1%80%B6%E1%80%B7%E1%80%9B%E1%80%B1%E1%80%AC%E1%80%84%E1%80%BA%E1%80%85%E1%80%AF%E1%80%B6%E1%80%9C%E1%80%B1%E1%80%B8%E1%80%90%E1%80%BD%E1%80%B1%E1%80%9B%E1%80%B2%E1%80%B7%20%E1%80%A1%E1%80%B6%E1%80%B7%E1%80%96%E1%80%BD%E1%80%9A%E1%80%BA%E1%80%80%E1%80%99%E1%80%B9%E1%80%98%E1%80%AC",
@@ -356,14 +356,18 @@ export function toSuppliedStoryCard(item, index = 0) {
   const titleMy = (item.titleMy || decodeURIComponent(item.id))
     .replace(/\s*\([A-Za-z][^)]*\)\s*$/, '')
     .trim()
+  const titleEn = item.contentLanguage === 'my' ? titleMy : item.titleEn
   return {
     id: item.id,
-    title: { en: item.titleEn, my: titleMy },
+    title: { en: titleEn, my: titleMy },
     description: { en: '', my: '' },
     category: item.category,
     coverImage: item.image,
     audioFiles: {},
-    canRead: false,
+    canRead: Array.isArray(item.pages) && item.pages.some((page) => typeof page === 'string' && page.trim()),
+    contentLanguage: item.contentLanguage,
+    preserveLineBreaks: item.preserveLineBreaks,
+    pages: item.pages,
     popularityRank: CURATED_PREVIEW_POPULARITY[item.titleEn] ?? (200 + index),
     addedOrder: index + 1,
   }

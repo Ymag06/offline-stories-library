@@ -35,6 +35,7 @@ import {
 } from './userStories.js'
 
 let activeSyncPromise = null
+let pendingFollowUpSync = null
 
 function parseTimestamp(value) {
   const parsed = Date.parse(value || '')
@@ -301,6 +302,10 @@ async function hasAnyLocalData() {
   )
 }
 
+export async function hasLocalGuestData() {
+  return hasAnyLocalData()
+}
+
 export async function createChildProfile(parentId, { nickname = '', avatarId = 'owl' } = {}) {
   if (!isSupabaseConfigured || !supabase || !parentId) {
     throw new Error('SUPABASE_NOT_CONFIGURED')
@@ -509,12 +514,11 @@ async function runSync(user, { adoptExistingIfLocalEmpty = true } = {}) {
   let localId = readLocalProfileId()
   let activeProfile = childProfiles.find((profile) => profile.id === localId) || null
 
-  if (
-    !activeProfile &&
-    (adoptExistingIfLocalEmpty || switchedAccount) &&
-    childProfiles.length > 0 &&
-    !(await hasAnyLocalData())
-  ) {
+  // If this device's local UUID is not already one of this parent's cloud profiles
+  // (e.g. after signing out to Guest mode or signing in on a fresh/shared device) and
+  // the account already has a cloud profile, always restore their existing cloud profile
+  // instead of minting a duplicate empty child profile.
+  if (!activeProfile && childProfiles.length > 0 && (adoptExistingIfLocalEmpty || switchedAccount)) {
     activeProfile = childProfiles[0]
     await pullChildProfileIntoLocal(activeProfile)
     saveCloudOwnerId(parentId)
@@ -921,9 +925,19 @@ async function runSync(user, { adoptExistingIfLocalEmpty = true } = {}) {
 }
 
 export function syncActiveProfileWithCloud(user, options) {
-  if (activeSyncPromise) return activeSyncPromise
+  if (activeSyncPromise) {
+    if (user?.id) {
+      pendingFollowUpSync = { user, options }
+    }
+    return activeSyncPromise
+  }
   activeSyncPromise = runSync(user, options).finally(() => {
     activeSyncPromise = null
+    const next = pendingFollowUpSync
+    pendingFollowUpSync = null
+    if (next?.user?.id) {
+      syncActiveProfileWithCloud(next.user, next.options).catch(() => {})
+    }
   })
   return activeSyncPromise
 }
