@@ -1,8 +1,35 @@
 import { useEffect, useRef, useState } from 'react'
 import { primaryButtonClasses, secondaryButtonClasses } from './buttonClasses.js'
-import { ArrowRightIcon, CheckCircleIcon, ChevronLeftIcon, CloseIcon, SparklesIcon, UserIcon } from './Icons.jsx'
+import {
+  ArrowRightIcon,
+  CheckCircleIcon,
+  ChevronLeftIcon,
+  CloseIcon,
+  EyeIcon,
+  EyeOffIcon,
+  SparklesIcon,
+  UserIcon,
+} from './Icons.jsx'
 import { signInWithEmail, signInWithGoogle, signUpWithEmail } from '../lib/cloudSync.js'
 import { isSupabaseConfigured } from '../lib/supabaseClient.js'
+
+function evaluatePasswordStrength(value) {
+  const str = String(value || '')
+  const hasMinLength = str.length >= 8
+  const hasUpper = /[A-Z]/.test(str)
+  const hasLower = /[a-z]/.test(str)
+  const hasNumber = /[0-9]/.test(str)
+  const passedCount = [hasMinLength, hasUpper, hasLower, hasNumber].filter(Boolean).length
+  const isStrong = passedCount === 4
+  return {
+    hasMinLength,
+    hasUpper,
+    hasLower,
+    hasNumber,
+    passedCount,
+    isStrong,
+  }
+}
 
 export default function AccountDialog({
   text,
@@ -16,12 +43,30 @@ export default function AccountDialog({
   const [mode, setMode] = useState(isFirstVisitPrompt ? 'signUp' : 'signIn')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [infoMessage, setInfoMessage] = useState('')
   const emailInputRef = useRef(null)
+  const passwordInputRef = useRef(null)
+  const confirmPasswordInputRef = useRef(null)
   const signInChoiceRef = useRef(null)
   const skipButtonRef = useRef(null)
+
+  const passwordCheck = evaluatePasswordStrength(password)
+  const hasConfirmMismatch =
+    mode === 'signUp' && confirmPassword.length > 0 && confirmPassword !== password
+
+  const switchAuthMode = (nextMode) => {
+    setMode(nextMode)
+    setShowPassword(false)
+    setShowConfirmPassword(false)
+    setConfirmPassword('')
+    setError('')
+    setInfoMessage('')
+  }
 
   const handleSkip = () => {
     onSkipLocal?.()
@@ -57,8 +102,20 @@ export default function AccountDialog({
       emailInputRef.current?.focus()
       return
     }
-    if (password.length < 6) {
+    if (mode === 'signUp') {
+      if (!passwordCheck.isStrong) {
+        setError(text.accountErrorPasswordStrong)
+        passwordInputRef.current?.focus()
+        return
+      }
+      if (password !== confirmPassword) {
+        setError(text.accountErrorPasswordMismatch)
+        confirmPasswordInputRef.current?.focus()
+        return
+      }
+    } else if (password.length < 6) {
       setError(text.accountErrorPasswordMin)
+      passwordInputRef.current?.focus()
       return
     }
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
@@ -71,11 +128,14 @@ export default function AccountDialog({
       if (mode === 'signUp') {
         const result = await signUpWithEmail(trimmedEmail, password)
         if (result.alreadyRegistered) {
-          setMode('signIn')
+          switchAuthMode('signIn')
           setInfoMessage(text.accountAlreadyExists)
         } else if (result.needsEmailConfirmation) {
           setInfoMessage(text.accountCheckEmail)
           setPassword('')
+          setConfirmPassword('')
+          setShowPassword(false)
+          setShowConfirmPassword(false)
         } else if (result.session) {
           onAuthSuccess?.(result.session)
           onClose()
@@ -119,6 +179,36 @@ export default function AccountDialog({
         ? text.accountDialogTitleSignIn
         : text.accountDialogTitleSignUp
 
+  const strengthLabel =
+    passwordCheck.passedCount >= 4
+      ? text.accountPasswordStrengthStrong
+      : passwordCheck.passedCount === 3
+        ? text.accountPasswordStrengthGood
+        : passwordCheck.passedCount === 2
+          ? text.accountPasswordStrengthFair
+          : text.accountPasswordStrengthWeak
+
+  const strengthBarActiveColor =
+    passwordCheck.passedCount >= 4
+      ? 'bg-[#2a9d5c] dark:bg-[#6FA684]'
+      : passwordCheck.passedCount === 3
+        ? 'bg-[#d99b1e] dark:bg-[#EAB952]'
+        : 'bg-[#c96249] dark:bg-[#e58d74]'
+
+  const strengthTextColor =
+    passwordCheck.passedCount >= 4
+      ? 'text-[#1e6a40] warm:text-[#3A6136] dark:text-[#98DFB0]'
+      : passwordCheck.passedCount === 3
+        ? 'text-[#9c6908] warm:text-[#7E5716] dark:text-[#F6D78F]'
+        : 'text-[#a14636] dark:text-[#ffb4a2]'
+
+  const passwordRules = [
+    { key: 'length', met: passwordCheck.hasMinLength, label: text.accountPasswordRuleLength },
+    { key: 'upper', met: passwordCheck.hasUpper, label: text.accountPasswordRuleUpper },
+    { key: 'lower', met: passwordCheck.hasLower, label: text.accountPasswordRuleLower },
+    { key: 'number', met: passwordCheck.hasNumber, label: text.accountPasswordRuleNumber },
+  ]
+
   return (
     <div
       className="dialog-backdrop-in fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[rgba(17,31,58,0.55)] p-5 backdrop-blur-[5px]"
@@ -139,6 +229,8 @@ export default function AccountDialog({
               disabled={submitting}
               onClick={() => {
                 setStep('choice')
+                setShowPassword(false)
+                setShowConfirmPassword(false)
                 setError('')
                 setInfoMessage('')
               }}
@@ -204,7 +296,7 @@ export default function AccountDialog({
                 ref={signInChoiceRef}
                 type="button"
                 onClick={() => {
-                  setMode('signIn')
+                  switchAuthMode('signIn')
                   setStep('auth')
                 }}
                 className={`${primaryButtonClasses} w-full justify-between px-4`}
@@ -253,11 +345,7 @@ export default function AccountDialog({
                     type="button"
                     role="tab"
                     aria-selected={mode === 'signIn'}
-                    onClick={() => {
-                      setMode('signIn')
-                      setError('')
-                      setInfoMessage('')
-                    }}
+                    onClick={() => switchAuthMode('signIn')}
                     className={`min-h-10 cursor-pointer rounded-xl border-0 px-3 text-xs font-extrabold transition-[background,color,box-shadow] ${
                       mode === 'signIn'
                         ? 'bg-white text-[#1e355e] shadow-[0_2px_8px_rgba(30,53,94,0.1)] warm:bg-[#F2E6CE] warm:text-[#3E3226] dark:bg-[#2B2620] dark:text-[#F6D78F]'
@@ -270,11 +358,7 @@ export default function AccountDialog({
                     type="button"
                     role="tab"
                     aria-selected={mode === 'signUp'}
-                    onClick={() => {
-                      setMode('signUp')
-                      setError('')
-                      setInfoMessage('')
-                    }}
+                    onClick={() => switchAuthMode('signUp')}
                     className={`min-h-10 cursor-pointer rounded-xl border-0 px-3 text-xs font-extrabold transition-[background,color,box-shadow] ${
                       mode === 'signUp'
                         ? 'bg-white text-[#1e355e] shadow-[0_2px_8px_rgba(30,53,94,0.1)] warm:bg-[#F2E6CE] warm:text-[#3E3226] dark:bg-[#2B2620] dark:text-[#F6D78F]'
@@ -300,18 +384,135 @@ export default function AccountDialog({
                     />
                   </label>
 
-                  <label className="grid gap-1 text-xs font-extrabold text-ink">
-                    <span>{text.accountPasswordLabel}</span>
-                    <input
-                      type="password"
-                      autoComplete={mode === 'signUp' ? 'new-password' : 'current-password'}
-                      value={password}
-                      onChange={(event) => setPassword(event.target.value)}
-                      placeholder={text.accountPasswordPlaceholder}
-                      disabled={submitting}
-                      className="min-h-11 w-full rounded-xl border border-[#cdd7ea] bg-white px-3.5 text-sm font-medium text-[#23334d] outline-none focus:border-[#315fce] focus:ring-2 focus:ring-[#315fce]/20 warm:border-[#C6A76E] warm:bg-[#FAF3E4] warm:text-[#3E3226] warm:focus:border-[#B3934E] warm:focus:ring-[#DBC282]/50 dark:border-line dark:bg-[#1A1816] dark:text-[#F3ECE1] dark:focus:border-[#EAB952] dark:focus:ring-[#EAB952]/25"
-                    />
-                  </label>
+                  <div className="grid gap-1 text-xs font-extrabold text-ink">
+                    <label htmlFor="account-password-input">{text.accountPasswordLabel}</label>
+                    <div className="relative">
+                      <input
+                        id="account-password-input"
+                        ref={passwordInputRef}
+                        type={showPassword ? 'text' : 'password'}
+                        autoComplete={mode === 'signUp' ? 'new-password' : 'current-password'}
+                        value={password}
+                        onChange={(event) => setPassword(event.target.value)}
+                        placeholder={
+                          mode === 'signUp'
+                            ? text.accountPasswordSignUpPlaceholder
+                            : text.accountPasswordPlaceholder
+                        }
+                        disabled={submitting}
+                        className="min-h-11 w-full rounded-xl border border-[#cdd7ea] bg-white py-2 pr-11 pl-3.5 text-sm font-medium text-[#23334d] outline-none focus:border-[#315fce] focus:ring-2 focus:ring-[#315fce]/20 warm:border-[#C6A76E] warm:bg-[#FAF3E4] warm:text-[#3E3226] warm:focus:border-[#B3934E] warm:focus:ring-[#DBC282]/50 dark:border-line dark:bg-[#1A1816] dark:text-[#F3ECE1] dark:focus:border-[#EAB952] dark:focus:ring-[#EAB952]/25"
+                      />
+                      <button
+                        type="button"
+                        disabled={submitting}
+                        onClick={() => setShowPassword((visible) => !visible)}
+                        aria-pressed={showPassword}
+                        aria-label={showPassword ? text.accountHidePassword : text.accountShowPassword}
+                        title={showPassword ? text.accountHidePassword : text.accountShowPassword}
+                        className="absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-lg border-0 bg-transparent text-[#586a87] transition-colors hover:bg-[#edf2fb] hover:text-[#1e355e] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#315fce] disabled:opacity-50 warm:text-[#73624E] warm:hover:bg-[#E7D5B4] warm:hover:text-[#3E3226] dark:text-[#B9AEA0] dark:hover:bg-[#2B2723] dark:hover:text-[#F6D78F]"
+                      >
+                        {showPassword ? <EyeOffIcon className="size-4" /> : <EyeIcon className="size-4" />}
+                      </button>
+                    </div>
+
+                    {mode === 'signUp' && (
+                      <div className="mt-1.5 grid gap-1.5 rounded-xl border border-[#e2eaf7] bg-[#f7faff] p-2.5 warm:border-[#C6A76E]/80 warm:bg-[#E7D5B4]/65 dark:border-line dark:bg-[#25211D]">
+                        {password.length > 0 && (
+                          <div className="grid gap-1">
+                            <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
+                              <span className="text-muted dark:text-[#B9AEA0]">
+                                {text.accountPasswordStrengthLabel}
+                              </span>
+                              <span className={`font-extrabold ${strengthTextColor}`}>
+                                {strengthLabel}
+                              </span>
+                            </div>
+                            <div className="grid grid-cols-4 gap-1" aria-hidden="true">
+                              {[1, 2, 3, 4].map((segment) => (
+                                <span
+                                  key={segment}
+                                  className={`h-1.5 rounded-full transition-colors ${
+                                    passwordCheck.passedCount >= segment
+                                      ? strengthBarActiveColor
+                                      : 'bg-[#dbe4f2] warm:bg-[#D4BF95] dark:bg-[#3A342D]'
+                                  }`}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        <ul className="m-0 grid list-none grid-cols-2 gap-x-2 gap-y-1 p-0 text-[11px] font-bold">
+                          {passwordRules.map((rule) => (
+                            <li
+                              key={rule.key}
+                              className={`flex items-center gap-1.5 transition-colors ${
+                                rule.met
+                                  ? 'text-[#1e6a40] warm:text-[#3A6136] dark:text-[#98DFB0]'
+                                  : 'text-[#6a7a94] warm:text-[#73624E] dark:text-[#A59A8C]'
+                              }`}
+                            >
+                              <CheckCircleIcon
+                                className={`size-3.5 shrink-0 ${
+                                  rule.met ? 'opacity-100' : 'opacity-35'
+                                }`}
+                              />
+                              <span>{rule.label}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+
+                  {mode === 'signUp' && (
+                    <div className="grid gap-1 text-xs font-extrabold text-ink">
+                      <label htmlFor="account-confirm-password-input">
+                        {text.accountConfirmPasswordLabel}
+                      </label>
+                      <div className="relative">
+                        <input
+                          id="account-confirm-password-input"
+                          ref={confirmPasswordInputRef}
+                          type={showConfirmPassword ? 'text' : 'password'}
+                          autoComplete="new-password"
+                          value={confirmPassword}
+                          onChange={(event) => setConfirmPassword(event.target.value)}
+                          placeholder={text.accountConfirmPasswordPlaceholder}
+                          disabled={submitting}
+                          aria-invalid={hasConfirmMismatch ? 'true' : undefined}
+                          className={`min-h-11 w-full rounded-xl border bg-white py-2 pr-11 pl-3.5 text-sm font-medium text-[#23334d] outline-none focus:ring-2 warm:bg-[#FAF3E4] warm:text-[#3E3226] dark:bg-[#1A1816] dark:text-[#F3ECE1] ${
+                            hasConfirmMismatch
+                              ? 'border-[#c96249] focus:border-[#c96249] focus:ring-[#c96249]/20 dark:border-[#e58d74] dark:focus:border-[#e58d74]'
+                              : 'border-[#cdd7ea] focus:border-[#315fce] focus:ring-[#315fce]/20 warm:border-[#C6A76E] warm:focus:border-[#B3934E] warm:focus:ring-[#DBC282]/50 dark:border-line dark:focus:border-[#EAB952] dark:focus:ring-[#EAB952]/25'
+                          }`}
+                        />
+                        <button
+                          type="button"
+                          disabled={submitting}
+                          onClick={() => setShowConfirmPassword((visible) => !visible)}
+                          aria-pressed={showConfirmPassword}
+                          aria-label={
+                            showConfirmPassword ? text.accountHidePassword : text.accountShowPassword
+                          }
+                          title={
+                            showConfirmPassword ? text.accountHidePassword : text.accountShowPassword
+                          }
+                          className="absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 cursor-pointer place-items-center rounded-lg border-0 bg-transparent text-[#586a87] transition-colors hover:bg-[#edf2fb] hover:text-[#1e355e] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#315fce] disabled:opacity-50 warm:text-[#73624E] warm:hover:bg-[#E7D5B4] warm:hover:text-[#3E3226] dark:text-[#B9AEA0] dark:hover:bg-[#2B2723] dark:hover:text-[#F6D78F]"
+                        >
+                          {showConfirmPassword ? (
+                            <EyeOffIcon className="size-4" />
+                          ) : (
+                            <EyeIcon className="size-4" />
+                          )}
+                        </button>
+                      </div>
+                      {hasConfirmMismatch && (
+                        <p className="m-0 text-[11px] font-bold text-[#a14636] dark:text-[#ffb4a2]">
+                          {text.accountErrorPasswordMismatch}
+                        </p>
+                      )}
+                    </div>
+                  )}
 
                   {error && (
                     <p className="m-0 rounded-xl bg-[#f9e8e2] px-3 py-2 text-xs font-bold leading-[1.45] text-[#934b3d] dark:bg-[#3A2322] dark:text-[#ffd9cc]" role="alert">
