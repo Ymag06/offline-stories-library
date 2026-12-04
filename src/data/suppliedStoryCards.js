@@ -1,3 +1,10 @@
+import myShadow from './storySources/my-shadow/my-shadow-en.txt?raw'
+import twinkleTwinkle from './storySources/twinkle-twinkle-little-star/twinkle-twinkle-little-star-en.txt?raw'
+import maryHadALittleLamb from './storySources/mary-had-a-little-lamb/mary-had-a-little-lamb-en.txt?raw'
+import littleUmbrellaAndMaNi from './storySources/little-umbrella-and-ma-ni/little-umbrella-and-ma-ni-my.txt?raw'
+import phoeLaMin from './storySources/phoe-la-min/phoe-la-min-my.txt?raw'
+import wasoAndWagaung from './storySources/waso-and-wagaung/waso-and-wagaung-my.txt?raw'
+
 // Categories follow the user's supplied lists. English titles are working translations of the supplied filenames.
 export const suppliedStoryCards = [
   {
@@ -10,7 +17,10 @@ export const suppliedStoryCards = [
     "id": "%E1%80%80%E1%80%BB%E1%80%BD%E1%80%94%E1%80%BA%E1%80%AF%E1%80%95%E1%80%BA%E1%80%9B%E1%80%B2%E1%80%B7%20%E1%80%A1%E1%80%9B%E1%80%AD%E1%80%95%E1%80%BA%E1%80%80%E1%80%9C%E1%80%B1%E1%80%B8%20(My%20Shadow%20)",
     "category": "english-poetry",
     "image": "/stories/%E1%80%80%E1%80%BB%E1%80%BD%E1%80%94%E1%80%BA%E1%80%AF%E1%80%95%E1%80%BA%E1%80%9B%E1%80%B2%E1%80%B7%20%E1%80%A1%E1%80%9B%E1%80%AD%E1%80%95%E1%80%BA%E1%80%80%E1%80%9C%E1%80%B1%E1%80%B8%20(My%20Shadow%20)/%E1%80%80%E1%80%BB%E1%80%BD%E1%80%94%E1%80%BA%E1%80%AF%E1%80%95%E1%80%BA%E1%80%9B%E1%80%B2%E1%80%B7%20%E1%80%A1%E1%80%9B%E1%80%AD%E1%80%95%E1%80%BA%E1%80%80%E1%80%9C%E1%80%B1%E1%80%B8%20(My%20Shadow%20).jpg",
-    "titleEn": "My Shadow"
+    "titleEn": "My Shadow",
+    "contentLanguage": "en",
+    "preserveLineBreaks": true,
+    "pages": [myShadow]
   },
   {
     "id": "%E1%80%80%E1%80%BB%E1%80%B1%E1%80%AC%E1%80%84%E1%80%BA%E1%80%B8%E1%80%81%E1%80%94%E1%80%BA%E1%80%B8%E1%80%9D%E1%80%84%E1%80%BA",
@@ -28,7 +38,10 @@ export const suppliedStoryCards = [
     "id": "%E1%80%80%E1%80%BC%E1%80%9A%E1%80%BA%E1%80%9C%E1%80%B1%E1%80%B8%E1%80%99%E1%80%BB%E1%80%AC%E1%80%B8%E1%80%94%E1%80%BE%E1%80%84%E1%80%B7%E1%80%BA%20%E1%80%A1%E1%80%AC%E1%80%80%E1%80%AC%E1%80%9E%20(Twinkle%2C%20Twinkle%2C%20Little%20Star%20)",
     "category": "english-poetry",
     "image": "/stories/%E1%80%80%E1%80%BC%E1%80%9A%E1%80%BA%E1%80%9C%E1%80%B1%E1%80%B8%E1%80%99%E1%80%BB%E1%80%AC%E1%80%B8%E1%80%94%E1%80%BE%E1%80%84%E1%80%B7%E1%80%BA%20%E1%80%A1%E1%80%AC%E1%80%80%E1%80%AC%E1%80%9E%20(Twinkle,%20Twinkle,%20Little%20Star%20)/%E1%80%80%E1%80%BC%E1%80%9A%E1%80%BA%E1%80%9C%E1%80%B1%E1%80%B8%E1%80%99%E1%80%BB%E1%80%AC%E1%80%B8%E1%80%94%E1%80%BE%E1%80%84%E1%80%B7%E1%80%BA%20%E1%80%A1%E1%80%AC%E1%80%80%E1%80%AC%E1%80%9E%20(Twinkle,%20Twinkle,%20Little%20Star%20).jpg",
-    "titleEn": "Twinkle, Twinkle, Little Star"
+    "titleEn": "Twinkle, Twinkle, Little Star",
+    "contentLanguage": "en",
+    "preserveLineBreaks": true,
+    "pages": [twinkleTwinkle]
   },
   {
     "id": "%E1%80%80%E1%80%BC%E1%80%B1%E1%80%AC%E1%80%84%E1%80%BA%E1%80%80%E1%80%BC%E1%80%AE%E1%80%B8%E1%80%99%E1%80%BC%E1%80%AE%E1%80%B8%E1%80%90%E1%80%B6%E1%80%90%E1%80%AD%E1%80%AF",
@@ -94,7 +107,10 @@ export const suppliedStoryCards = [
     "id": "%E1%80%91%E1%80%AE%E1%80%B8%E1%80%80%E1%80%9C%E1%80%B1%E1%80%B8%E1%80%94%E1%80%B2%E1%80%B7%20%E1%80%99%E1%80%94%E1%80%AE",
     "category": "myanmar-poetry",
     "image": "/stories/%E1%80%91%E1%80%AE%E1%80%B8%E1%80%80%E1%80%9C%E1%80%B1%E1%80%B8%E1%80%94%E1%80%B2%E1%80%B7%20%E1%80%99%E1%80%94%E1%80%AE/%E1%80%91%E1%80%AE%E1%80%B8%E1%80%80%E1%80%9C%E1%80%B1%E1%80%B8%E1%80%94%E1%80%B2%E1%80%B7%20%E1%80%99%E1%80%94%E1%80%AE.jpg",
-    "titleEn": "The Little Umbrella and Ma Ni"
+    "titleEn": "The Little Umbrella and Ma Ni",
+    "contentLanguage": "my",
+    "preserveLineBreaks": true,
+    "pages": [littleUmbrellaAndMaNi]
   },
   {
     "id": "%E1%80%92%E1%80%BD%E1%80%B1%E1%80%B8%E1%80%99%E1%80%9A%E1%80%BA%E1%80%94%E1%80%B1%E1%80%AC%E1%80%BA%E1%80%94%E1%80%BE%E1%80%84%E1%80%B7%E1%80%BA%20%E1%80%84%E1%80%BD%E1%80%B1%E1%80%90%E1%80%B1%E1%80%AC%E1%80%84%E1%80%BA%E1%80%95%E1%80%BC%E1%80%8A%E1%80%BA%20%E1%80%81%E1%80%9B%E1%80%AE%E1%80%B8%E1%80%85%E1%80%89%E1%80%BA",
@@ -142,7 +158,10 @@ export const suppliedStoryCards = [
     "id": "%E1%80%96%E1%80%AD%E1%80%AF%E1%80%B8%E1%80%9C%E1%80%99%E1%80%84%E1%80%BA%E1%80%B8",
     "category": "myanmar-poetry",
     "image": "/stories/%E1%80%96%E1%80%AD%E1%80%AF%E1%80%B8%E1%80%9C%E1%80%99%E1%80%84%E1%80%BA%E1%80%B8/%E1%80%96%E1%80%AD%E1%80%AF%E1%80%B8%E1%80%9C%E1%80%99%E1%80%84%E1%80%BA%E1%80%B8.jpg",
-    "titleEn": "Phoe La Min"
+    "titleEn": "Phoe La Min",
+    "contentLanguage": "my",
+    "preserveLineBreaks": true,
+    "pages": [phoeLaMin]
   },
   {
     "id": "%E1%80%96%E1%80%AD%E1%80%AF%E1%80%B8%E1%80%9C%E1%80%99%E1%80%84%E1%80%BA%E1%80%B8%E1%80%94%E1%80%BE%E1%80%84%E1%80%B7%E1%80%BA%20%E1%80%9A%E1%80%AF%E1%80%94%E1%80%BA%E1%80%80%E1%80%9C%E1%80%B1%E1%80%B8",
@@ -196,7 +215,10 @@ export const suppliedStoryCards = [
     "id": "%E1%80%99%E1%80%B1%E1%80%9B%E1%80%AE%E1%80%94%E1%80%BE%E1%80%84%E1%80%B7%E1%80%BA%20%E1%80%9E%E1%80%AD%E1%80%AF%E1%80%B8%E1%80%84%E1%80%9A%E1%80%BA%E1%80%9C%E1%80%B1%E1%80%B8%20(Mary%20Had%20a%20Little%20Lamb%20)",
     "category": "english-poetry",
     "image": "/stories/%E1%80%99%E1%80%B1%E1%80%9B%E1%80%AE%E1%80%94%E1%80%BE%E1%80%84%E1%80%B7%E1%80%BA%20%E1%80%9E%E1%80%AD%E1%80%AF%E1%80%B8%E1%80%84%E1%80%9A%E1%80%BA%E1%80%9C%E1%80%B1%E1%80%B8%20(Mary%20Had%20a%20Little%20Lamb%20)/%E1%80%99%E1%80%B1%E1%80%9B%E1%80%AE%E1%80%94%E1%80%BE%E1%80%84%E1%80%B7%E1%80%BA%20%E1%80%9E%E1%80%AD%E1%80%AF%E1%80%B8%E1%80%84%E1%80%9A%E1%80%BA%E1%80%9C%E1%80%B1%E1%80%B8%20(Mary%20Had%20a%20Little%20Lamb%20).jpg",
-    "titleEn": "Mary Had a Little Lamb"
+    "titleEn": "Mary Had a Little Lamb",
+    "contentLanguage": "en",
+    "preserveLineBreaks": true,
+    "pages": [maryHadALittleLamb]
   },
   {
     "id": "%E1%80%99%E1%80%B1%E1%80%AC%E1%80%84%E1%80%BA%E1%80%99%E1%80%84%E1%80%BA%E1%80%B8%E1%80%80%E1%80%BC%E1%80%AE%E1%80%B8%E1%80%9E%E1%80%AC%E1%80%B8%E1%80%94%E1%80%BE%E1%80%84%E1%80%B7%E1%80%BA%20%E1%80%99%E1%80%BE%E1%80%B1%E1%80%AC%E1%80%BA%E1%80%85%E1%80%B1%E1%80%AC%E1%80%84%E1%80%BA%E1%80%B8%E1%80%90%E1%80%B1%E1%80%AC%E1%80%BA",
@@ -262,7 +284,10 @@ export const suppliedStoryCards = [
     "id": "%E1%80%9D%E1%80%AB%E1%80%86%E1%80%AD%E1%80%AF%E1%81%8A%20%E1%80%9D%E1%80%AB%E1%80%81%E1%80%B1%E1%80%AB%E1%80%84%E1%80%BA",
     "category": "myanmar-poetry",
     "image": "/stories/%E1%80%9D%E1%80%AB%E1%80%86%E1%80%AD%E1%80%AF%E1%81%8A%20%E1%80%9D%E1%80%AB%E1%80%81%E1%80%B1%E1%80%AB%E1%80%84%E1%80%BA/%E1%80%9D%E1%80%AB%E1%80%86%E1%80%AD%E1%80%AF%E1%81%8A%20%E1%80%9D%E1%80%AB%E1%80%81%E1%80%B1%E1%80%AB%E1%80%84%E1%80%BA.jpg",
-    "titleEn": "Waso and Wagaung"
+    "titleEn": "Waso and Wagaung",
+    "contentLanguage": "my",
+    "preserveLineBreaks": true,
+    "pages": [wasoAndWagaung]
   },
   {
     "id": "%E1%80%9E%E1%80%80%E1%80%BA%E1%80%90%E1%80%B6%E1%80%B7%E1%80%9B%E1%80%B1%E1%80%AC%E1%80%84%E1%80%BA%E1%80%85%E1%80%AF%E1%80%B6%E1%80%9C%E1%80%B1%E1%80%B8%E1%80%90%E1%80%BD%E1%80%B1%E1%80%9B%E1%80%B2%E1%80%B7%20%E1%80%A1%E1%80%B6%E1%80%B7%E1%80%96%E1%80%BD%E1%80%9A%E1%80%BA%E1%80%80%E1%80%99%E1%80%B9%E1%80%98%E1%80%AC",
@@ -363,7 +388,10 @@ export function toSuppliedStoryCard(item, index = 0) {
     category: item.category,
     coverImage: item.image,
     audioFiles: {},
-    canRead: false,
+    canRead: Array.isArray(item.pages) && item.pages.some((page) => typeof page === 'string' && page.trim()),
+    contentLanguage: item.contentLanguage,
+    preserveLineBreaks: item.preserveLineBreaks,
+    pages: item.pages,
     popularityRank: CURATED_PREVIEW_POPULARITY[item.titleEn] ?? (200 + index),
     addedOrder: index + 1,
   }

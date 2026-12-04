@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import AudioAvailabilityBadge from '../components/AudioAvailabilityBadge.jsx'
 import BackButton from '../components/BackButton.jsx'
 import CelebrationBurst from '../components/CelebrationBurst.jsx'
 import FavoriteButton from '../components/FavoriteButton.jsx'
@@ -940,8 +939,7 @@ export default function MyStoriesPage({
                   </div>
 
                   <div className="px-[clamp(10px,2vw,16px)] pt-[clamp(10px,2vw,16px)] pb-2">
-                    <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <AudioAvailabilityBadge story={story} language={story.language || language} text={text} />
+                    <div className="flex flex-wrap items-center justify-end gap-1.5">
                       <small className="text-[clamp(10px,1.4vw,11px)] font-bold text-[#7d8a83] warm:text-[#73624E] dark:text-[#B9AEA0]">
                         {partCount} {partCount === 1 ? text.storyPartOne : text.storyPartMany}
                       </small>

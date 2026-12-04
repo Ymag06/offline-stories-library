@@ -203,7 +203,7 @@ export default function LibraryPage({
           />
           {query && (
             <button
-              className="grid size-[clamp(22px,3.4vw,28px)] shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-[#edf0e9] text-[#495a78] transition-colors hover:bg-[#dfe6f4] warm:bg-[#DFCA9E] warm:text-[#3E3226] dark:bg-[#332E29] dark:text-[#E7DDD0]"
+              className="grid size-[clamp(22px,3.4vw,28px)] shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-[#edf0e9] text-[#495a78] transition-colors hover:bg-[#dfe6f4] warm:bg-[#DFCA9E] warm:text-[#3E3226] warm:hover:bg-[#D1B784] dark:bg-[#332E29] dark:text-[#E7DDD0] dark:hover:bg-[#433C34]"
               type="button"
               onClick={() => setQuery('')}
               aria-label={text.clearSearch}

@@ -218,6 +218,17 @@ function getFallbackTextBoxDimensions(pageWidth, pageHeight, viewportTier) {
   };
 }
 
+function normalizeStoryText(page, preserveLineBreaks = false) {
+  if (!preserveLineBreaks) return page.replace(/\s+/gu, " ").trim();
+  return page
+    .replace(/\r\n?/gu, "\n")
+    .split("\n")
+    .map((line) => line.trim())
+    .join("\n")
+    .replace(/\n{3,}/gu, "\n\n")
+    .trim();
+}
+
 function paginateStoryPages(
   sourcePages,
   contentWidth,
@@ -226,9 +237,10 @@ function paginateStoryPages(
   fontFamily,
   fontSizeRem,
   viewportTier,
+  preserveLineBreaks,
 ) {
   const normalizedPages = sourcePages.map((page) =>
-    page.replace(/\s+/gu, " ").trim(),
+    normalizeStoryText(page, preserveLineBreaks),
   );
   const sourceRanges = [];
   let fullText = "";
@@ -591,7 +603,7 @@ export default function ReaderPage({
   onBack,
   suspendAudio = false,
 }) {
-  const storyLanguage = language;
+  const storyLanguage = story.contentLanguage || language;
   const sourcePages = useMemo(
     () => getStoryPages(story, storyLanguage),
     [story, storyLanguage],
@@ -643,6 +655,7 @@ export default function ReaderPage({
         activeFontFamily,
         effectiveTextSize,
         paginationMetrics.tier,
+        story.preserveLineBreaks,
       ),
     [
       activeFontFamily,
@@ -652,6 +665,7 @@ export default function ReaderPage({
       paginationMetrics.height,
       paginationMetrics.tier,
       paginationMetrics.width,
+      story.preserveLineBreaks,
       sourcePages,
     ],
   );
@@ -664,7 +678,7 @@ export default function ReaderPage({
     let cursor = 0;
 
     sourcePages.forEach((rawPage, sourceIndex) => {
-      const normalized = rawPage.replace(/\s+/gu, " ").trim();
+      const normalized = normalizeStoryText(rawPage, story.preserveLineBreaks);
       if (!normalized) return;
       if (cursor > 0) cursor += 1;
       const startOffset = cursor;
@@ -2019,7 +2033,7 @@ export default function ReaderPage({
 
   const hasThankYouEndPage =
     !isSinglePageLayout && pages.length > 0 && pages.length % 2 === 1;
-  const storyCopy = messages[storyLanguage] || text;
+  const storyCopy = messages[language] || text;
 
   const flipBookPages = useMemo(() => {
     const storyPagesNodes = pageContentNodes.map((pageContent, index) => {
@@ -2569,8 +2583,8 @@ export default function ReaderPage({
                   <button
                     className={`inline-flex min-h-[clamp(38px,6vw,48px)] cursor-pointer items-center justify-center gap-[clamp(6px,1.2vw,8px)] rounded-full px-[clamp(14px,3vw,24px)] py-[clamp(7px,1.4vw,10px)] text-[clamp(12px,1.8vw,14px)] font-extrabold transition-[transform,background,border-color,color,box-shadow] active:translate-y-0.5 active:shadow-none disabled:cursor-wait disabled:opacity-75 ${
                       storyReadDone
-                        ? "border border-[#b9e1c4] bg-[#eefaf1] text-[#1f623a] shadow-[0_3px_0_rgba(38,118,68,0.14)] hover:-translate-y-0.5 hover:bg-[#e1f5e7] warm:border-[#8BA879] warm:bg-[#C6D8B9] warm:text-[#3E3226] warm:shadow-[0_3px_0_#95B185] dark:border-[#3A5C44] dark:bg-[#223428] dark:text-[#A9DFBA]"
-                        : "border-0 bg-[#2f8f5b] text-white shadow-[0_4px_0_#206941,0_8px_18px_rgba(47,143,91,0.24)] hover:-translate-y-0.5 hover:bg-[#277b4d] warm:bg-[#3A7D56] warm:shadow-[0_4px_0_#26563B] dark:bg-[#358A5B] dark:shadow-[0_4px_0_#1F5A39]"
+                        ? "border border-[#b9e1c4] bg-[#eefaf1] text-[#1f623a] shadow-[0_3px_0_rgba(38,118,68,0.14)] hover:-translate-y-0.5 hover:bg-[#e1f5e7] warm:border-[#8BA879] warm:bg-[#C6D8B9] warm:text-[#3E3226] warm:shadow-[0_3px_0_#95B185] warm:hover:bg-[#B8CCA9] dark:border-[#3A5C44] dark:bg-[#223428] dark:text-[#A9DFBA] dark:hover:bg-[#2B4234]"
+                        : "border-0 bg-[#2f8f5b] text-white shadow-[0_4px_0_#206941,0_8px_18px_rgba(47,143,91,0.24)] hover:-translate-y-0.5 hover:bg-[#277b4d] warm:bg-[#3A7D56] warm:shadow-[0_4px_0_#26563B] warm:hover:bg-[#316B49] dark:bg-[#358A5B] dark:shadow-[0_4px_0_#1F5A39] dark:hover:bg-[#409E69]"
                     }`}
                     type="button"
                     disabled={savingFinish}
@@ -2816,7 +2830,7 @@ export default function ReaderPage({
                       setShowCompletionModal(false);
                       onOpenGarden();
                     }}
-                    className="inline-flex min-h-[clamp(36px,5.4vw,44px)] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#95c9a3] bg-[#eaf9ee] px-[clamp(14px,2.4vw,20px)] py-2 text-[clamp(11.5px,1.7vw,12px)] font-extrabold text-[#1f623a] shadow-[0_3px_0_rgba(38,118,68,0.16)] transition-[transform,background] hover:-translate-y-px hover:bg-[#daf3e1] active:translate-y-0 warm:border-[#8BA879] warm:bg-[#C6D8B9] warm:text-[#3E3226] warm:shadow-[0_3px_0_#95B185] dark:border-[#3A5C44] dark:bg-[#223428] dark:text-[#A9DFBA]"
+                    className="inline-flex min-h-[clamp(36px,5.4vw,44px)] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#95c9a3] bg-[#eaf9ee] px-[clamp(14px,2.4vw,20px)] py-2 text-[clamp(11.5px,1.7vw,12px)] font-extrabold text-[#1f623a] shadow-[0_3px_0_rgba(38,118,68,0.16)] transition-[transform,background] hover:-translate-y-px hover:bg-[#daf3e1] active:translate-y-0 warm:border-[#8BA879] warm:bg-[#C6D8B9] warm:text-[#3E3226] warm:shadow-[0_3px_0_#95B185] warm:hover:bg-[#B8CCA9] dark:border-[#3A5C44] dark:bg-[#223428] dark:text-[#A9DFBA] dark:hover:bg-[#2B4234]"
                   >
                     <SproutIcon className="size-4 shrink-0" />
                     <span>{text.visitYourGarden}</span>

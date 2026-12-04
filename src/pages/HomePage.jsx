@@ -862,7 +862,7 @@ export default function HomePage({
                         }
                       }}
                     >
-                      <div className="relative aspect-[2/3] w-[58px] shrink-0 overflow-hidden rounded-[10px] border border-[#e8dfc9] bg-[#f5efe0] shadow-sm dark:border-[#f5e5c8]/15 max-wide:w-[48px] max-compact:w-[44px] max-compact:rounded-[8px]">
+                      <div className="relative aspect-[4/3] w-[96px] shrink-0 overflow-hidden rounded-[11px] border border-[#e8dfc9] bg-[#f5efe0] shadow-sm dark:border-[#f5e5c8]/15 max-wide:w-[82px] max-compact:w-[72px] max-compact:rounded-[9px]">
                         {story.coverImage ? (
                           <img
                             className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
@@ -988,7 +988,7 @@ export default function HomePage({
                   <button
                     type="button"
                     onClick={() => promptInstall()}
-                    className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border-0 bg-[#2f8f5b] px-4 py-2 text-xs font-extrabold leading-none text-white shadow-[0_3px_0_#206941,0_6px_14px_rgba(32,105,65,0.22)] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#277b4d] active:translate-y-0.5 warm:bg-[#3A7D56] warm:shadow-[0_3px_0_#26563B] dark:bg-[#4B9B6C] dark:text-[#0F1B14]"
+                    className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border-0 bg-[#2f8f5b] px-4 py-2 text-xs font-extrabold leading-none text-white shadow-[0_3px_0_#206941,0_6px_14px_rgba(32,105,65,0.22)] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#277b4d] active:translate-y-0.5 warm:bg-[#3A7D56] warm:shadow-[0_3px_0_#26563B] warm:hover:bg-[#316B49] dark:bg-[#4B9B6C] dark:text-[#0F1B14] dark:hover:bg-[#5CAE7E]"
                   >
                     <CheckCircleIcon className="size-4 shrink-0" />
                     <span>{text.pwaInstallButton}</span>

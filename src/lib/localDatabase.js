@@ -22,6 +22,25 @@ function closeHandle(db) {
   }
 }
 
+export function resetLocalDatabaseHandle() {
+  closeHandle(globalThis[GLOBAL_DB_KEY])
+  globalThis[GLOBAL_DB_KEY] = undefined
+  databasePromise = undefined
+}
+
+function attachDatabaseLifecycle(database) {
+  globalThis[GLOBAL_DB_KEY] = database
+  const release = () => {
+    closeHandle(database)
+    if (globalThis[GLOBAL_DB_KEY] === database) {
+      globalThis[GLOBAL_DB_KEY] = undefined
+    }
+    databasePromise = undefined
+  }
+  database.onversionchange = release
+  database.onclose = release
+}
+
 function closePreviousHandle() {
   const existing = globalThis[GLOBAL_DB_KEY]
   if (existing && existing.version !== DATABASE_VERSION) {
@@ -38,9 +57,7 @@ function initUpgradeChannel() {
       const requestedVersion = Number(event.data?.requestedVersion) || 0
       const existing = globalThis[GLOBAL_DB_KEY]
       if (existing && requestedVersion > existing.version) {
-        closeHandle(existing)
-        globalThis[GLOBAL_DB_KEY] = undefined
-        databasePromise = undefined
+        resetLocalDatabaseHandle()
       }
     }
   } catch {
@@ -61,9 +78,7 @@ initUpgradeChannel()
 
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
-    closeHandle(globalThis[GLOBAL_DB_KEY])
-    globalThis[GLOBAL_DB_KEY] = undefined
-    databasePromise = undefined
+    resetLocalDatabaseHandle()
     try {
       upgradeChannel?.close()
     } catch {
@@ -78,14 +93,7 @@ function openCurrentVersionFallback() {
     const request = globalThis.indexedDB.open(DATABASE_NAME)
     request.onsuccess = () => {
       const database = request.result
-      globalThis[GLOBAL_DB_KEY] = database
-      database.onversionchange = () => {
-        closeHandle(database)
-        if (globalThis[GLOBAL_DB_KEY] === database) {
-          globalThis[GLOBAL_DB_KEY] = undefined
-        }
-        databasePromise = undefined
-      }
+      attachDatabaseLifecycle(database)
       resolve(database)
     }
     request.onerror = () => reject(request.error || new Error('Could not open local story storage.'))
@@ -142,14 +150,7 @@ export function openLocalDatabase() {
           return
         }
         settled = true
-        globalThis[GLOBAL_DB_KEY] = database
-        database.onversionchange = () => {
-          closeHandle(database)
-          if (globalThis[GLOBAL_DB_KEY] === database) {
-            globalThis[GLOBAL_DB_KEY] = undefined
-          }
-          databasePromise = undefined
-        }
+        attachDatabaseLifecycle(database)
         resolve(database)
       }
 
@@ -178,4 +179,26 @@ export function openLocalDatabase() {
   }
 
   return databasePromise
+}
+
+function isStaleHandleError(error) {
+  if (!error) return false
+  const name = String(error.name || '')
+  const message = String(error.message || '')
+  return (
+    name === 'InvalidStateError' ||
+    /connection is closing|database connection is closing|has been closed/i.test(message)
+  )
+}
+
+export async function runWithLocalDatabase(operation) {
+  try {
+    const database = await openLocalDatabase()
+    return await operation(database)
+  } catch (error) {
+    if (!isStaleHandleError(error)) throw error
+    resetLocalDatabaseHandle()
+    const freshDatabase = await openLocalDatabase()
+    return operation(freshDatabase)
+  }
 }

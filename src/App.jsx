@@ -353,6 +353,18 @@ export default function App() {
       }
     })
 
+    let authSyncTimer = null
+    const scheduleAuthSync = (nextUser) => {
+      if (authSyncTimer !== null) window.clearTimeout(authSyncTimer)
+      // Defer outside Supabase's onAuthStateChange callback so supabase.from() never waits on the auth lock.
+      authSyncTimer = window.setTimeout(() => {
+        authSyncTimer = null
+        if (active && nextUser) {
+          runCloudSync(nextUser)
+        }
+      }, 0)
+    }
+
     const unsubscribe = subscribeAuthChanges((session, event) => {
       if (!active) return
       const nextUser = session?.user || null
@@ -364,15 +376,19 @@ export default function App() {
         setAccountPromptMode(false)
         setAccountDialogMode('resetPassword')
         setAccountDialogOpen(true)
-        if (nextUser) runCloudSync(nextUser)
+        if (nextUser) scheduleAuthSync(nextUser)
         return
       }
       if (nextUser) {
         saveAccountPromptDismissed(true)
         setPendingFirstVisitAuthPrompt(false)
         setAccountPromptMode(false)
-        runCloudSync(nextUser)
+        scheduleAuthSync(nextUser)
       } else {
+        if (authSyncTimer !== null) {
+          window.clearTimeout(authSyncTimer)
+          authSyncTimer = null
+        }
         setChildProfiles([])
         setSyncStatus('idle')
       }
@@ -380,6 +396,7 @@ export default function App() {
 
     return () => {
       active = false
+      if (authSyncTimer !== null) window.clearTimeout(authSyncTimer)
       unsubscribe()
     }
   }, [runCloudSync])
@@ -936,11 +953,12 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const openAccountDialog = () => {
+  const openAccountDialog = (initialMode = null) => {
+    const nextMode = typeof initialMode === 'string' ? initialMode : null
     closeProfileMenu()
     closeSyncMenu()
     setAccountPromptMode(false)
-    setAccountDialogMode(null)
+    setAccountDialogMode(nextMode)
     setAccountDialogOpen(true)
   }
 
@@ -950,6 +968,26 @@ export default function App() {
     setAccountPromptMode(false)
     setAccountDialogMode('changePassword')
     setAccountDialogOpen(true)
+  }
+
+  const openOfflineBackupDialog = () => {
+    closeProfileMenu()
+    closeSyncMenu()
+    setAccountPromptMode(false)
+    setAccountDialogMode('backup')
+    setAccountDialogOpen(true)
+  }
+
+  const handleBackupRestored = async () => {
+    setProfileName(readProfileNickname())
+    setProfileAvatar(readProfileAvatar())
+    try {
+      const refreshedFavorites = await getAllFavorites()
+      setFavoriteEntries(refreshedFavorites)
+    } catch {
+      // Ignore favorite refresh errors after restore.
+    }
+    setAccountSwitchNonce((current) => current + 1)
   }
 
   const openSearchInLibrary = (queryText = '') => {
@@ -999,7 +1037,6 @@ export default function App() {
           section={section}
           isStoryOpen={Boolean(activeStoryId || selectedStory || pendingStory)}
           profileOpen={profileOpen}
-          syncMenuOpen={syncMenuOpen}
           profileName={profileName}
           profileAvatar={profileAvatar}
           language={language}
@@ -1012,21 +1049,11 @@ export default function App() {
           onSelectAvatar={handleSelectAvatar}
           onCloseProfile={closeProfileMenu}
           onToggleProfile={toggleProfileMenu}
-          onCloseSyncMenu={closeSyncMenu}
-          onToggleSyncMenu={toggleSyncMenu}
           onSearchInLibrary={openSearchInLibrary}
           onChooseStory={openStoryChoice}
           onOpenAccount={openAccountDialog}
-          onOpenChangePassword={openChangePasswordDialog}
           authUser={authUser}
           syncStatus={syncStatus}
-          childProfiles={childProfiles}
-          activeChildId={activeChildId}
-          onSyncNow={handleSyncNow}
-          onSwitchChild={handleSwitchChild}
-          onAddChild={handleAddChild}
-          onDeleteChild={handleDeleteChild}
-          onSignOut={handleSignOut}
           onNavigate={navigate}
         />
 
@@ -1136,11 +1163,20 @@ export default function App() {
         )}
         {accountDialogOpen && (
           <AccountDialog
-            key={`${accountDialogMode || 'default'}-${accountPromptMode ? 'welcome' : 'manual'}`}
+            key={`${accountDialogMode || 'default'}-${accountPromptMode ? 'welcome' : 'manual'}-${authUser?.id || 'guest'}`}
             text={text}
+            language={language}
             isFirstVisitPrompt={accountPromptMode}
             initialMode={accountDialogMode}
             authUser={authUser}
+            syncStatus={syncStatus}
+            childProfiles={childProfiles}
+            activeChildId={activeChildId}
+            onSyncNow={handleSyncNow}
+            onSwitchChild={handleSwitchChild}
+            onAddChild={handleAddChild}
+            onDeleteChild={handleDeleteChild}
+            onSignOut={handleSignOut}
             onClose={() => {
               setPendingFirstVisitAuthPrompt(false)
               setAccountDialogOpen(false)
@@ -1159,12 +1195,12 @@ export default function App() {
                 window.history.replaceState(null, '', '#/')
               }
             }}
+            onBackupRestored={handleBackupRestored}
             onAuthSuccess={(session) => {
               setPendingFirstVisitAuthPrompt(false)
               saveAccountPromptDismissed(true)
               if (session?.user) {
                 setAuthUser(session.user)
-                runCloudSync(session.user)
               }
             }}
           />
