@@ -7,6 +7,7 @@ import {
   ArrowRightIcon,
   BookOpenIcon,
   CheckCircleIcon,
+  FeatherPenIcon,
   HelpCircleIcon,
   SparklesIcon,
   SproutIcon,
@@ -18,6 +19,7 @@ import {
   getGardenRewardById,
   getLocalizedGardenText,
   pickRewardTapMessage,
+  pickWorldPropMessage,
 } from '../data/gardenCatalog.js'
 import { stories as builtInStories } from '../data/stories.js'
 import { getStoryChallenge } from '../data/storyChallenges/index.js'
@@ -25,8 +27,10 @@ import {
   clearPendingRewardAnimation,
   GARDEN_UPDATED_EVENT,
   getGardenState,
+  MAX_WRITTEN_STORY_GARDEN_CREDITS,
 } from '../lib/garden.js'
 import { getStoryTitle } from '../lib/storyContent.js'
+import { getAllUserStories } from '../lib/userStories.js'
 
 const BUILT_IN_STORY_MAP = new Map(builtInStories.map((story) => [story.id, story]))
 const TOTAL_BUILT_IN_STORIES = builtInStories.length
@@ -53,6 +57,7 @@ export default function GardenPage({
   onBack,
 }) {
   const [garden, setGarden] = useState(null)
+  const [userStoryTitles, setUserStoryTitles] = useState(() => new Map())
   const [status, setStatus] = useState('loading')
   const [previewCount, setPreviewCount] = useState(DEFAULT_TEST_PREVIEW_COUNT)
   const [selectedRewardId, setSelectedRewardId] = useState(
@@ -63,17 +68,32 @@ export default function GardenPage({
   const [gardenMessage, setGardenMessage] = useState('')
   const [tappedRewardId, setTappedRewardId] = useState(null)
   const [tapBurstNonce, setTapBurstNonce] = useState(0)
+  const [tappedProp, setTappedProp] = useState(null)
+  const [playEffect, setPlayEffect] = useState(null)
   const [newlyArrivedRewardId, setNewlyArrivedRewardId] = useState(null)
   const [skySparkle, setSkySparkle] = useState(false)
   const [soilSparkle, setSoilSparkle] = useState(false)
   const tapCountsRef = useRef({})
+  const propTapCountsRef = useRef({})
   const tapTimerRef = useRef(null)
+  const propTimerRef = useRef(null)
+  const playTimerRef = useRef(null)
   const skyTimerRef = useRef(null)
   const soilTimerRef = useRef(null)
 
   const loadGarden = useCallback(async ({ syncHistory = false } = {}) => {
     try {
-      const nextGarden = await getGardenState({ syncFromLocalHistory: syncHistory })
+      const [nextGarden, savedUserStories] = await Promise.all([
+        getGardenState({ syncFromLocalHistory: syncHistory }),
+        getAllUserStories().catch(() => []),
+      ])
+      const titleMap = new Map()
+      for (const story of savedUserStories) {
+        if (story?.id && typeof story.title === 'string' && story.title.trim()) {
+          titleMap.set(story.id, story.title.trim())
+        }
+      }
+      setUserStoryTitles(titleMap)
       setGarden(nextGarden)
       setStatus('ready')
       return nextGarden
@@ -137,14 +157,21 @@ export default function GardenPage({
       .map((item) => {
         const reward = getGardenRewardById(item.rewardId)
         if (!reward) return null
+        const builtInStory = item.storyId ? BUILT_IN_STORY_MAP.get(item.storyId) || null : null
+        const resolvedTitle = builtInStory
+          ? getStoryTitle(builtInStory, language)
+          : item.storyTitle ||
+            (item.storyId ? userStoryTitles.get(item.storyId) || '' : '') ||
+            (item.activityType === 'write' ? text.writtenByYou : '')
         return {
           ...item,
           reward,
-          story: item.storyId ? BUILT_IN_STORY_MAP.get(item.storyId) || null : null,
+          story: builtInStory,
+          displayStoryTitle: resolvedTitle,
         }
       })
       .filter(Boolean)
-  }, [garden])
+  }, [garden, language, text.writtenByYou, userStoryTitles])
 
   const unlockedEntries = useMemo(() => {
     if (isPreviewMode) {
@@ -190,6 +217,8 @@ export default function GardenPage({
   useEffect(() => {
     return () => {
       if (tapTimerRef.current) window.clearTimeout(tapTimerRef.current)
+      if (propTimerRef.current) window.clearTimeout(propTimerRef.current)
+      if (playTimerRef.current) window.clearTimeout(playTimerRef.current)
       if (skyTimerRef.current) window.clearTimeout(skyTimerRef.current)
       if (soilTimerRef.current) window.clearTimeout(soilTimerRef.current)
     }
@@ -197,6 +226,7 @@ export default function GardenPage({
 
   const completedReadsCount = garden?.completedStoryReads?.length || 0
   const completedQuizzesCount = garden?.completedStoryQuizzes?.length || 0
+  const completedWritesCount = garden?.completedStoryWrites?.length || 0
   const allGardenStagesUnlocked = realUnlockedEntries.length >= GARDEN_REWARD_PROGRESSION.length
 
   const selectedEntry = useMemo(() => {
@@ -267,6 +297,81 @@ export default function GardenPage({
     setSkySparkle(true)
     if (skyTimerRef.current) window.clearTimeout(skyTimerRef.current)
     skyTimerRef.current = window.setTimeout(() => setSkySparkle(false), 900)
+  }
+
+  const handleTapWorldProp = (prop) => {
+    const nextTapCount = (propTapCountsRef.current[prop.id] || 0) + 1
+    propTapCountsRef.current[prop.id] = nextTapCount
+
+    setNewlyArrivedRewardId(null)
+    setGardenMessage(pickWorldPropMessage(prop, language, nextTapCount - 1))
+    setTappedProp({ id: prop.id, nonce: Date.now() + nextTapCount })
+
+    if (propTimerRef.current) window.clearTimeout(propTimerRef.current)
+    propTimerRef.current = window.setTimeout(() => setTappedProp(null), 1150)
+  }
+
+  const handleGardenPlayAction = (actionType) => {
+    const nonce = Date.now() + Math.floor(Math.random() * 1000)
+    setPlayEffect({ type: actionType, nonce })
+    if (playTimerRef.current) window.clearTimeout(playTimerRef.current)
+    playTimerRef.current = window.setTimeout(() => setPlayEffect(null), 1350)
+
+    const rustleTargetId =
+      selectedEntry?.rewardId ||
+      unlockedEntries[unlockedEntries.length - 1]?.rewardId ||
+      null
+
+    if (actionType === 'water') {
+      if (activeCompletedCount >= 1) {
+        setTappedProp({ id: 'watering-can', nonce })
+        if (propTimerRef.current) window.clearTimeout(propTimerRef.current)
+        propTimerRef.current = window.setTimeout(() => setTappedProp(null), 1150)
+      } else {
+        setSoilSparkle(true)
+        if (soilTimerRef.current) window.clearTimeout(soilTimerRef.current)
+        soilTimerRef.current = window.setTimeout(() => setSoilSparkle(false), 800)
+      }
+      if (rustleTargetId) {
+        setTappedRewardId(rustleTargetId)
+        setTapBurstNonce((n) => n + 1)
+        if (tapTimerRef.current) window.clearTimeout(tapTimerRef.current)
+        tapTimerRef.current = window.setTimeout(() => setTappedRewardId(null), 1250)
+      }
+      setGardenMessage(
+        activeCompletedCount === 0
+          ? text.gardenPlayWaterEmptyMessage
+          : text.gardenPlayWaterMessage,
+      )
+      return
+    }
+
+    if (actionType === 'song') {
+      if (activeCompletedCount >= 5) {
+        setTappedProp({ id: 'birdhouse', nonce })
+        if (propTimerRef.current) window.clearTimeout(propTimerRef.current)
+        propTimerRef.current = window.setTimeout(() => setTappedProp(null), 1150)
+      }
+      setGardenMessage(text.gardenPlaySongMessage)
+      return
+    }
+
+    // Magic Sparkles
+    setSkySparkle(true)
+    if (skyTimerRef.current) window.clearTimeout(skyTimerRef.current)
+    skyTimerRef.current = window.setTimeout(() => setSkySparkle(false), 1000)
+    if (activeCompletedCount >= 9) {
+      setTappedProp({ id: 'lantern-both', nonce })
+      if (propTimerRef.current) window.clearTimeout(propTimerRef.current)
+      propTimerRef.current = window.setTimeout(() => setTappedProp(null), 1150)
+    }
+    if (rustleTargetId) {
+      setTappedRewardId(rustleTargetId)
+      setTapBurstNonce((n) => n + 1)
+      if (tapTimerRef.current) window.clearTimeout(tapTimerRef.current)
+      tapTimerRef.current = window.setTimeout(() => setTappedRewardId(null), 1300)
+    }
+    setGardenMessage(text.gardenPlaySparkleMessage)
   }
 
   if (status === 'loading') {
@@ -390,10 +495,13 @@ export default function GardenPage({
             selectedRewardId={selectedRewardId}
             tappedRewardId={tappedRewardId}
             tapBurstNonce={tapBurstNonce}
+            tappedProp={tappedProp}
+            playEffect={playEffect}
             newlyArrivedRewardId={newlyArrivedRewardId}
             skySparkle={skySparkle}
             soilSparkle={soilSparkle}
             onTapReward={handleTapReward}
+            onTapWorldProp={handleTapWorldProp}
             onTapEmptySoil={handleTapEmptySoil}
             onTapSky={handleTapSky}
             language={language}
@@ -412,6 +520,44 @@ export default function GardenPage({
             className="pointer-events-none absolute inset-0 shadow-[inset_0_0_28px_rgba(24,52,32,0.12)] dark:shadow-[inset_0_0_34px_rgba(0,0,0,0.34)]"
             aria-hidden="true"
           />
+        </div>
+
+        {/* Kid-Friendly One-Tap Garden Play Bar (Water Plants · Bird Song · Magic Sparkles) */}
+        <div
+          className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#d8ecdd] bg-[#f4fbf6] px-[clamp(12px,2.4vw,22px)] py-2.5 warm:border-[#D4BA87] warm:bg-[#EFE2C6] dark:border-[#2C3E31] dark:bg-[#19201B]"
+          role="group"
+          aria-label={text.gardenPlayLabel}
+        >
+          <span className="hidden text-[11px] font-extrabold tracking-wide text-[#2d6945] uppercase tablet:inline-flex tablet:items-center tablet:gap-1.5 warm:text-[#6B5028] dark:text-[#A9DFBA]">
+            <SparklesIcon className="size-3.5 shrink-0" />
+            <span>{text.gardenPlayLabel}</span>
+          </span>
+          <div className="grid w-full grid-cols-3 gap-2 tablet:flex tablet:w-auto tablet:items-center tablet:gap-2.5">
+            <button
+              type="button"
+              onClick={() => handleGardenPlayAction('water')}
+              className="inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#9fd0f2] bg-[#e6f5ff] px-3 py-1.5 text-[clamp(11px,1.6vw,13px)] font-extrabold text-[#165785] shadow-[0_3px_0_#a9d4f2] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#d8efff] active:translate-y-0.5 active:shadow-none warm:border-[#9AB8C9] warm:bg-[#E4F0F7] warm:text-[#234C69] warm:shadow-[0_3px_0_#A6C0CF] dark:border-[#345978] dark:bg-[#1D3142] dark:text-[#9FD8FF] dark:shadow-[0_3px_0_#132230] dark:hover:bg-[#243D52] max-compact:flex-col max-compact:gap-0.5 max-compact:rounded-2xl max-compact:px-2 max-compact:py-2 max-compact:leading-tight"
+            >
+              <span className="text-base leading-none" aria-hidden="true">💧</span>
+              <span>{text.gardenPlayWater}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleGardenPlayAction('song')}
+              className="inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#f2c48a] bg-[#fff3e2] px-3 py-1.5 text-[clamp(11px,1.6vw,13px)] font-extrabold text-[#8f4a14] shadow-[0_3px_0_#ebbd82] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#ffe8c7] active:translate-y-0.5 active:shadow-none warm:border-[#C9A86B] warm:bg-[#F7E8C6] warm:text-[#5B3E16] warm:shadow-[0_3px_0_#B89656] dark:border-[#694E2A] dark:bg-[#332719] dark:text-[#FFD48A] dark:shadow-[0_3px_0_#21180E] dark:hover:bg-[#3F301F] max-compact:flex-col max-compact:gap-0.5 max-compact:rounded-2xl max-compact:px-2 max-compact:py-2 max-compact:leading-tight"
+            >
+              <span className="text-base leading-none" aria-hidden="true">🎵</span>
+              <span>{text.gardenPlaySong}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleGardenPlayAction('sparkle')}
+              className="inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#ceb3f5] bg-[#f4ecff] px-3 py-1.5 text-[clamp(11px,1.6vw,13px)] font-extrabold text-[#572f94] shadow-[0_3px_0_#c6a7f0] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#eadbff] active:translate-y-0.5 active:shadow-none warm:border-[#B59A74] warm:bg-[#EFE3D2] warm:text-[#553D20] warm:shadow-[0_3px_0_#A68960] dark:border-[#533F75] dark:bg-[#292038] dark:text-[#DFC7FF] dark:shadow-[0_3px_0_#1A1424] dark:hover:bg-[#342947] max-compact:flex-col max-compact:gap-0.5 max-compact:rounded-2xl max-compact:px-2 max-compact:py-2 max-compact:leading-tight"
+            >
+              <span className="text-base leading-none" aria-hidden="true">✨</span>
+              <span>{text.gardenPlaySparkle}</span>
+            </button>
+          </div>
         </div>
 
         {/* Seamless Integrated Pip Companion & Plant Curiosity Footer */}
@@ -458,14 +604,16 @@ export default function GardenPage({
                   <strong className="font-story text-[clamp(13.5px,1.9vw,16.5px)] font-extrabold text-ink my:leading-[1.45]">
                     {getLocalizedGardenText(selectedEntry.reward.name, language)}
                   </strong>
-                  {selectedEntry.story && (
+                  {selectedEntry.displayStoryTitle && (
                     <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#496d57] warm:text-[#6B5A45] dark:text-[#B9AEA0]">
                       <CheckCircleIcon className="size-3.5 shrink-0 text-[#2f8f5b] dark:text-[#78c994]" />
                       <span>
                         {(selectedEntry.activityType === 'quiz'
                           ? text.gardenEarnedFromQuiz
-                          : text.gardenEarnedFromRead
-                        ).replace('{story}', getStoryTitle(selectedEntry.story, language))}
+                          : selectedEntry.activityType === 'write'
+                            ? text.gardenEarnedFromWrite
+                            : text.gardenEarnedFromRead
+                        ).replace('{story}', selectedEntry.displayStoryTitle)}
                       </span>
                     </span>
                   )}
@@ -507,6 +655,14 @@ export default function GardenPage({
                   .replace('{total}', String(TOTAL_STORY_QUIZZES))}
               </span>
             </span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#fff1dc] px-[clamp(8px,1.4vw,10px)] py-0.5 text-[clamp(10px,1.3vw,11px)] font-extrabold text-[#9b5b19] warm:bg-[#E2C29B] warm:text-[#3E3226] dark:bg-[#3A2720] dark:text-[#F3B89E]">
+              <FeatherPenIcon className="size-3 shrink-0" />
+              <span>
+                {text.gardenWritesProgressPill
+                  .replace('{count}', String(completedWritesCount))
+                  .replace('{total}', String(MAX_WRITTEN_STORY_GARDEN_CREDITS))}
+              </span>
+            </span>
           </div>
           <h2 className="mt-1.5 mb-0.5 font-story text-[clamp(15.5px,2.2vw,20px)] font-extrabold text-ink my:leading-[1.5]">
             {allGardenStagesUnlocked ? text.gardenAllAvailableDoneTitle : text.gardenOpenChoiceTitle}
@@ -516,11 +672,11 @@ export default function GardenPage({
           </p>
         </div>
 
-        <div className="grid shrink-0 grid-cols-2 gap-2.5 tablet:flex tablet:items-center max-[350px]:grid-cols-1">
+        <div className="grid shrink-0 grid-cols-2 gap-2.5 tablet:flex tablet:flex-wrap tablet:items-center max-[350px]:grid-cols-1">
           <button
             type="button"
             onClick={() => onNavigate?.('library')}
-            className="inline-flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border-0 bg-[#2f8f5b] px-[clamp(12px,2.2vw,20px)] py-2 text-center text-[clamp(11.5px,1.6vw,12.5px)] leading-tight font-extrabold text-white shadow-[0_3px_0_#206941,0_8px_18px_rgba(47,143,91,0.22)] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#277b4d] active:translate-y-0.5 tablet:w-auto tablet:whitespace-nowrap warm:bg-[#3A7D56] warm:shadow-[0_3px_0_#26563B] dark:bg-[#4B9B6C] dark:text-[#0F1B14] dark:shadow-[0_3px_0_#2A6141]"
+            className="inline-flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border-0 bg-[#2f8f5b] px-[clamp(12px,2vw,18px)] py-2 text-center text-[clamp(11.5px,1.6vw,12.5px)] leading-tight font-extrabold text-white shadow-[0_3px_0_#206941,0_8px_18px_rgba(47,143,91,0.22)] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#277b4d] active:translate-y-0.5 tablet:w-auto tablet:whitespace-nowrap warm:bg-[#3A7D56] warm:shadow-[0_3px_0_#26563B] dark:bg-[#4B9B6C] dark:text-[#0F1B14] dark:shadow-[0_3px_0_#2A6141]"
           >
             <BookOpenIcon className="size-4 shrink-0" />
             <span>{text.browseLibrary}</span>
@@ -529,10 +685,19 @@ export default function GardenPage({
           <button
             type="button"
             onClick={() => onNavigate?.('quiz')}
-            className="inline-flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border-0 bg-[#315fce] px-[clamp(12px,2.2vw,20px)] py-2 text-center text-[clamp(11.5px,1.6vw,12.5px)] leading-tight font-extrabold text-white shadow-[0_3px_0_#224499,0_8px_18px_rgba(49,95,206,0.22)] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#264eaf] active:translate-y-0.5 tablet:w-auto tablet:whitespace-nowrap warm:bg-[#DBC282] warm:text-[#3E3226] warm:shadow-[0_3px_0_#B3934E] dark:bg-[#EAB952] dark:text-[#1D1710] dark:shadow-[0_3px_0_#A87B22]"
+            className="inline-flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border-0 bg-[#315fce] px-[clamp(12px,2vw,18px)] py-2 text-center text-[clamp(11.5px,1.6vw,12.5px)] leading-tight font-extrabold text-white shadow-[0_3px_0_#224499,0_8px_18px_rgba(49,95,206,0.22)] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#264eaf] active:translate-y-0.5 tablet:w-auto tablet:whitespace-nowrap warm:bg-[#DBC282] warm:text-[#3E3226] warm:shadow-[0_3px_0_#B3934E] dark:bg-[#EAB952] dark:text-[#1D1710] dark:shadow-[0_3px_0_#A87B22]"
           >
             <HelpCircleIcon className="size-4 shrink-0" />
             <span>{text.gardenTakeQuizCta}</span>
+            <ArrowRightIcon className="size-3.5 shrink-0" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate?.('my-stories')}
+            className="col-span-2 inline-flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border-0 bg-[#c9762e] px-[clamp(12px,2vw,18px)] py-2 text-center text-[clamp(11.5px,1.6vw,12.5px)] leading-tight font-extrabold text-white shadow-[0_3px_0_#965219,0_8px_18px_rgba(201,118,46,0.22)] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#b56622] active:translate-y-0.5 tablet:col-span-1 tablet:w-auto tablet:whitespace-nowrap max-[350px]:col-span-1 warm:bg-[#C28D64] warm:text-[#FAF1DE] warm:shadow-[0_3px_0_#8E603D] dark:bg-[#D98258] dark:text-[#1D1510] dark:shadow-[0_3px_0_#9A5232]"
+          >
+            <FeatherPenIcon className="size-4 shrink-0" />
+            <span>{text.gardenWriteStoryCta}</span>
             <ArrowRightIcon className="size-3.5 shrink-0" />
           </button>
         </div>
@@ -578,7 +743,7 @@ export default function GardenPage({
             const unlockedItem = unlockedMap.get(reward.id) || null
             const isUnlocked = Boolean(unlockedItem)
             const isSelected = selectedRewardId === reward.id
-            const story = unlockedItem?.story || null
+            const displayStoryTitle = unlockedItem?.displayStoryTitle || ''
 
             if (isUnlocked) {
               return (
@@ -608,14 +773,16 @@ export default function GardenPage({
                   <strong className="font-story text-[clamp(11.5px,1.6vw,12.5px)] font-extrabold text-ink my:leading-[1.45]">
                     {getLocalizedGardenText(reward.name, language)}
                   </strong>
-                  {story && (
+                  {displayStoryTitle && (
                     <span className="mt-0.5 inline-flex max-w-full items-center gap-1 text-[clamp(9.5px,1.3vw,10.5px)] font-semibold text-muted">
                       {unlockedItem.activityType === 'quiz' ? (
                         <HelpCircleIcon className="size-3 shrink-0 text-[#4c34a6] warm:text-[#6B5028] dark:text-[#EAB952]" />
+                      ) : unlockedItem.activityType === 'write' ? (
+                        <FeatherPenIcon className="size-3 shrink-0 text-[#9b5b19] warm:text-[#8E603D] dark:text-[#F3B89E]" />
                       ) : (
                         <BookOpenIcon className="size-3 shrink-0 text-[#2f8f5b] warm:text-[#4F6F45] dark:text-[#86d29f]" />
                       )}
-                      <span className="truncate">{getStoryTitle(story, language)}</span>
+                      <span className="truncate">{displayStoryTitle}</span>
                     </span>
                   )}
                 </button>

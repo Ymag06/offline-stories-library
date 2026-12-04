@@ -109,7 +109,7 @@ Requirements:
 - Provide basic reading controls.
 - Allow users to navigate between pages.
 - Let readers switch between page-by-page and continuous-scroll layouts.
-- Show a compact collapsible in-reader control menu, opened by one small round settings icon anchored to the book's right edge in page and scroll layouts, with language, text size, theme, and layout choices in every reading mode. In page layout, keep previous/next arrows on the book's left and right edges, keep the page count below the book, and add a numeric page jump there. In scroll layout, keep compact page navigation below the reading surface without the numeric jump.
+- Show a compact collapsible in-reader control menu, opened by one small round settings icon anchored to the book's right edge in page and scroll layouts, with text size, reading font, and (in Read mode) page/scroll layout choices; keep language and theme switching in the Profile menu (story language follows the global app language). In page layout, keep previous/next arrows on the book's left and right edges, keep the page count below the book, and add a numeric page jump there. In scroll layout, keep compact page navigation below the reading surface without the numeric jump.
 - In continuous-scroll mode, show the story in one connected reading surface, not separate page cards. Preserve internal page landmarks for progress tracking.
 - Remember the last reading position.
 - Allow users to resume reading.

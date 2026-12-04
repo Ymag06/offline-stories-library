@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimalAvatar, DEFAULT_AVATAR_ID } from './AnimalAvatars.jsx'
 import { SearchResultsDropdown, useStorySearch } from './HeaderSearch.jsx'
 import ProfileMenu from './ProfileMenu.jsx'
+import SyncMenu from './SyncMenu.jsx'
 import {
   BookmarkIcon,
   BookOpenIcon,
@@ -30,6 +31,7 @@ export default function Header({
   isStoryOpen,
   offlineStatus,
   profileOpen,
+  syncMenuOpen = false,
   profileName = '',
   profileAvatar = DEFAULT_AVATAR_ID,
   language,
@@ -42,6 +44,8 @@ export default function Header({
   onSelectAvatar,
   onCloseProfile,
   onToggleProfile,
+  onCloseSyncMenu,
+  onToggleSyncMenu,
   onSearchInLibrary,
   onChooseStory,
   onOpenAccount,
@@ -57,6 +61,8 @@ export default function Header({
 }) {
   const profileControlRef = useRef(null)
   const profileButtonRef = useRef(null)
+  const syncControlRef = useRef(null)
+  const syncButtonRef = useRef(null)
   const desktopSearchRef = useRef(null)
   const compactSearchRef = useRef(null)
   const compactSearchToggleRef = useRef(null)
@@ -79,6 +85,8 @@ export default function Header({
   const [desktopSearchOpen, setDesktopSearchOpen] = useState(false)
   const [compactSearchOpen, setCompactSearchOpen] = useState(false)
   const trimmedName = profileName.trim()
+  const displayAvatar = authUser ? profileAvatar : DEFAULT_AVATAR_ID
+  const displayName = authUser ? (trimmedName || text.profileShort) : text.profileGuestName
   const isBurmese = language === 'my'
   const desktopSearchVisibilityClass = isBurmese ? 'hidden min-[1400px]:block' : 'hidden min-[1260px]:block'
   const compactSearchVisibilityClass = isBurmese ? 'min-[1400px]:hidden' : 'min-[1260px]:hidden'
@@ -176,6 +184,24 @@ export default function Header({
     }
   }, [onCloseProfile, profileOpen])
 
+  useEffect(() => {
+    if (!syncMenuOpen) return undefined
+    const closeOnOutsidePress = (event) => {
+      if (!syncControlRef.current?.contains(event.target)) onCloseSyncMenu?.()
+    }
+    const closeOnEscape = (event) => {
+      if (event.key !== 'Escape') return
+      onCloseSyncMenu?.()
+      syncButtonRef.current?.focus()
+    }
+    document.addEventListener('pointerdown', closeOnOutsidePress)
+    document.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.removeEventListener('pointerdown', closeOnOutsidePress)
+      document.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [onCloseSyncMenu, syncMenuOpen])
+
   return (
     <header
       className="sticky top-0 z-40 w-full border-b border-[#dde8f5] bg-white/95 shadow-[0_4px_16px_rgba(24,52,92,0.06)] backdrop-blur-md transition-colors duration-500 ease-in-out warm:border-[#C6A76E] warm:bg-[#F2E6CE]/95 warm:shadow-[0_4px_14px_rgba(115,98,78,0.12)] dark:border-[#f5e5c8]/12 dark:bg-[#151311]/95 dark:shadow-[0_6px_18px_rgba(0,0,0,0.42)]"
@@ -241,6 +267,7 @@ export default function Header({
                 value={searchQuery}
                 onFocus={() => {
                   onCloseProfile()
+                  onCloseSyncMenu?.()
                   setDesktopSearchOpen(true)
                 }}
                 onChange={(event) => {
@@ -283,6 +310,7 @@ export default function Header({
             type="button"
             onClick={() => {
               onCloseProfile()
+              onCloseSyncMenu?.()
               setCompactSearchOpen((open) => !open)
             }}
             aria-label={text.openSearch}
@@ -302,46 +330,79 @@ export default function Header({
           </button>
 
           {authUser ? (
-            <button
-              type="button"
-              onClick={() => {
-                closeSearch()
-                onToggleProfile()
-              }}
-              className="inline-flex min-h-[clamp(32px,5vw,40px)] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-[#c5e2cf] bg-[#ecf8f0] px-[clamp(8px,1.6vw,12px)] py-1 text-[clamp(10.5px,1.6vw,12px)] font-extrabold leading-none text-[#1e663f] transition-[transform,background,border-color] duration-150 hover:-translate-y-px hover:bg-[#dff3e6] active:translate-y-px focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus my:leading-[1.45] warm:border-[#95B185] warm:bg-[#D4E4C8] warm:text-[#3E3226] warm:hover:bg-[#C6D8B9] dark:border-[#3A5C44] dark:bg-[#223428] dark:text-[#A9DFBA] dark:hover:bg-[#2A4031]"
-              title={
-                syncStatus === 'offline'
-                  ? text.cloudSyncOffline
-                  : syncStatus === 'error'
-                    ? text.cloudSyncError
-                    : authUser.email || text.cloudSyncTitle
-              }
-            >
-              <span
-                className={`size-2 shrink-0 rounded-full ${
-                  syncStatus === 'syncing'
-                    ? 'animate-pulse bg-[#e69a1d] dark:bg-[#EAB952]'
-                    : syncStatus === 'offline' || syncStatus === 'error'
-                      ? 'bg-[#c96e4b] dark:bg-[#e58d74]'
-                      : 'bg-[#2a9d5c] dark:bg-[#6FA684]'
+            <div className="relative z-20 shrink-0" ref={syncControlRef}>
+              <button
+                ref={syncButtonRef}
+                type="button"
+                onClick={() => {
+                  closeSearch()
+                  onCloseProfile()
+                  onToggleSyncMenu?.()
+                }}
+                aria-label={syncMenuOpen ? text.closeSyncMenu : text.openSyncMenu}
+                aria-expanded={syncMenuOpen}
+                aria-controls="navigation-sync-menu"
+                className={`inline-flex min-h-[clamp(32px,5vw,40px)] shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-[clamp(8px,1.6vw,12px)] py-1 text-[clamp(10.5px,1.6vw,12px)] font-extrabold leading-none transition-[transform,background,border-color,box-shadow] duration-150 hover:-translate-y-px active:translate-y-px focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus my:leading-[1.45] ${
+                  syncMenuOpen
+                    ? 'border-[#2a9d5c] bg-[#d6f2e0] text-[#174f30] shadow-[0_3px_0_rgba(42,157,92,0.28)] warm:border-[#7B996B] warm:bg-[#C6D8B9] warm:text-[#2B2623] warm:shadow-[0_3px_0_#95B185] dark:border-[#6FA684] dark:bg-[#2B4333] dark:text-[#D5F4DF] dark:shadow-[0_3px_0_rgba(0,0,0,0.45)]'
+                    : 'border-[#c5e2cf] bg-[#ecf8f0] text-[#1e663f] hover:bg-[#dff3e6] warm:border-[#95B185] warm:bg-[#D4E4C8] warm:text-[#3E3226] warm:hover:bg-[#C6D8B9] dark:border-[#3A5C44] dark:bg-[#223428] dark:text-[#A9DFBA] dark:hover:bg-[#2A4031]'
                 }`}
-                aria-hidden="true"
-              />
-              <span className="max-compact:hidden">
-                {syncStatus === 'syncing'
-                  ? text.cloudSyncSyncing
-                  : syncStatus === 'offline'
-                    ? (text.cloudSyncOfflineShort || text.cloudSyncOffline)
+                title={
+                  syncStatus === 'offline'
+                    ? text.cloudSyncOffline
                     : syncStatus === 'error'
-                      ? (text.cloudSyncErrorShort || text.cloudSyncError)
-                      : text.cloudSyncSynced}
-              </span>
-            </button>
+                      ? text.cloudSyncError
+                      : authUser.email || text.cloudSyncTitle
+                }
+              >
+                <span
+                  className={`size-2 shrink-0 rounded-full ${
+                    syncStatus === 'syncing'
+                      ? 'animate-pulse bg-[#e69a1d] dark:bg-[#EAB952]'
+                      : syncStatus === 'offline' || syncStatus === 'error'
+                        ? 'bg-[#c96e4b] dark:bg-[#e58d74]'
+                        : 'bg-[#2a9d5c] dark:bg-[#6FA684]'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span className="max-compact:hidden">
+                  {syncStatus === 'syncing'
+                    ? text.cloudSyncSyncing
+                    : syncStatus === 'offline'
+                      ? (text.cloudSyncOfflineShort || text.cloudSyncOffline)
+                      : syncStatus === 'error'
+                        ? (text.cloudSyncErrorShort || text.cloudSyncError)
+                        : text.cloudSyncSynced}
+                </span>
+                <ChevronDownIcon className={`size-3 shrink-0 transition-transform duration-150 max-compact:hidden ${syncMenuOpen ? 'rotate-180' : ''}`} />
+              </button>
+
+              {syncMenuOpen && (
+                <div id="navigation-sync-menu">
+                  <SyncMenu
+                    text={text}
+                    language={language}
+                    authUser={authUser}
+                    syncStatus={syncStatus}
+                    childProfiles={childProfiles}
+                    activeChildId={activeChildId}
+                    onOpenAccount={onOpenAccount}
+                    onSyncNow={onSyncNow}
+                    onSwitchChild={onSwitchChild}
+                    onAddChild={onAddChild}
+                    onSignOut={onSignOut}
+                    onClose={onCloseSyncMenu}
+                  />
+                </div>
+              )}
+            </div>
           ) : typeof onOpenAccount === 'function' ? (
             <button
               type="button"
               onClick={() => {
                 closeSearch()
+                onCloseProfile()
+                onCloseSyncMenu?.()
                 onOpenAccount()
               }}
               className="inline-flex min-h-[clamp(32px,5vw,40px)] shrink-0 cursor-pointer items-center gap-[clamp(4px,0.9vw,6px)] whitespace-nowrap rounded-full border border-[#cfe0fa] bg-[#eef4ff] px-[clamp(8px,1.8vw,14px)] py-1 text-[clamp(10.5px,1.6vw,13px)] font-extrabold leading-none text-[#244ba6] shadow-[0_2px_0_rgba(49,95,206,0.12)] transition-[transform,background,border-color,color] duration-150 hover:-translate-y-px hover:border-[#315fce]/55 hover:bg-[#e1ecff] active:translate-y-px active:shadow-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus my:px-[clamp(8px,1.6vw,12px)] my:text-[clamp(10.5px,1.5vw,12px)] my:leading-[1.45] warm:border-[#B3934E] warm:bg-[#DBC282] warm:text-[#3E3226] warm:shadow-[0_2px_0_#B3934E] warm:hover:bg-[#D1B46D] dark:border-[#EAB952]/45 dark:bg-[#332A1B] dark:text-[#F6D78F] dark:shadow-[0_2px_0_rgba(0,0,0,0.35)] dark:hover:border-[#EAB952] dark:hover:bg-[#3E321F]"
@@ -358,6 +419,7 @@ export default function Header({
               type="button"
               onClick={() => {
                 closeSearch()
+                onCloseSyncMenu?.()
                 onToggleProfile()
               }}
               aria-label={profileOpen ? text.closeProfile : text.openProfile}
@@ -368,11 +430,11 @@ export default function Header({
                 className="grid size-[clamp(30px,2.8vw,36px)] shrink-0 place-items-center overflow-hidden rounded-full ring-2 ring-white/80 dark:ring-[#1D1710]/60 max-tablet:size-full max-tablet:ring-0"
                 aria-hidden="true"
               >
-                <AnimalAvatar avatarId={profileAvatar} className="size-full" />
+                <AnimalAvatar avatarId={displayAvatar} className="size-full" />
               </span>
               <span className="flex min-w-0 flex-col items-start justify-center gap-0.5 text-left max-tablet:hidden">
                 <span className="max-w-[clamp(64px,7vw,92px)] truncate text-[clamp(11.5px,1.05vw,13px)] font-extrabold leading-none my:leading-[1.35]">
-                  {trimmedName || text.profileShort}
+                  {displayName}
                 </span>
                 {!gardenUnavailable && (
                   <span
@@ -405,19 +467,11 @@ export default function Header({
                   onSaveNickname={onSaveNickname}
                   onSelectAvatar={onSelectAvatar}
                   authUser={authUser}
-                  syncStatus={syncStatus}
-                  childProfiles={childProfiles}
-                  activeChildId={activeChildId}
                   onOpenAccount={onOpenAccount}
-                  onSyncNow={onSyncNow}
-                  onSwitchChild={onSwitchChild}
-                  onAddChild={onAddChild}
-                  onSignOut={onSignOut}
                   onOpenGarden={() => {
                     onCloseProfile()
                     onNavigate('garden')
                   }}
-                  onOpenAbout={() => onNavigate('about')}
                   onClose={onCloseProfile}
                 />
               </div>

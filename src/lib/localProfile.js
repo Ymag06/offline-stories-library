@@ -1,6 +1,7 @@
 import { DEFAULT_AVATAR_ID, normalizeAvatarId } from '../components/AnimalAvatars.jsx'
 
 const PROFILE_ID_KEY = 'story-library-profile-id'
+const CLOUD_OWNER_ID_KEY = 'story-library-cloud-owner-id'
 const NICKNAME_KEY = 'story-library-profile-nickname'
 const AVATAR_KEY = 'story-library-profile-avatar'
 const ACCOUNT_PROMPT_DISMISSED_KEY = 'story-library-account-prompt-dismissed'
@@ -47,6 +48,28 @@ export function saveLocalProfileId(profileId) {
   if (!profileId || !UUID_PATTERN.test(profileId)) return false
   try {
     window.localStorage.setItem(PROFILE_ID_KEY, profileId)
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function readCloudOwnerId() {
+  try {
+    const saved = window.localStorage.getItem(CLOUD_OWNER_ID_KEY)
+    return saved && UUID_PATTERN.test(saved) ? saved : ''
+  } catch {
+    return ''
+  }
+}
+
+export function saveCloudOwnerId(parentId) {
+  try {
+    if (parentId && UUID_PATTERN.test(parentId)) {
+      window.localStorage.setItem(CLOUD_OWNER_ID_KEY, parentId)
+    } else {
+      window.localStorage.removeItem(CLOUD_OWNER_ID_KEY)
+    }
     return true
   } catch {
     return false

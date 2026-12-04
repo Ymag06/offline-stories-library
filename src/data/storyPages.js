@@ -13,6 +13,13 @@ import goldenRabbitTigerBurmese from "./storySources/golden-rabbit-and-golden-ti
 import suvannaSamaEnglish from "./storySources/suvanna-sama/suvanna-sama-en.txt?raw";
 import suvannaSamaBurmese from "./storySources/suvanna-sama/suvanna-sama-my.txt?raw";
 import princeSesameEnglish from "./storySources/prince-who-stole-sesame-seeds/prince-who-stole-sesame-seeds-en.txt?raw";
+import princeSesameBurmese from "./storySources/prince-who-stole-sesame-seeds/prince-who-stole-sesame-seeds-my.txt?raw";
+import shwedagonPagodaEnglish from "./storySources/shwedagon-pagoda/shwedagon-pagoda-en.txt?raw";
+import shwedagonPagodaBurmese from "./storySources/shwedagon-pagoda/shwedagon-pagoda-my.txt?raw";
+import littleMagnetEnglish from "./storySources/little-magnet/little-magnet-en.txt?raw";
+import littleMagnetBurmese from "./storySources/little-magnet/little-magnet-my.txt?raw";
+import ourLittleEarthEnglish from "./storySources/our-little-earth-in-space/our-little-earth-in-space-en.txt?raw";
+import ourLittleEarthBurmese from "./storySources/our-little-earth-in-space/our-little-earth-in-space-my.txt?raw";
 
 const LESSON_LABEL = /^(?:Moral for Children:?|ကလေးတို့အတွက် သင်ခန်းစာ)$/u;
 // Burmese-only section headings are omitted so both languages read the same way.
@@ -315,5 +322,74 @@ export const storyPages = {
   },
   "prince-who-stole-sesame-seeds": {
     en: sesamePrincePages(princeSesameEnglish, "en"),
+    my: makePages(
+      princeSesameBurmese
+        .replace(/^\uFEFF/u, "")
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .filter((line) => line && line !== "ပုံပြင်က ပေးတဲ့ သင်ခန်းစာ")
+        .slice(1),
+      [
+        [0, 1],
+        [2],
+        [3, 4],
+        [5, 6, 7, 8, 9, 10, 11],
+        [12, 13, 14, 15],
+        [16, 17, 18, 19, 20, 21, 22],
+        [23, 24, 25],
+        [26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37],
+        [38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51],
+      ],
+    ),
+  },
+  "shwedagon-pagoda": {
+    en: suppliedStoryPages(shwedagonPagodaEnglish, [
+      [0, 1],
+      [2],
+      [3],
+      [4],
+      [5],
+      [6, 7],
+    ]),
+    my: suppliedStoryPages(shwedagonPagodaBurmese, [
+      [0, 1],
+      [2],
+      [3],
+      [4],
+      [5],
+      [6, 7],
+    ]),
+  },
+  "little-magnet": {
+    en: suppliedStoryPages(littleMagnetEnglish, [
+      [0, 1],
+      [2],
+      [3],
+      [4],
+    ]),
+    my: suppliedStoryPages(littleMagnetBurmese, [
+      [0, 1],
+      [2],
+      [3],
+      [4],
+    ]),
+  },
+  "our-little-earth-in-space": {
+    en: suppliedStoryPages(ourLittleEarthEnglish, [
+      [0, 1],
+      [2],
+      [3],
+      [4],
+      [5],
+      [6, 7],
+    ]),
+    my: suppliedStoryPages(ourLittleEarthBurmese, [
+      [0, 1],
+      [2],
+      [3],
+      [4],
+      [5],
+      [6, 7],
+    ]),
   },
 };

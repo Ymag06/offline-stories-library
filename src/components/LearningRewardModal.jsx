@@ -38,7 +38,7 @@ export default function LearningRewardModal({
   const companionMessage = getLocalizedGardenText(reward.celebrationMessage, language)
   const storyTitle = story ? getStoryTitle(story, language) : ''
   const pipPose =
-    reward.learningNumber === 10 || reward.learningNumber === 5
+    reward.learningNumber === 15 || reward.learningNumber === 10 || reward.learningNumber === 5
       ? 'celebrating'
       : 'gardening'
 
@@ -98,7 +98,9 @@ export default function LearningRewardModal({
                 ? text.gardenEarnedFromQuiz.replace('{story}', storyTitle)
                 : activityType === 'read'
                   ? text.gardenEarnedFromRead.replace('{story}', storyTitle)
-                  : storyTitle}
+                  : activityType === 'write'
+                    ? (text.gardenEarnedFromWrite || text.gardenEarnedFromStory).replace('{story}', storyTitle)
+                    : storyTitle}
             </p>
           )}
         </div>

@@ -6,7 +6,7 @@
 // 2D layered canvas guide:
 // - Background: dynamic 16:9 SVG+CSS scene (or optional drop-in public/garden/garden-bg.webp).
 // - All 10 stages sit on the shared oval soil bed (leftPct: 58, bottomPct: 16/16.5), clear of the
-//   bilingual wooden signboard ("Ou Yin" / "ဥယျာဉ်") on the left.
+//   bilingual wooden signboard ("Oo Yin" / "ဥယျာဉ်") on the left.
 // - Drop optional transparent sprites at public/garden/rewards/<id>.webp (or .png); built-in SVGs are used as fallback.
 
 export const GARDEN_SCENE_CONFIG = {
@@ -18,6 +18,12 @@ export const GARDEN_SCENE_CONFIG = {
     leftPct: 58,
     bottomPct: 11.5,
     widthPct: 24,
+    zIndex: 18,
+  },
+  companionSoilPosition: {
+    leftPct: 27,
+    bottomPct: 9.5,
+    widthPct: 18,
     zIndex: 18,
   },
 }
@@ -393,13 +399,175 @@ export const GARDEN_REWARD_PROGRESSION = [
       },
     ],
   },
+  // Stages 11–15: Second companion plant growing in the left meadow beside the full-grown Wonder Tree!
+  {
+    id: 'sunflower-seed',
+    learningNumber: 11,
+    slot: 'companion-plant',
+    type: 'sunflower-seed',
+    image: null,
+    companionId: 'fox',
+    isMystery: false,
+    accent: '#d99a26',
+    position: { leftPct: 27, bottomPct: 13.5, widthPct: 9, aspectClass: 'aspect-square', zIndex: 23, minWidthPx: 42 },
+    name: {
+      en: 'Golden Seed',
+      my: 'ရွှေနေကြာစေ့လေး',
+    },
+    shortLabel: {
+      en: 'Golden Seed',
+      my: 'နေကြာစေ့',
+    },
+    celebrationMessage: {
+      en: 'A brand-new planting bed appeared beside your Wonder Tree! You planted a striped golden seed — complete one more learning to see it sprout!',
+      my: 'အထူးအံ့ဖွယ် သစ်ပင်ကြီးဘေးမှာ မြေကွက်အသစ်လေး ပေါ်လာပြီ! အစင်းလေးတွေနဲ့ ရွှေနေကြာစေ့လေး စိုက်ပျိုးလိုက်ပြီမို့ အညှောင့်ပေါက်လာအောင် နောက်တစ်ဆင့် ဆက်လေ့လာကြစို့။',
+    },
+    tapMessages: [
+      {
+        en: 'A second plant has begun! This plump striped seed is warming up in the sunlit soil beside your Wonder Tree.',
+        my: 'ဒုတိယအပင်လေး စတင်စိုက်ပျိုးလိုက်ပြီ! ဒီအစင်းလေးတွေနဲ့ နေကြာစေ့လေးက သစ်ပင်ကြီးဘေးက နွေးထွေးတဲ့မြေကြီးထဲမှာ နားနေတယ်နော်။',
+      },
+      {
+        en: 'Eleven learnings strong! Keep reading, taking quizzes, or writing stories to watch this new seed wake up!',
+        my: 'သင်ယူမှု ၁၁ ခု ပြီးမြောက်ပြီ! ဒီမျိုးစေ့အသစ်လေး နိုးထကြီးထွားလာတာကို ကြည့်ဖို့ ဆက်လက်လေ့လာကြစို့။',
+      },
+    ],
+  },
+  {
+    id: 'sunflower-sprout',
+    learningNumber: 12,
+    slot: 'companion-plant',
+    type: 'sunflower-sprout',
+    image: null,
+    companionId: 'fox',
+    isMystery: false,
+    accent: '#59a646',
+    position: { leftPct: 27, bottomPct: 13.5, widthPct: 10.5, aspectClass: 'aspect-square', zIndex: 23, minWidthPx: 44 },
+    name: {
+      en: 'Sunlit Sprout',
+      my: 'နေရောင်အပင်ပေါက်',
+    },
+    shortLabel: {
+      en: 'Sun Sprout',
+      my: 'နေကြာပေါက်',
+    },
+    celebrationMessage: {
+      en: 'Pop! Your golden seed opened into a bright sunlit sprout reaching eagerly toward the morning sky!',
+      my: 'ဟောကြည့်! သင့်ရွှေနေကြာစေ့လေး အညှောင့်ပေါက်ပြီး မနက်ခင်းနေရောင်ဆီ ဦးတည်နေတဲ့ အပင်ပေါက်လေး ဖြစ်လာပြီ။',
+    },
+    tapMessages: [
+      {
+        en: 'Two round baby leaves are soaking up the sunshine right beside your tall Wonder Tree!',
+        my: 'အရွက်နုလေးနှစ်ရွက်က သစ်ပင်ကြီးဘေးမှာ နေရောင်ခြည်ကို ပျော်ပျော်ရွှင်ရွှင် ခံယူနေကြပြီနော်။',
+      },
+      {
+        en: 'Twelve learnings complete! This sturdy little sprout loves following the sun across the meadow.',
+        my: 'သင်ယူမှု ၁၂ ခု ပြီးသွားပြီ! ဒီအပင်ပေါက်လေးက နေရောင်ခြည်နောက်ကို လိုက်ပြီး ကြီးထွားနေတာပေါ့။',
+      },
+    ],
+  },
+  {
+    id: 'sunflower-stalk',
+    learningNumber: 13,
+    slot: 'companion-plant',
+    type: 'sunflower-stalk',
+    image: null,
+    companionId: 'fox',
+    isMystery: false,
+    accent: '#3e8f48',
+    position: { leftPct: 27, bottomPct: 13.5, widthPct: 12.5, aspectClass: 'aspect-[2/3]', zIndex: 23, minWidthPx: 46 },
+    name: {
+      en: 'Tall Sunflower Stalk',
+      my: 'မြင့်မားနေကြာပင်',
+    },
+    shortLabel: {
+      en: 'Tall Stalk',
+      my: 'နေကြာပင်',
+    },
+    celebrationMessage: {
+      en: 'Look how tall it grew! For your 13th learning, your sprout stretched into a strong leafy stalk with a tight green crown!',
+      my: 'ဘယ်လောက်တောင် မြင့်လာလဲ ကြည့်ပါဦး! ၁၃ ခုမြောက် သင်ယူမှုမှာ အရွက်တွေဝေဆာပြီး အဖူးလေးစဖြစ်နေတဲ့ မြင့်မားတဲ့ နေကြာပင် ဖြစ်လာပြီ။',
+    },
+    tapMessages: [
+      {
+        en: 'Broad heart-shaped leaves are climbing high up the stalk — something golden is forming at the very top!',
+        my: 'အသည်းပုံသစ်ရွက်ကြီးတွေ ပင်စည်တစ်လျှောက် ဝေဆာနေပြီ — ထိပ်ဆုံးမှာ ရွှေရောင်တစ်ခုခု စတင်ဖြစ်ပေါ်နေပြီနော်။',
+      },
+      {
+        en: 'Thirteen learnings! Your garden now has two tall plants growing side by side.',
+        my: 'သင်ယူမှု ၁၃ ခု! အခုဆို သင့်ဥယျာဉ်ထဲမှာ အပင်ကြီးနှစ်ပင် ဘေးချင်းယှဉ်ပြီး ကြီးထွားနေပြီပေါ့။',
+      },
+    ],
+  },
+  {
+    id: 'sunflower-bud',
+    learningNumber: 14,
+    slot: 'companion-plant',
+    type: 'sunflower-bud',
+    image: null,
+    companionId: 'fox',
+    isMystery: false,
+    accent: '#e0a224',
+    position: { leftPct: 27, bottomPct: 13.5, widthPct: 14.5, aspectClass: 'aspect-[2/3]', zIndex: 23, minWidthPx: 48 },
+    name: {
+      en: 'Opening Golden Bud',
+      my: 'ပွင့်လုနေကြာဖူး',
+    },
+    shortLabel: {
+      en: 'Golden Bud',
+      my: 'နေကြာဖူး',
+    },
+    celebrationMessage: {
+      en: 'Ooh, look at those bright yellow petals peeking out! Just one more learning to bloom your Giant Storybook Sunflower!',
+      my: 'ဝိုး ဝါဝင်းတဲ့ ပွင့်ဖတ်လေးတွေ စတင်ထွက်ပေါ်လာတာ ကြည့်ပါဦး! နေကြာပန်းကြီး အပြည့်အဝ ပွင့်လန်းဖို့ သင်ယူမှု ၁ ခုပဲ လိုတော့တယ်နော်။',
+    },
+    tapMessages: [
+      {
+        en: 'Bright golden petals are uncurling from the green bud! One final learning will open it wide.',
+        my: 'အစိမ်းရောင် အဖူးလေးထဲကနေ ရွှေဝါရောင် ပွင့်ဖတ်လေးတွေ ပွင့်အာလာပြီ! နောက်ဆုံး သင်ယူမှုတစ်ခု ပြီးရင် အပြည့်အဝ ပွင့်လန်းတော့မယ်။',
+      },
+    ],
+  },
+  {
+    id: 'giant-sunflower',
+    learningNumber: 15,
+    slot: 'companion-plant',
+    type: 'giant-sunflower',
+    image: null,
+    companionId: 'fox',
+    isMystery: false,
+    accent: '#eba81e',
+    position: { leftPct: 27, bottomPct: 13.5, widthPct: 16.5, aspectClass: 'aspect-[2/3]', zIndex: 23, minWidthPx: 48 },
+    name: {
+      en: 'Radiant Giant Sunflower',
+      my: 'တောက်ပနေကြာပန်းကြီး',
+    },
+    shortLabel: {
+      en: 'Giant Sunflower',
+      my: 'နေကြာပန်းကြီး',
+    },
+    celebrationMessage: {
+      en: 'Magnificent! Fifteen completed learnings have bloomed the Radiant Giant Sunflower right beside your towering Special Wonder Tree!',
+      my: 'အံ့မခန်းပါပဲ! သင်ယူမှု ၁၅ ခု ပြီးမြောက်လို့ သင့်အထူးအံ့ဖွယ် သစ်ပင်ကြီးဘေးမှာ တောက်ပဝေဆာတဲ့ နေကြာပန်းကြီး ပွင့်လန်းသွားပြီနော်။',
+    },
+    tapMessages: [
+      {
+        en: 'Your Radiant Giant Sunflower beams like a second sun beside the Special Wonder Tree — all 15 garden stages are alive!',
+        my: 'တောက်ပတဲ့ နေကြာပန်းကြီးက အထူးအံ့ဖွယ် သစ်ပင်ကြီးဘေးမှာ နေမင်းလေးတစ်စင်းလို လင်းလက်နေပြီ — ဥယျာဉ်အဆင့် ၁၅ ဆင့်လုံး ရှင်သန်နေပြီနော်။',
+      },
+      {
+        en: 'Even the golden honeybee came to dance around your Giant Sunflower! Thank you for being such a curious reader and writer.',
+        my: 'ပျားကလေးတောင် သင့်နေကြာပန်းကြီးနားမှာ လာကခုန်နေပြီ! စူးစမ်းလိုစိတ်ရှိတဲ့ စာဖတ်သူနဲ့ စာရေးသူလေး ဖြစ်ပေးလို့ ကျေးဇူးတင်ပါတယ်။',
+      },
+    ],
+  },
 ]
 
 export const COMPANION_GENERAL_MESSAGES = {
   emptyGarden: {
     companionId: 'fox',
-    en: 'Welcome to your Learning Garden! Finish any story or complete any quiz—in any order—to plant your very first little seed in this soil.',
-    my: 'သင့်ရဲ့ သင်ယူမှု ဥယျာဉ်မှ ကြိုဆိုပါတယ်။ ကြိုက်ရာ ပုံပြင်တစ်ပုဒ်ဖတ်ခြင်း သို့မဟုတ် ဉာဏ်စမ်းတစ်ခုဖြေခြင်းဖြင့် ဒီမြေကြီးထဲမှာ ပထမဆုံး မျိုးစေ့လေး စိုက်ပျိုးနိုင်ပြီနော်။',
+    en: 'Welcome to your Learning Garden! Read a story, finish a quiz, or write your own story—in any order—to plant your very first little seed in this soil.',
+    my: 'သင့်ရဲ့ သင်ယူမှု ဥယျာဉ်မှ ကြိုဆိုပါတယ်။ ကြိုက်ရာ ပုံပြင်ဖတ်ခြင်း၊ ဉာဏ်စမ်းဖြေခြင်း သို့မဟုတ် ကိုယ်ပိုင်ပုံပြင်ရေးသားခြင်းဖြင့် ဒီမြေကြီးထဲမှာ ပထမဆုံး မျိုးစေ့လေး စိုက်ပျိုးနိုင်ပြီနော်။',
   },
   companionGreetings: {
     squirrel: {
@@ -420,14 +588,130 @@ export const COMPANION_GENERAL_MESSAGES = {
     },
   },
   lockedHint: {
-    en: 'This stage is waiting for your next story or quiz! Finish any new story or quiz to watch your plant grow.',
-    my: 'ဒီအဆင့်လေးက နောက်ထပ် ပုံပြင် သို့မဟုတ် ဉာဏ်စမ်းကို စောင့်နေပါတယ်။ ပုံပြင်အသစ်တစ်ပုဒ်ဖတ်ခြင်း သို့မဟုတ် ဉာဏ်စမ်းအသစ်ဖြေခြင်းဖြင့် အပင်လေး ကြီးထွားလာတာကို တွေ့ရမယ်နော်။',
+    en: 'This stage is waiting for your next learning! Read a new story, pass a quiz, or write a story to watch your plant grow.',
+    my: 'ဒီအဆင့်လေးက နောက်ထပ် သင်ယူမှုကို စောင့်နေပါတယ်။ ပုံပြင်အသစ်ဖတ်ခြင်း၊ ဉာဏ်စမ်းဖြေခြင်း သို့မဟုတ် ကိုယ်ပိုင်ပုံပြင်ရေးသားခြင်းဖြင့် အပင်လေး ကြီးထွားလာတာကို တွေ့ရမယ်နော်။',
   },
 }
 
 const REWARDS_BY_ID = new Map(GARDEN_REWARD_PROGRESSION.map((item) => [item.id, item]))
 const REWARDS_BY_NUMBER = new Map(GARDEN_REWARD_PROGRESSION.map((item) => [item.learningNumber, item]))
 const COMPANIONS_BY_ID = new Map(ANIMAL_COMPANIONS.map((item) => [item.id, item]))
+
+// Playful bilingual messages when children tap the progressive living garden props.
+export const GARDEN_WORLD_PROPS = [
+  {
+    id: 'watering-can',
+    minStage: 1,
+    reaction: 'water',
+    bounds: { x: 612, y: 682, w: 122, h: 104 },
+    label: {
+      en: 'Tap the watering can',
+      my: 'ရေဖျန်းဘူးလေးကို နှိပ်ရန်',
+    },
+    messages: [
+      {
+        en: 'Splish, splash! Cool fresh water helps your growing garden stay bright and green!',
+        my: 'ရေဖျန်းလိုက်ပြီ! အေးမြတဲ့ ရေစက်လေးတွေက သင့်ဥယျာဉ်လေးကို စိမ်းလန်းသန်မာစေတယ်နော်။',
+      },
+      {
+        en: 'Good job caring for the soil! Every story, quiz, or story you write brings more sunshine and water.',
+        my: 'မြေကြီးလေးကို ဂရုစိုက်ပေးတာ တော်လိုက်တာ! သင်ယူမှုတစ်ခု ပြီးတိုင်း နေရောင်နဲ့ ရေစက်လေးတွေ ပိုရောက်လာတယ်။',
+      },
+    ],
+  },
+  {
+    id: 'birdhouse',
+    minStage: 5,
+    reaction: 'music',
+    bounds: { x: 1300, y: 228, w: 136, h: 224 },
+    label: {
+      en: 'Tap the birdhouse and songbird',
+      my: 'ငှက်အိမ်လေးနှင့် ငှက်ကလေးကို နှိပ်ရန်',
+    },
+    messages: [
+      {
+        en: 'Tweet, tweet! A cheerful little bluebird moved into your wooden birdhouse to hear your stories!',
+        my: 'တီတီတွတ်တွတ်! သင့်ပုံပြင်တွေကို နားထောင်ဖို့ ငှက်ပြာလေးက သစ်သားငှက်အိမ်လေးထဲ ပြောင်းလာပြီနော်။',
+      },
+      {
+        en: 'Listen to that happy song! Your garden is lively enough for woodland birds to build a cozy nest.',
+        my: 'ပျော်ရွှင်စရာ တေးသီချင်းလေးကို နားထောင်ကြည့်ပါဦး! သင့်ဥယျာဉ်လေး စည်ကားလာလို့ ငှက်ကလေးတွေ အသိုက်ဆောက်နေကြပြီ။',
+      },
+    ],
+  },
+  {
+    id: 'bunny',
+    minStage: 7,
+    reaction: 'hearts',
+    bounds: { x: 1210, y: 658, w: 126, h: 118 },
+    label: {
+      en: 'Tap the garden bunny',
+      my: 'ဥယျာဉ်ယုန်ကလေးကို နှိပ်ရန်',
+    },
+    messages: [
+      {
+        en: 'Hop, hop! This friendly meadow bunny loves resting in the soft clover near your growing tree!',
+        my: 'ခုန်ပေါက်လို့ ပျော်နေတဲ့ ယုန်ကလေးက သင့်သစ်ပင်ကြီးအနားက စိမ်းလန်းတဲ့ မြက်ခင်းလေးမှာ နားနေရတာ အရမ်းကြိုက်တယ်နော်။',
+      },
+      {
+        en: 'Wiggle nose! The woodland friends heard how much you have learned and came to visit your garden.',
+        my: 'နှာခေါင်းလေး လှုပ်စိလှုပ်စိနဲ့! သင်အများကြီး လေ့လာထားတယ်ကြားလို့ တောတွင်းသူငယ်ချင်းလေးတွေ လာလည်ကြတာပေါ့။',
+      },
+    ],
+  },
+  {
+    id: 'lantern-left',
+    minStage: 9,
+    reaction: 'glow',
+    bounds: { x: 528, y: 468, w: 94, h: 178 },
+    label: {
+      en: 'Tap the left garden lantern',
+      my: 'ဘယ်ဘက် ဥယျာဉ်မီးအိမ်လေးကို နှိပ်ရန်',
+    },
+    messages: [
+      {
+        en: 'Warm golden light! Your cozy garden lanterns glow brightly to welcome readers day and night.',
+        my: 'နွေးထွေးတဲ့ ရွှေရောင်အလင်းလေး! စာဖတ်သူလေးတွေကို နေ့ရောညပါ ကြိုဆိုဖို့ ဥယျာဉ်မီးအိမ်လေးတွေ လင်းလက်နေပြီ။',
+      },
+      {
+        en: 'Fireflies love dancing around the warm lanterns while your tree shines above the meadow!',
+        my: 'သစ်ပင်ကြီး ဝေဆာတောက်ပနေတုန်း မီးအိမ်နွေးနွေးလေးတွေဘေးမှာ ပိုးစုန်းကြူးလေးတွေ ကခုန်နေကြတယ်နော်။',
+      },
+    ],
+  },
+  {
+    id: 'lantern-right',
+    minStage: 9,
+    reaction: 'glow',
+    bounds: { x: 1134, y: 468, w: 94, h: 178 },
+    label: {
+      en: 'Tap the right garden lantern',
+      my: 'ညာဘက် ဥယျာဉ်မီးအိမ်လေးကို နှိပ်ရန်',
+    },
+    messages: [
+      {
+        en: 'Sparkle and shine! Both path lanterns light the stepping stones leading up to your wonder tree.',
+        my: 'တောက်ပလင်းလက်နေပြီ! လမ်းဘေးမီးအိမ်နှစ်ခုလုံးက သင့်သစ်ပင်ကြီးဆီသွားတဲ့ ကျောက်တုံးလမ်းလေးကို အလင်းပေးနေတယ်။',
+      },
+      {
+        en: 'Try switching to Dark mode to see your garden lanterns and fireflies glow under the crescent moon!',
+        my: 'လခြမ်းလေးအောက်မှာ ဥယျာဉ်မီးအိမ်တွေနဲ့ ပိုးစုန်းကြူးလေးတွေ လင်းလက်နေတာကြည့်ဖို့ ညအမှောင်ပုံစံ ပြောင်းကြည့်ပါဦးနော်။',
+      },
+    ],
+  },
+]
+
+const WORLD_PROPS_BY_ID = new Map(GARDEN_WORLD_PROPS.map((prop) => [prop.id, prop]))
+
+export function getGardenWorldPropById(propId) {
+  return WORLD_PROPS_BY_ID.get(propId) || null
+}
+
+export function pickWorldPropMessage(prop, language, tapIndex = 0) {
+  if (!prop || !Array.isArray(prop.messages) || prop.messages.length === 0) return ''
+  const chosen = prop.messages[Math.abs(tapIndex) % prop.messages.length]
+  return getLocalizedGardenText(chosen, language)
+}
 
 export function getGardenRewardById(rewardId) {
   return REWARDS_BY_ID.get(rewardId) || null
@@ -460,25 +744,54 @@ export function pickRewardTapMessage(reward, language, tapIndex = 0) {
 export function getVisibleGardenSceneEntries(unlockedEntries = [], activeRewardId = null) {
   if (!Array.isArray(unlockedEntries) || unlockedEntries.length === 0) return []
 
+  const heroEntries = []
+  const companionEntries = []
+  for (const rawEntry of unlockedEntries) {
+    const reward = rawEntry?.reward || rawEntry
+    if (!reward) continue
+    if (reward.slot === 'companion-plant') {
+      companionEntries.push(rawEntry)
+    } else {
+      heroEntries.push(rawEntry)
+    }
+  }
+
+  const pickHighest = (list) => {
+    let best = null
+    for (const rawEntry of list) {
+      const num = (rawEntry?.reward || rawEntry)?.learningNumber || 0
+      const bestNum = best ? (best.reward || best).learningNumber || 0 : -1
+      if (num >= bestNum) best = rawEntry
+    }
+    return best
+  }
+
+  const latestHero = pickHighest(heroEntries)
+  const latestCompanion = pickHighest(companionEntries)
+
   if (activeRewardId) {
     const selected = unlockedEntries.find((rawEntry) => {
       const reward = rawEntry?.reward || rawEntry
       return reward?.id === activeRewardId
     })
-    if (selected) return [selected]
-  }
-
-  let latestEntry = null
-  for (const rawEntry of unlockedEntries) {
-    const reward = rawEntry?.reward || rawEntry
-    if (!reward) continue
-    const currentNum = latestEntry
-      ? (latestEntry.reward || latestEntry).learningNumber || 0
-      : -1
-    if ((reward.learningNumber || 0) >= currentNum) {
-      latestEntry = rawEntry
+    if (selected) {
+      const selectedReward = selected.reward || selected
+      // Clicking Stage 11–15 shows BOTH the full-grown Stage 10 Wonder Tree and the selected Sunflower stage!
+      if (selectedReward.slot === 'companion-plant') {
+        return latestHero ? [latestHero, selected] : [selected]
+      }
+      // Clicking the Stage 10 Wonder Tree while Stages 11–15 are unlocked keeps the Sunflower visible beside it!
+      if (selectedReward.id === 'special-tree' && latestCompanion) {
+        return [selected, latestCompanion]
+      }
+      // Clicking an earlier historical stage (1–9) focuses on that historical moment cleanly.
+      return [selected]
     }
   }
 
-  return latestEntry ? [latestEntry] : []
+  // Default live view: show full Wonder Tree + latest Sunflower once Stage 11+ is unlocked.
+  if (latestCompanion) {
+    return latestHero ? [latestHero, latestCompanion] : [latestCompanion]
+  }
+  return latestHero ? [latestHero] : []
 }

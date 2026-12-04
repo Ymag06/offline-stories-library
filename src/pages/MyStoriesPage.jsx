@@ -4,6 +4,7 @@ import BackButton from '../components/BackButton.jsx'
 import CelebrationBurst from '../components/CelebrationBurst.jsx'
 import FavoriteButton from '../components/FavoriteButton.jsx'
 import FoxMascot from '../components/FoxMascot.jsx'
+import LearningRewardModal from '../components/LearningRewardModal.jsx'
 import PageLoader from '../components/PageLoader.jsx'
 import { primaryButtonClasses, secondaryButtonClasses, textButtonClasses } from '../components/buttonClasses.js'
 import {
@@ -21,6 +22,7 @@ import {
 } from '../components/Icons.jsx'
 import { getStoryArtClass } from '../components/storyArtClasses.js'
 import { categories as allLibraryCategories, getStoryCategory } from '../data/stories.js'
+import { recordUserStoryWritten } from '../lib/garden.js'
 import { getStoryDescription } from '../lib/storyContent.js'
 import { compressCoverImageFile, isPresetCoverImage, PRESET_STORY_COVERS } from '../lib/storyCovers.js'
 import { getAllUserStories, removeUserStory, saveUserStory, USER_STORIES_UPDATED_EVENT } from '../lib/userStories.js'
@@ -95,7 +97,15 @@ function newStoryId() {
   return `written-${randomId || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`}`
 }
 
-export default function MyStoriesPage({ text, language, onChooseStory, favoriteIds, onToggleFavorite, onBack }) {
+export default function MyStoriesPage({
+  text,
+  language,
+  onChooseStory,
+  onOpenGarden,
+  favoriteIds,
+  onToggleFavorite,
+  onBack,
+}) {
   const [stories, setStories] = useState([])
   const [status, setStatus] = useState('loading')
   const [editorOpen, setEditorOpen] = useState(false)
@@ -108,6 +118,7 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [deleteId, setDeleteId] = useState(null)
+  const [gardenRewardModal, setGardenRewardModal] = useState(null)
 
   const titleInputRef = useRef(null)
   const firstTextareaRef = useRef(null)
@@ -284,11 +295,21 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
     setSaving(true)
     try {
       await saveUserStory(story)
+      const gardenOutcome = await recordUserStoryWritten(story.id, story.title).catch(() => null)
       setStories((current) => [story, ...current.filter((item) => item.id !== story.id)])
       setEditorOpen(false)
       setEditingId(null)
 
-      setMessage(text.storySaved)
+      if (gardenOutcome?.newlyUnlocked && gardenOutcome.reward) {
+        setMessage(text.storySavedGardenGrew || text.storySaved)
+        setGardenRewardModal({
+          reward: gardenOutcome.reward,
+          completedLearningCount: gardenOutcome.unlockedStageCount,
+          story,
+        })
+      } else {
+        setMessage(text.storySaved)
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch {
       setError(text.storySaveError)
@@ -998,6 +1019,18 @@ export default function MyStoriesPage({ text, language, onChooseStory, favoriteI
           })}
         </div>
       )}
+
+      <LearningRewardModal
+        open={Boolean(gardenRewardModal)}
+        reward={gardenRewardModal?.reward || null}
+        completedLearningCount={gardenRewardModal?.completedLearningCount || 1}
+        story={gardenRewardModal?.story || null}
+        activityType="write"
+        language={language}
+        text={text}
+        onVisitGarden={onOpenGarden}
+        onClose={() => setGardenRewardModal(null)}
+      />
     </section>
   )
 }

@@ -7,9 +7,11 @@ import {
 } from './favorites.js'
 import {
   generateUuid,
+  readCloudOwnerId,
   readLocalProfileId,
   readProfileAvatar,
   readProfileNickname,
+  saveCloudOwnerId,
   saveLocalProfileId,
   saveProfileAvatar,
   saveProfileNickname,
@@ -22,7 +24,7 @@ import {
   normalizeGardenState,
   replaceGardenState,
 } from './garden.js'
-import { getPointsLedger, replacePointsLedger } from './points.js'
+import { replacePointsLedger } from './points.js'
 import { getAllStoryQuizProgress, replaceAllStoryQuizProgress } from './quizProgress.js'
 import { getAllReadingProgress, replaceAllReadingProgress } from './readingProgress.js'
 import {
@@ -81,10 +83,14 @@ export async function signUpWithEmail(email, password) {
     options: redirectTo ? { emailRedirectTo: redirectTo } : undefined,
   })
   if (error) throw error
+  const alreadyRegistered = Boolean(
+    data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0,
+  )
   return {
     user: data.user || null,
     session: data.session || null,
-    needsEmailConfirmation: Boolean(data.user && !data.session),
+    alreadyRegistered,
+    needsEmailConfirmation: Boolean(data.user && !data.session && !alreadyRegistered),
   }
 }
 
@@ -129,6 +135,42 @@ function isMissingRelationError(error) {
   )
 }
 
+function isProfileOwnershipConflict(error) {
+  if (!error) return false
+  const code = String(error.code || '')
+  const message = String(error.message || '')
+  return (
+    code === '42501' ||
+    code === '23505' ||
+    /row-level security|violates unique constraint|duplicate key/i.test(message)
+  )
+}
+
+export async function resetLocalStateToFreshGuest() {
+  const freshProfileId = generateUuid()
+  saveLocalProfileId(freshProfileId)
+  saveCloudOwnerId(null)
+  saveProfileNickname('', { silent: true })
+  saveProfileAvatar('owl', { silent: true })
+  clearFavoriteTombstones(null)
+  clearStoryTombstones(null)
+  replaceAllStoryQuizProgress({}, { notifySync: false })
+
+  await Promise.all([
+    replaceAllReadingProgress([]),
+    replaceAllFavorites([]),
+    replaceAllUserStories([]),
+    replaceGardenState(createDefaultGardenState(), { notifySync: false }),
+    replacePointsLedger({}),
+  ])
+
+  return {
+    profileId: freshProfileId,
+    nickname: '',
+    avatarId: 'owl',
+  }
+}
+
 function mergeGardenStates(localState, remoteRow) {
   const remoteRaw = remoteRow?.state && typeof remoteRow.state === 'object' ? remoteRow.state : null
   return mergeLearningGardenStates(localState, remoteRaw, remoteRow?.updated_at || '')
@@ -161,11 +203,10 @@ function localQuizToRemote(childId, storyId, record) {
 }
 
 async function hasAnyLocalData() {
-  const [progress, favorites, stories, ledger, garden] = await Promise.all([
+  const [progress, favorites, stories, garden] = await Promise.all([
     getAllReadingProgress().catch(() => []),
     getAllFavorites().catch(() => []),
     getAllUserStories().catch(() => []),
-    getPointsLedger().catch(() => ({ totalPoints: 0, awards: {} })),
     getGardenState().catch(() => null),
   ])
   const quizRecords = getAllStoryQuizProgress()
@@ -173,7 +214,6 @@ async function hasAnyLocalData() {
     progress.length > 0 ||
     favorites.length > 0 ||
     stories.length > 0 ||
-    Object.keys(ledger.awards || {}).length > 0 ||
     Object.keys(quizRecords || {}).length > 0 ||
     isGardenStateCustomized(garden) ||
     Boolean(readProfileNickname().trim())
@@ -271,10 +311,9 @@ export async function pullChildProfileIntoLocal(childProfile) {
   }
   const childId = childProfile.id
 
-  const [progressRes, favoritesRes, awardsRes, storiesRes, gardenRes, quizRes] = await Promise.all([
+  const [progressRes, favoritesRes, storiesRes, gardenRes, quizRes] = await Promise.all([
     supabase.from('reading_progress').select('*').eq('child_id', childId),
     supabase.from('favorite_stories').select('*').eq('child_id', childId).is('deleted_at', null),
-    supabase.from('points_awards').select('*').eq('child_id', childId),
     supabase.from('user_stories').select('*').eq('child_id', childId).is('deleted_at', null),
     supabase.from('garden_state').select('*').eq('child_id', childId).maybeSingle(),
     supabase.from('quiz_progress').select('*').eq('child_id', childId),
@@ -282,12 +321,14 @@ export async function pullChildProfileIntoLocal(childProfile) {
 
   if (progressRes.error) throw progressRes.error
   if (favoritesRes.error) throw favoritesRes.error
-  if (awardsRes.error) throw awardsRes.error
   if (storiesRes.error) throw storiesRes.error
   if (gardenRes.error && !isMissingRelationError(gardenRes.error)) throw gardenRes.error
   if (quizRes.error && !isMissingRelationError(quizRes.error)) throw quizRes.error
 
   saveLocalProfileId(childId)
+  if (childProfile.parent_id) {
+    saveCloudOwnerId(childProfile.parent_id)
+  }
   saveProfileNickname(childProfile.nickname || '', { silent: true })
   saveProfileAvatar(childProfile.avatar_id || 'owl', { silent: true })
   clearFavoriteTombstones(null)
@@ -298,10 +339,6 @@ export async function pullChildProfileIntoLocal(childProfile) {
     storyId: row.story_id,
     addedAt: toIsoOrNow(row.added_at),
   }))
-  const awardsMap = {}
-  for (const row of awardsRes.data || []) {
-    awardsMap[row.award_id] = Number(row.points) || 0
-  }
   const userStories = (storiesRes.data || []).map(remoteStoryToLocal)
   const remoteGarden = gardenRes.data?.state
     ? normalizeGardenState({ ...gardenRes.data.state, updatedAt: gardenRes.data.updated_at || gardenRes.data.state.updatedAt })
@@ -316,7 +353,6 @@ export async function pullChildProfileIntoLocal(childProfile) {
   await Promise.all([
     replaceAllReadingProgress(progressRecords),
     replaceAllFavorites(favoriteEntries),
-    replacePointsLedger(awardsMap),
     replaceAllUserStories(userStories),
     replaceGardenState(remoteGarden),
   ])
@@ -334,17 +370,31 @@ async function runSync(user, { adoptExistingIfLocalEmpty = true } = {}) {
   }
 
   const parentId = user.id
+  const savedOwnerId = readCloudOwnerId()
+  let switchedAccount = false
+  if (savedOwnerId && savedOwnerId !== parentId) {
+    await resetLocalStateToFreshGuest()
+    switchedAccount = true
+  }
+
   let childProfiles = await fetchChildProfiles(parentId)
   let localId = readLocalProfileId()
   let activeProfile = childProfiles.find((profile) => profile.id === localId) || null
 
-  if (!activeProfile && adoptExistingIfLocalEmpty && childProfiles.length > 0 && !(await hasAnyLocalData())) {
+  if (
+    !activeProfile &&
+    (adoptExistingIfLocalEmpty || switchedAccount) &&
+    childProfiles.length > 0 &&
+    !(await hasAnyLocalData())
+  ) {
     activeProfile = childProfiles[0]
     await pullChildProfileIntoLocal(activeProfile)
+    saveCloudOwnerId(parentId)
     return {
       syncedAt: new Date().toISOString(),
       childProfiles,
       activeProfile,
+      switchedLocalData: true,
     }
   }
 
@@ -353,22 +403,60 @@ async function runSync(user, { adoptExistingIfLocalEmpty = true } = {}) {
   const now = new Date().toISOString()
 
   // Ensure the active child profile exists & reflects latest local nickname/avatar
-  const profileUpsert = {
-    id: activeProfile ? activeProfile.id : localId,
+  const buildProfileUpsert = (profileId) => ({
+    id: profileId,
     parent_id: parentId,
     nickname: localNickname || activeProfile?.nickname || '',
     avatar_id: localAvatar || activeProfile?.avatar_id || 'owl',
     updated_at: now,
-  }
-  const { data: upsertedProfile, error: profileError } = await supabase
+  })
+
+  let targetProfileId = activeProfile ? activeProfile.id : localId
+  let { data: upsertedProfile, error: profileError } = await supabase
     .from('child_profiles')
-    .upsert(profileUpsert, { onConflict: 'id' })
+    .upsert(buildProfileUpsert(targetProfileId), { onConflict: 'id' })
     .select('id, parent_id, nickname, avatar_id, created_at, updated_at')
     .single()
+
+  // If localId already belongs to another parent in Supabase (e.g. legacy pre-isolation browser state),
+  // wipe that other account's local copy cleanly before pulling or creating this parent's profile.
+  if (profileError && !activeProfile && isProfileOwnershipConflict(profileError)) {
+    const freshGuest = await resetLocalStateToFreshGuest()
+    switchedAccount = true
+    if (childProfiles.length > 0) {
+      activeProfile = childProfiles[0]
+      await pullChildProfileIntoLocal(activeProfile)
+      saveCloudOwnerId(parentId)
+      return {
+        syncedAt: new Date().toISOString(),
+        childProfiles,
+        activeProfile,
+        switchedLocalData: true,
+      }
+    }
+    targetProfileId = freshGuest.profileId
+    const retryRes = await supabase
+      .from('child_profiles')
+      .upsert(
+        {
+          id: targetProfileId,
+          parent_id: parentId,
+          nickname: '',
+          avatar_id: 'owl',
+          updated_at: now,
+        },
+        { onConflict: 'id' },
+      )
+      .select('id, parent_id, nickname, avatar_id, created_at, updated_at')
+      .single()
+    upsertedProfile = retryRes.data
+    profileError = retryRes.error
+  }
   if (profileError) throw profileError
 
   activeProfile = upsertedProfile
   saveLocalProfileId(activeProfile.id)
+  saveCloudOwnerId(parentId)
   if (!localNickname && activeProfile.nickname) {
     saveProfileNickname(activeProfile.nickname, { silent: true })
   }
@@ -379,32 +467,27 @@ async function runSync(user, { adoptExistingIfLocalEmpty = true } = {}) {
   const [
     remoteProgressRes,
     remoteFavoritesRes,
-    remoteAwardsRes,
     remoteStoriesRes,
     remoteGardenRes,
     remoteQuizRes,
     localProgress,
     localFavorites,
-    localLedger,
     localStories,
     localGarden,
   ] = await Promise.all([
     supabase.from('reading_progress').select('*').eq('child_id', childId),
     supabase.from('favorite_stories').select('*').eq('child_id', childId),
-    supabase.from('points_awards').select('*').eq('child_id', childId),
     supabase.from('user_stories').select('*').eq('child_id', childId),
     supabase.from('garden_state').select('*').eq('child_id', childId).maybeSingle(),
     supabase.from('quiz_progress').select('*').eq('child_id', childId),
     getAllReadingProgress().catch(() => []),
     getAllFavorites().catch(() => []),
-    getPointsLedger().catch(() => ({ totalPoints: 0, awards: {} })),
     getAllUserStories().catch(() => []),
     getGardenState().catch(() => createDefaultGardenState()),
   ])
 
   if (remoteProgressRes.error) throw remoteProgressRes.error
   if (remoteFavoritesRes.error) throw remoteFavoritesRes.error
-  if (remoteAwardsRes.error) throw remoteAwardsRes.error
   if (remoteStoriesRes.error) throw remoteStoriesRes.error
   const gardenTableAvailable = !isMissingRelationError(remoteGardenRes.error)
   if (remoteGardenRes.error && gardenTableAvailable) throw remoteGardenRes.error
@@ -449,23 +532,7 @@ async function runSync(user, { adoptExistingIfLocalEmpty = true } = {}) {
     }
   }
 
-  // 2. Merge points awards (conflict-free set union)
-  const mergedAwards = { ...(localLedger.awards || {}) }
-  const remoteAwardsSet = new Set()
-  for (const row of remoteAwardsRes.data || []) {
-    remoteAwardsSet.add(row.award_id)
-    mergedAwards[row.award_id] = Math.max(Number(mergedAwards[row.award_id]) || 0, Number(row.points) || 0)
-  }
-  const awardUpserts = Object.entries(mergedAwards)
-    .filter(([awardId, points]) => !remoteAwardsSet.has(awardId) && Number(points) > 0)
-    .map(([awardId, points]) => ({
-      child_id: childId,
-      award_id: awardId,
-      points: Number(points),
-      earned_at: now,
-    }))
-
-  // 3. Merge favorites (using timestamps & soft-delete tombstones)
+  // 2. Merge favorites (using timestamps & soft-delete tombstones)
   const localFavoriteTombstones = readFavoriteTombstones()
   const localFavById = new Map(localFavorites.map((entry) => [entry.storyId, entry]))
   const remoteFavById = new Map((remoteFavoritesRes.data || []).map((row) => [row.story_id, row]))
@@ -649,11 +716,6 @@ async function runSync(user, { adoptExistingIfLocalEmpty = true } = {}) {
       supabase.from('reading_progress').upsert(progressUpserts, { onConflict: 'child_id,story_id' }),
     )
   }
-  if (awardUpserts.length > 0) {
-    pushPromises.push(
-      supabase.from('points_awards').upsert(awardUpserts, { onConflict: 'child_id,award_id' }),
-    )
-  }
   if (favoriteUpserts.length > 0) {
     pushPromises.push(
       supabase.from('favorite_stories').upsert(favoriteUpserts, { onConflict: 'child_id,story_id' }),
@@ -691,7 +753,6 @@ async function runSync(user, { adoptExistingIfLocalEmpty = true } = {}) {
   replaceAllStoryQuizProgress(mergedQuizMap, { notifySync: false })
   await Promise.all([
     replaceAllReadingProgress(mergedProgress),
-    replacePointsLedger(mergedAwards),
     replaceAllFavorites(mergedFavorites),
     replaceAllUserStories(mergedStories),
     replaceGardenState(mergedGarden),
@@ -705,6 +766,7 @@ async function runSync(user, { adoptExistingIfLocalEmpty = true } = {}) {
     syncedAt: new Date().toISOString(),
     childProfiles,
     activeProfile,
+    switchedLocalData: switchedAccount,
   }
 }
 
