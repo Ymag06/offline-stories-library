@@ -185,8 +185,8 @@ export default function LibraryPage({
       <div className="mb-6 flex items-center gap-4 max-tablet:mb-4 max-compact:mb-3 max-compact:gap-3">
         <FoxMascot pose="reading" className="size-20 max-compact:size-14" loading="eager" />
         <div className="min-w-0">
-          <h1 className="m-0 mb-1 font-story text-[clamp(22px,3.2vw,40px)] font-bold leading-[1.15] tracking-[-0.035em] text-green-dark my:mb-2.5 my:leading-[1.58] my:tracking-normal">{text.searchTitle}</h1>
-          <p className="m-0 text-[clamp(12px,1.4vw,14px)] text-muted my:leading-[1.75]">{text.searchSub}</p>
+          <h1 className="m-0 mb-1 font-story text-[clamp(24px,3.4vw,42px)] font-bold leading-[1.15] tracking-[-0.035em] text-green-dark my:mb-2.5 my:leading-[1.58] my:tracking-normal">{text.searchTitle}</h1>
+          <p className="m-0 text-[clamp(13.5px,1.6vw,15.5px)] text-muted my:leading-[1.75]">{text.searchSub}</p>
         </div>
       </div>
 

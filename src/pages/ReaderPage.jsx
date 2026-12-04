@@ -759,6 +759,7 @@ export default function ReaderPage({
   };
   const overflowAdjustRef = useRef({ key: "", count: 0 });
   const savingFinishRef = useRef(false);
+  const autoRewardOutcomeRef = useRef(null);
   const displayTimingSegments = useMemo(
     () =>
       createDisplayTimingSegments(
@@ -1209,17 +1210,19 @@ export default function ReaderPage({
           pageSourceIndices: currentPageSourceIndices,
           totalPages: currentTotalPages,
         } = latestPaginationRef.current;
-        const savedPage = Number.isInteger(record?.lastPosition)
-          ? record.lastPosition
+        const rawSavedPage = record?.lastPosition ?? record?.pageIndex;
+        const savedPage = Number.isInteger(rawSavedPage) && rawSavedPage >= 0
+          ? rawSavedPage
           : 0;
         const savedSourcePage = Number.isInteger(record?.sourcePageIndex)
           ? record.sourcePageIndex
           : savedPage;
-        const savedOffsetPage = Number.isInteger(record?.lastTextOffset)
+        const rawTextOffset = record?.lastTextOffset ?? record?.textOffset;
+        const savedOffsetPage = Number.isInteger(rawTextOffset)
           ? currentPageOffsets.findIndex(
               (pageStart, index) =>
-                record.lastTextOffset >= pageStart &&
-                record.lastTextOffset <
+                rawTextOffset >= pageStart &&
+                rawTextOffset <
                   pageStart + (currentPages[index]?.length ?? 0),
             )
           : -1;
@@ -1248,9 +1251,7 @@ export default function ReaderPage({
         ) {
           restoredPage = Math.max(currentTotalPages - 1, 0);
         }
-        const restoredCompleted = Boolean(
-          record?.completed && restoredPage >= currentTotalPages - 1,
-        );
+        const restoredCompleted = Boolean(record?.completed);
         setShowCompletionModal(false);
         setCurrentPage(restoredPage);
         setCompleted(restoredCompleted);
@@ -1277,6 +1278,7 @@ export default function ReaderPage({
   }, [audioLanguage, progressKey, story.id]);
 
   useEffect(() => {
+    autoRewardOutcomeRef.current = null;
     setLearningOutcome(null);
     setShowCompletionModal(false);
     setShowLearningRewardModal(false);
@@ -1358,9 +1360,13 @@ export default function ReaderPage({
     setCompleted(true);
 
     try {
-      const outcome = !story.userCreated
-        ? await recordStoryReadCompleted(story.id).catch(() => null)
-        : null;
+      const pendingAutoOutcome = autoRewardOutcomeRef.current;
+      autoRewardOutcomeRef.current = null;
+      const outcome = pendingAutoOutcome
+        ? pendingAutoOutcome
+        : !story.userCreated
+          ? await recordStoryReadCompleted(story.id).catch(() => null)
+          : null;
       setLearningOutcome(outcome);
 
       if (outcome?.newlyUnlocked && outcome?.reward) {
@@ -1435,6 +1441,36 @@ export default function ReaderPage({
     return () => window.cancelAnimationFrame(frame);
   }, [layoutMode]);
 
+  const effectiveLastPosition =
+    layoutMode === "pages" && !isSinglePageLayout
+      ? Math.min(Math.floor(currentPage / 2) * 2 + 1, Math.max(totalPages - 1, 0))
+      : Math.min(Math.max(currentPage, 0), Math.max(totalPages - 1, 0));
+
+  const hasReachedEnd =
+    progressLoaded &&
+    loadedProgressKey === progressKey &&
+    totalPages > 0 &&
+    ((layoutMode === "pages" && effectiveLastPosition >= totalPages - 1) ||
+      (layoutMode === "scroll" &&
+        totalScrollScenes > 0 &&
+        activeScrollScene >= totalScrollScenes - 1));
+
+  useEffect(() => {
+    if (!hasReachedEnd) return;
+    if (!completed) {
+      setCompleted(true);
+    }
+    if (!story.userCreated && !completedStoryReads.includes(story.id)) {
+      recordStoryReadCompleted(story.id)
+        .then((outcome) => {
+          if (outcome?.newlyUnlocked && outcome?.reward) {
+            autoRewardOutcomeRef.current = outcome;
+          }
+        })
+        .catch(() => {});
+    }
+  }, [completed, completedStoryReads, hasReachedEnd, story.id, story.userCreated]);
+
   useEffect(() => {
     if (
       !progressLoaded ||
@@ -1443,12 +1479,13 @@ export default function ReaderPage({
     )
       return undefined;
     let active = true;
+    const isCompleted = completed || hasReachedEnd;
     const record = {
       storyId: story.id,
-      lastPosition: completed ? totalPages - 1 : currentPage,
+      lastPosition: isCompleted ? totalPages - 1 : effectiveLastPosition,
       lastTextOffset: pageOffsets[currentPage] ?? 0,
       sourcePageIndex: pageSourceIndices[currentPage] ?? currentPage,
-      completed,
+      completed: isCompleted,
       totalPages,
       audioPosition: recordedAudio ? audioPosition : undefined,
       audioLanguage: recordedAudio ? audioLanguage : undefined,
@@ -1471,6 +1508,8 @@ export default function ReaderPage({
     audioPosition,
     completed,
     currentPage,
+    effectiveLastPosition,
+    hasReachedEnd,
     loadedProgressKey,
     pageOffsets,
     progressKey,
@@ -2553,6 +2592,19 @@ export default function ReaderPage({
                       type="button"
                       onClick={() => {
                         setCompleted(true);
+                        if (totalPages > 0) {
+                          saveReadingProgress({
+                            storyId: story.id,
+                            lastPosition: totalPages - 1,
+                            lastTextOffset: pageOffsets[currentPage] ?? 0,
+                            sourcePageIndex: pageSourceIndices[currentPage] ?? currentPage,
+                            completed: true,
+                            totalPages,
+                            audioPosition: recordedAudio ? audioPosition : undefined,
+                            audioLanguage: recordedAudio ? audioLanguage : undefined,
+                            lastOpenedAt: new Date().toISOString(),
+                          }).catch(() => {});
+                        }
                         if (!story.userCreated) {
                           recordStoryReadCompleted(story.id).catch(() => {});
                         }

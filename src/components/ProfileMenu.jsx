@@ -34,6 +34,11 @@ export default function ProfileMenu({
   authUser = null,
   onOpenAccount,
   onOpenGarden,
+  canInstallPwa = false,
+  isInstalledPwa = false,
+  onInstallPwa,
+  offlineStatus = 'idle',
+  isOnline = true,
   onClose,
 }) {
   const [isEditingNickname, setIsEditingNickname] = useState(false)
@@ -381,6 +386,26 @@ export default function ProfileMenu({
           </div>
         )}
       </div>
+      {(canInstallPwa || isInstalledPwa || offlineStatus === 'ready' || !isOnline) && (
+        <div className="mt-[clamp(10px,2vw,14px)] flex flex-col gap-2 rounded-[clamp(14px,2.4vw,16px)] border border-[#cde3d2] bg-[#eef8f1] p-[clamp(10px,2vw,12px)] warm:border-[#9AB589] warm:bg-[#DFECCF]/80 dark:border-[#36523E] dark:bg-[#1D2A21]">
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[11.5px] font-extrabold text-[#1f6a3c] warm:text-[#2F3E28] dark:text-[#A9DFBA]">
+              <span className="size-2 shrink-0 rounded-full bg-[#2a9d5c] dark:bg-[#7ED9A1]" aria-hidden="true" />
+              <span>{!isOnline ? text.offlineActiveNow : isInstalledPwa ? text.pwaInstalledBadge : text.offlineSaved}</span>
+            </span>
+          </div>
+          {canInstallPwa && typeof onInstallPwa === 'function' && (
+            <button
+              type="button"
+              onClick={() => onInstallPwa()}
+              className="inline-flex min-h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border-0 bg-[#2f8f5b] px-3 py-1.5 text-xs font-extrabold text-white shadow-[0_2px_0_#206941] transition-[transform,background] hover:bg-[#277b4d] active:translate-y-px warm:bg-[#3A7D56] warm:shadow-[0_2px_0_#26563B] dark:bg-[#4B9B6C] dark:text-[#0F1B14]"
+            >
+              <SparklesIcon className="size-3.5 shrink-0" />
+              <span>{text.pwaInstallButton}</span>
+            </button>
+          )}
+        </div>
+      )}
     </section>
   )
 }

@@ -69,25 +69,25 @@ export default function CompanionBanner({
       aria-live={ariaLive}
     >
       <div
-        className={`grid shrink-0 place-items-center rounded-2xl border p-1 shadow-[0_4px_10px_rgba(24,42,58,0.07)] ${
+        className={`grid shrink-0 place-items-center ${
           compact
-            ? 'size-[clamp(44px,8vw,54px)]'
-            : 'size-[clamp(52px,9vw,64px)]'
-        } ${styles.avatar}`}
+            ? 'size-[clamp(46px,8.5vw,58px)]'
+            : 'size-[clamp(54px,9.5vw,68px)]'
+        }`}
       >
-        <FoxMascot pose={pose} className="size-full" loading="eager" />
+        <FoxMascot pose={pose} className="size-full drop-shadow-[0_4px_8px_rgba(24,42,58,0.12)]" loading="eager" />
       </div>
 
       <div className="min-w-0 flex-1 text-left">
         {(name || badge) && (
           <div className="mb-0.5 flex flex-wrap items-center gap-1.5">
             {name && (
-              <span className={`text-[10.5px] font-extrabold tracking-wide uppercase ${styles.name}`}>
+              <span className={`text-[11.5px] font-extrabold tracking-wide uppercase ${styles.name}`}>
                 {name}
               </span>
             )}
             {badge && (
-              <span className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold leading-none ${styles.badge}`}>
+              <span className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold leading-none ${styles.badge}`}>
                 {badge}
               </span>
             )}
@@ -96,7 +96,7 @@ export default function CompanionBanner({
         {message && (
           <p
             className={`m-0 font-semibold leading-[1.55] my:leading-[1.78] ${
-              compact ? 'text-[clamp(12px,1.8vw,13.5px)]' : 'text-[clamp(12.5px,1.9vw,14.5px)]'
+              compact ? 'text-[clamp(13.5px,1.9vw,15px)]' : 'text-[clamp(14px,2vw,16px)]'
             } ${styles.message}`}
           >
             “{message}”

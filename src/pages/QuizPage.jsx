@@ -38,10 +38,10 @@ export default function QuizPage({ text, language, onStartQuiz, onBack }) {
         <span className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#315fce] warm:text-[#73624E] dark:text-[#EAB952]">
           {text.brand}
         </span>
-        <h1 className="mt-1.5 mb-1 font-story text-[clamp(28px,3.2vw,38px)] font-bold leading-[1.15] tracking-[-0.03em] text-green-dark my:mb-2 my:leading-[1.58] my:tracking-normal max-compact:text-[26px]">
+        <h1 className="mt-1.5 mb-1 font-story text-[clamp(26px,3.4vw,40px)] font-bold leading-[1.15] tracking-[-0.03em] text-green-dark my:mb-2 my:leading-[1.58] my:tracking-normal">
           {text.quizPageTitle}
         </h1>
-        <p className="m-0 max-w-[580px] text-sm text-muted my:leading-[1.75] max-compact:text-xs">
+        <p className="m-0 max-w-[600px] text-[clamp(13.5px,1.6vw,15.5px)] text-muted my:leading-[1.75]">
           {text.quizPageSub}
         </p>
       </div>

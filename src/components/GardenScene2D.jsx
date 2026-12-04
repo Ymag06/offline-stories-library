@@ -5,28 +5,26 @@ import {
   GardenSoilPatch2D,
 } from './GardenArt.jsx'
 import {
+  FLYING_BIRD_PROP,
   GARDEN_SCENE_CONFIG,
   GARDEN_WORLD_PROPS,
   getLocalizedGardenText,
   getVisibleGardenSceneEntries,
+  TREE_SQUIRREL_PROP,
 } from '../data/gardenCatalog.js'
 import { resolveGardenBackgroundSrc } from '../lib/gardenAssets.js'
 
 const AMBIENT_MOTES = [
-  { left: '42%', top: '20%', delay: '0s', size: 7, minStage: 0 },
-  { left: '62%', top: '16%', delay: '-1.4s', size: 6, minStage: 0 },
-  { left: '80%', top: '68%', delay: '-3.2s', size: 7, minStage: 0 },
-  { left: '24%', top: '66%', delay: '-0.8s', size: 6, minStage: 6 },
-  { left: '54%', top: '60%', delay: '-2.1s', size: 7, minStage: 6 },
-  { left: '84%', top: '24%', delay: '-2.7s', size: 7, minStage: 6 },
-  { left: '49%', top: '34%', delay: '-1.1s', size: 8, minStage: 9 },
-  { left: '67%', top: '38%', delay: '-2.5s', size: 8, minStage: 9 },
-  { left: '36%', top: '57%', delay: '-0.6s', size: 8, minStage: 9 },
-  { left: '73%', top: '57%', delay: '-2.9s', size: 8, minStage: 9 },
-  { left: '58%', top: '24%', delay: '-3.6s', size: 9, minStage: 10 },
-  { left: '32%', top: '22%', delay: '-1.8s', size: 7, minStage: 10 },
-  { left: '26%', top: '52%', delay: '-1.2s', size: 8, minStage: 13 },
-  { left: '29%', top: '38%', delay: '-3.1s', size: 9, minStage: 15 },
+  { left: '42%', top: '26%', delay: '0s', size: 7, minStage: 0, darkVisible: false },
+  { left: '64%', top: '22%', delay: '-1.4s', size: 6, minStage: 0, darkVisible: false },
+  { left: '78%', top: '68%', delay: '-3.2s', size: 7, minStage: 0, darkVisible: true },
+  { left: '26%', top: '66%', delay: '-0.8s', size: 6, minStage: 6, darkVisible: false },
+  { left: '54%', top: '60%', delay: '-2.1s', size: 7, minStage: 6, darkVisible: false },
+  { left: '84%', top: '28%', delay: '-2.7s', size: 7, minStage: 6, darkVisible: false },
+  { left: '48%', top: '44%', delay: '-1.1s', size: 7, minStage: 9, darkVisible: true },
+  { left: '67%', top: '42%', delay: '-2.5s', size: 7, minStage: 9, darkVisible: false },
+  { left: '36%', top: '57%', delay: '-0.6s', size: 7, minStage: 9, darkVisible: false },
+  { left: '58%', top: '28%', delay: '-3.6s', size: 8, minStage: 10, darkVisible: false },
 ]
 
 const DARK_SKY_STARS = [
@@ -307,6 +305,95 @@ function WorldPropReactionParticles({ reaction, burstKey }) {
     )
   }
 
+  if (reaction === 'sunshine') {
+    const rays = [
+      { left: '24%', top: '34%', tx: '-26px', ty: '-18px', delay: '0ms', glyph: '✦', color: '#ffcf40' },
+      { left: '50%', top: '16%', tx: '0px', ty: '-30px', delay: '60ms', glyph: '✨', color: '#ffe57f' },
+      { left: '78%', top: '36%', tx: '26px', ty: '-16px', delay: '110ms', glyph: '✦', color: '#ffcf40' },
+      { left: '34%', top: '76%', tx: '-20px', ty: '24px', delay: '140ms', glyph: '✧', color: '#ffe27a' },
+      { left: '68%', top: '76%', tx: '20px', ty: '24px', delay: '170ms', glyph: '✧', color: '#ffe27a' },
+    ]
+    return (
+      <span key={burstKey} className="pointer-events-none absolute inset-0 z-20 overflow-visible" aria-hidden="true">
+        {rays.map((sp, idx) => (
+          <span
+            key={idx}
+            className="garden-sparkle-pop absolute text-sm font-extrabold drop-shadow-[0_0_8px_rgba(255,212,77,0.8)]"
+            style={{
+              left: sp.left,
+              top: sp.top,
+              color: sp.color,
+              '--g-tx': sp.tx,
+              '--g-ty': sp.ty,
+              '--g-delay': sp.delay,
+            }}
+          >
+            {sp.glyph}
+          </span>
+        ))}
+      </span>
+    )
+  }
+
+  if (reaction === 'cloud') {
+    const mistDrops = [
+      { left: '28%', top: '76%', txMid: '-2px', tx: '-4px', ty: '48px', rot: '0deg', delay: '0ms' },
+      { left: '46%', top: '82%', txMid: '2px', tx: '0px', ty: '56px', rot: '0deg', delay: '70ms' },
+      { left: '64%', top: '78%', txMid: '-2px', tx: '4px', ty: '50px', rot: '0deg', delay: '130ms' },
+      { left: '76%', top: '74%', txMid: '2px', tx: '6px', ty: '44px', rot: '0deg', delay: '190ms' },
+    ]
+    return (
+      <span key={burstKey} className="pointer-events-none absolute inset-0 z-20 overflow-visible" aria-hidden="true">
+        {mistDrops.map((drop, idx) => (
+          <svg
+            key={idx}
+            viewBox="0 0 12 16"
+            className="garden-leaf-fall absolute h-3 w-2.5 drop-shadow-[0_1px_3px_rgba(88,164,218,0.4)]"
+            style={{
+              left: drop.left,
+              top: drop.top,
+              '--g-tx-mid': drop.txMid,
+              '--g-tx': drop.tx,
+              '--g-ty': drop.ty,
+              '--g-rot': drop.rot,
+              '--g-delay': drop.delay,
+            }}
+          >
+            <path d="M6 1 C9 6 11 9.5 11 11.5 A5 5 0 0 1 1 11.5 C1 9.5 3 6 6 1 Z" fill="#8fd6ff" stroke="#4796c9" strokeWidth="1" />
+          </svg>
+        ))}
+      </span>
+    )
+  }
+
+  if (reaction === 'flutter') {
+    const swirls = [
+      { left: '24%', top: '26%', tx: '-24px', ty: '-26px', delay: '0ms', glyph: '✦', color: '#ffd35c' },
+      { left: '54%', top: '14%', tx: '8px', ty: '-36px', delay: '60ms', glyph: '✿', color: '#b7a6ff' },
+      { left: '78%', top: '30%', tx: '24px', ty: '-22px', delay: '120ms', glyph: '✧', color: '#7ccbff' },
+    ]
+    return (
+      <span key={burstKey} className="pointer-events-none absolute inset-0 z-20 overflow-visible" aria-hidden="true">
+        {swirls.map((sw, idx) => (
+          <span
+            key={idx}
+            className="garden-sparkle-pop absolute text-sm font-extrabold drop-shadow-[0_2px_4px_rgba(255,255,255,0.8)]"
+            style={{
+              left: sw.left,
+              top: sw.top,
+              color: sw.color,
+              '--g-tx': sw.tx,
+              '--g-ty': sw.ty,
+              '--g-delay': sw.delay,
+            }}
+          >
+            {sw.glyph}
+          </span>
+        ))}
+      </span>
+    )
+  }
+
   // Lantern warm glow sparks
   const sparks = [
     { left: '42%', top: '26%', tx: '-20px', ty: '-32px', delay: '0ms', glyph: '✦' },
@@ -349,10 +436,10 @@ function PlayActionEffects({ playEffect, hasCompanionPlant }) {
     ]
     const companionDrops = hasCompanionPlant
       ? [
-          { left: '21%', top: '38%', txMid: '2px', tx: '3px', ty: '120px', rot: '0deg', delay: '50ms' },
-          { left: '26%', top: '32%', txMid: '-2px', tx: '-1px', ty: '132px', rot: '0deg', delay: '110ms' },
-          { left: '31%', top: '36%', txMid: '2px', tx: '4px', ty: '124px', rot: '0deg', delay: '170ms' },
-          { left: '28%', top: '28%', txMid: '-1px', tx: '0px', ty: '140px', rot: '0deg', delay: '220ms' },
+          { left: '76%', top: '34%', txMid: '2px', tx: '3px', ty: '124px', rot: '0deg', delay: '50ms' },
+          { left: '81%', top: '28%', txMid: '-2px', tx: '-1px', ty: '136px', rot: '0deg', delay: '110ms' },
+          { left: '86%', top: '32%', txMid: '2px', tx: '4px', ty: '128px', rot: '0deg', delay: '170ms' },
+          { left: '83%', top: '24%', txMid: '-1px', tx: '0px', ty: '142px', rot: '0deg', delay: '220ms' },
         ]
       : []
     const allDrops = [...heroDrops, ...companionDrops]
@@ -386,12 +473,14 @@ function PlayActionEffects({ playEffect, hasCompanionPlant }) {
 
   if (playEffect.type === 'song') {
     const notes = [
-      { left: '22%', top: '42%', tx: '-18px', ty: '-58px', delay: '0ms', glyph: '♪', color: '#2e88d6' },
-      { left: '36%', top: '34%', tx: '12px', ty: '-66px', delay: '80ms', glyph: '♫', color: '#f0823c' },
-      { left: '52%', top: '30%', tx: '-10px', ty: '-70px', delay: '150ms', glyph: '♬', color: '#39a85d' },
-      { left: '66%', top: '36%', tx: '18px', ty: '-62px', delay: '60ms', glyph: '♪', color: '#e86694' },
-      { left: '78%', top: '28%', tx: '14px', ty: '-64px', delay: '120ms', glyph: '♫', color: '#f5b82e' },
-      { left: '85%', top: '32%', tx: '22px', ty: '-54px', delay: '200ms', glyph: '♪', color: '#3596e8' },
+      { left: '30%', top: '18%', tx: '-14px', ty: '-54px', delay: '0ms', glyph: '♪', color: '#e86694' },
+      { left: '33%', top: '16%', tx: '16px', ty: '-60px', delay: '120ms', glyph: '♫', color: '#f0823c' },
+      { left: '48%', top: '26%', tx: '-10px', ty: '-68px', delay: '90ms', glyph: '♬', color: '#39a85d' },
+      { left: '62%', top: '22%', tx: '18px', ty: '-62px', delay: '60ms', glyph: '♪', color: '#2e88d6' },
+      { left: '71%', top: '28%', tx: '12px', ty: '-64px', delay: '150ms', glyph: '♫', color: '#f5b82e' },
+      { left: '75%', top: '26%', tx: '22px', ty: '-56px', delay: '220ms', glyph: '♪', color: '#3596e8' },
+      { left: '22%', top: '36%', tx: '-18px', ty: '-56px', delay: '180ms', glyph: '♬', color: '#9c6ade' },
+      { left: '84%', top: '30%', tx: '16px', ty: '-58px', delay: '260ms', glyph: '♫', color: '#e86694' },
     ]
     return (
       <div
@@ -453,6 +542,76 @@ function PlayActionEffects({ playEffect, hasCompanionPlant }) {
         </span>
       ))}
     </div>
+  )
+}
+
+function TreeSquirrelSvg({ className = '' }) {
+  return (
+    <svg viewBox="-26 -34 72 64" className={className} aria-hidden="true">
+      {/* Fluffy Curled Tail */}
+      <path
+        d="M12 18 C34 14 40 -14 24 -24 C12 -30 4 -16 14 -8 C20 -4 18 8 10 12 Z"
+        fill="#c97236"
+        stroke="#733c17"
+        strokeWidth="2.2"
+        className="garden-sway"
+        style={{ transformOrigin: '10px 14px' }}
+      />
+      <path d="M22 -18 C30 -12 30 2 18 10" stroke="#e89e64" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+      {/* Body */}
+      <ellipse cx="0" cy="8" rx="14" ry="16" fill="#d47d3d" stroke="#733c17" strokeWidth="2.2" />
+      <ellipse cx="-4" cy="10" rx="7.5" ry="11" fill="#f7dec0" />
+      {/* Head & Ears */}
+      <ellipse cx="-8" cy="-18" rx="4.5" ry="7.5" transform="rotate(-14 -8 -18)" fill="#c97236" stroke="#733c17" strokeWidth="1.9" />
+      <ellipse cx="2" cy="-18" rx="4.5" ry="7.5" transform="rotate(14 2 -18)" fill="#c97236" stroke="#733c17" strokeWidth="1.9" />
+      <circle cx="-4" cy="-9" r="11.5" fill="#d47d3d" stroke="#733c17" strokeWidth="2.1" />
+      <circle cx="-8.5" cy="-10" r="2.2" fill="#23160d" />
+      <circle cx="-9" cy="-10.6" r="0.75" fill="#ffffff" />
+      <circle cx="-13.5" cy="-7" r="2.1" fill="#3a2011" />
+      {/* Tiny Acorn held in Paws */}
+      <ellipse cx="-14" cy="6" rx="5.5" ry="6.5" fill="#c4813d" stroke="#663d16" strokeWidth="1.6" />
+      <path d="M-19 3 Q-14 -1 -9 3 Z" fill="#73451d" />
+    </svg>
+  )
+}
+
+function FlyingSongbirdSvg({ className = '' }) {
+  return (
+    <svg viewBox="0 0 84 64" className={className} aria-hidden="true">
+      {/* Back Flapping Wing */}
+      <g className="garden-bird-wing-flap" style={{ transformOrigin: '42px 30px', animationDelay: '-0.12s' }}>
+        <path
+          d="M42 30 C32 10 20 8 14 16 C22 22 30 28 42 32 Z"
+          fill="#2d7ec2"
+          stroke="#1e5385"
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+      </g>
+      {/* Tail Feathers */}
+      <path d="M24 35 L6 27 L14 42 Z" fill="#2d7ec2" stroke="#1e5385" strokeWidth="1.6" strokeLinejoin="round" />
+      {/* Round Sky-Blue Body */}
+      <ellipse cx="42" cy="35" rx="19" ry="13.5" fill="#4fa8e8" stroke="#246296" strokeWidth="1.9" />
+      {/* Soft Cream Belly */}
+      <ellipse cx="45" cy="40" rx="11.5" ry="7.5" fill="#e6f6ff" />
+      {/* Front Flapping Wing */}
+      <g className="garden-bird-wing-flap" style={{ transformOrigin: '40px 33px' }}>
+        <path
+          d="M40 33 C28 12 16 14 12 24 C22 27 31 32 40 36 Z"
+          fill="#3589cc"
+          stroke="#1e5385"
+          strokeWidth="1.7"
+          strokeLinejoin="round"
+        />
+      </g>
+      {/* Head */}
+      <circle cx="56" cy="25" r="10.5" fill="#4fa8e8" stroke="#246296" strokeWidth="1.8" />
+      {/* Golden Beak */}
+      <path d="M66 23 L78 26 L66 29 Z" fill="#f7b733" stroke="#a66f14" strokeWidth="1.3" strokeLinejoin="round" />
+      {/* Bright Eye */}
+      <circle cx="59" cy="23" r="2.2" fill="#172b4d" />
+      <circle cx="59.8" cy="22.2" r="0.8" fill="#ffffff" />
+    </svg>
   )
 }
 
@@ -562,7 +721,9 @@ export default function GardenScene2D({
         {AMBIENT_MOTES.filter((mote) => activeStageNumber >= mote.minStage).map((mote, index) => (
           <span
             key={`mote-${index}`}
-            className="garden-mote absolute rounded-full bg-[#fff7c4]/90 shadow-[0_0_8px_rgba(255,222,115,0.85)] dark:bg-[#ffe382] dark:shadow-[0_0_12px_rgba(255,220,105,0.95)]"
+            className={`garden-mote absolute rounded-full bg-[#fff7c4]/85 shadow-[0_0_8px_rgba(255,222,115,0.8)] dark:bg-[#ffe382] dark:shadow-[0_0_10px_rgba(255,220,105,0.88)] ${
+              mote.darkVisible ? '' : 'dark:hidden'
+            }`}
             style={{
               left: mote.left,
               top: mote.top,
@@ -597,7 +758,9 @@ export default function GardenScene2D({
           const { x, y, w, h } = prop.bounds
           const bottomPct = ((900 - (y + h)) / 900) * 100
           const heightPct = (h / 900) * 100
-          const isPropTapped = tappedProp?.id === prop.id
+          const isPropTapped =
+            tappedProp?.id === prop.id ||
+            (tappedProp?.id === 'birds-sing' && (prop.id === 'sign-bird' || prop.id === 'birdhouse'))
 
           return (
             <button
@@ -612,7 +775,9 @@ export default function GardenScene2D({
                 height: `calc(${heightPct}% * var(--garden-y-scale, 1))`,
                 zIndex: 16,
               }}
-              className="absolute cursor-pointer rounded-2xl border-0 bg-transparent p-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              className={`absolute cursor-pointer rounded-2xl border-0 bg-transparent p-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+                prop.dayOnly ? 'dark:hidden' : ''
+              }`}
             >
               {isPropTapped && (
                 <WorldPropReactionParticles
@@ -775,6 +940,94 @@ export default function GardenScene2D({
           </button>
         )
       })}
+
+      {/* Layer 25: Stage 7+ Tree Squirrel climbing & scurrying up the Hero Wonder Tree */}
+      {activeStageNumber >= 7 && (
+        interactive && onTapWorldProp ? (
+          <button
+            type="button"
+            onClick={() => onTapWorldProp(TREE_SQUIRREL_PROP)}
+            aria-label={getLocalizedGardenText(TREE_SQUIRREL_PROP.label, language)}
+            style={{
+              left: '53.5%',
+              bottom: '24%',
+              width: 'clamp(30px, 4.6%, 64px)',
+              zIndex: 25,
+            }}
+            className="garden-squirrel-climb absolute cursor-pointer rounded-full border-0 bg-transparent p-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          >
+            {tappedProp?.id === 'tree-squirrel' && (
+              <WorldPropReactionParticles
+                reaction={TREE_SQUIRREL_PROP.reaction}
+                burstKey={tappedProp.nonce}
+              />
+            )}
+            <span
+              key={tappedProp?.id === 'tree-squirrel' ? `squirrel-${tappedProp.nonce}` : 'squirrel-idle'}
+              className={`block ${tappedProp?.id === 'tree-squirrel' ? 'garden-hop' : ''}`}
+            >
+              <TreeSquirrelSvg className="aspect-[72/64] w-full drop-shadow-[0_3px_5px_rgba(32,20,8,0.28)]" />
+            </span>
+          </button>
+        ) : (
+          <div
+            style={{
+              left: '53.5%',
+              bottom: '24%',
+              width: 'clamp(22px, 4.4%, 56px)',
+              zIndex: 25,
+            }}
+            className="garden-squirrel-climb pointer-events-none absolute"
+            aria-hidden="true"
+          >
+            <TreeSquirrelSvg className="aspect-[72/64] w-full drop-shadow-[0_3px_5px_rgba(32,20,8,0.28)]" />
+          </div>
+        )
+      )}
+
+      {/* Layer 26: Cheerful Blue Songbird flying continuously around the garden sky & meadow */}
+      {interactive && onTapWorldProp ? (
+        <button
+          type="button"
+          onClick={() => onTapWorldProp(FLYING_BIRD_PROP)}
+          aria-label={getLocalizedGardenText(FLYING_BIRD_PROP.label, language)}
+          style={{
+            width: 'clamp(34px, 5.2%, 72px)',
+            zIndex: 26,
+          }}
+          className="garden-bird-fly-around absolute cursor-pointer rounded-full border-0 bg-transparent p-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          {(tappedProp?.id === 'flying-bird' || tappedProp?.id === 'birds-sing') && (
+            <WorldPropReactionParticles
+              reaction={FLYING_BIRD_PROP.reaction}
+              burstKey={tappedProp.nonce}
+            />
+          )}
+          <span
+            key={
+              tappedProp?.id === 'flying-bird' || tappedProp?.id === 'birds-sing'
+                ? `flying-bird-${tappedProp.nonce}`
+                : 'flying-bird-idle'
+            }
+            className={`block ${
+              tappedProp?.id === 'flying-bird' || tappedProp?.id === 'birds-sing' ? 'garden-hop' : ''
+            }`}
+          >
+            <FlyingSongbirdSvg className="aspect-[84/64] w-full drop-shadow-[0_3px_6px_rgba(24,56,92,0.28)]" />
+          </span>
+        </button>
+      ) : (
+        <div
+          style={{
+            width: 'clamp(24px, 5%, 60px)',
+            zIndex: 26,
+          }}
+          className="garden-bird-fly-around pointer-events-none absolute"
+          aria-hidden="true"
+        >
+          <FlyingSongbirdSvg className="aspect-[84/64] w-full drop-shadow-[0_3px_6px_rgba(24,56,92,0.28)]" />
+        </div>
+      )}
 
       {/* Layer 28: Kid-Friendly Garden Play Button Effects (Water Shower, Bird Song, Magic Sparkles) */}
       {interactive && playEffect && (

@@ -533,6 +533,131 @@ button:active:not(:disabled) {
   animation: garden-bird-glide 16s ease-in-out infinite;
 }
 
+@keyframes garden-squirrel-climb {
+  0%, 14% {
+    transform: translate(-50%, 0%) rotate(0deg);
+  }
+  26% {
+    transform: translate(-36%, -34%) rotate(-8deg);
+  }
+  38%, 54% {
+    transform: translate(-22%, -78%) rotate(4deg);
+  }
+  66% {
+    transform: translate(-38%, -40%) rotate(8deg);
+  }
+  78%, 100% {
+    transform: translate(-50%, 0%) rotate(0deg);
+  }
+}
+
+.garden-squirrel-climb {
+  animation: garden-squirrel-climb 11s ease-in-out infinite;
+}
+
+@keyframes garden-bird-fly-around {
+  0% {
+    left: 16%;
+    top: 24%;
+    transform: translate(-50%, -50%) scaleX(1) rotate(-4deg);
+  }
+  18% {
+    left: 42%;
+    top: 13%;
+    transform: translate(-50%, -50%) scaleX(1) rotate(3deg);
+  }
+  36% {
+    left: 74%;
+    top: 20%;
+    transform: translate(-50%, -50%) scaleX(1) rotate(-3deg);
+  }
+  48% {
+    left: 82%;
+    top: 27%;
+    transform: translate(-50%, -50%) scaleX(1) rotate(2deg);
+  }
+  51% {
+    left: 82%;
+    top: 27%;
+    transform: translate(-50%, -50%) scaleX(-1) rotate(2deg);
+  }
+  68% {
+    left: 56%;
+    top: 31%;
+    transform: translate(-50%, -50%) scaleX(-1) rotate(-4deg);
+  }
+  86% {
+    left: 24%;
+    top: 18%;
+    transform: translate(-50%, -50%) scaleX(-1) rotate(3deg);
+  }
+  97% {
+    left: 16%;
+    top: 24%;
+    transform: translate(-50%, -50%) scaleX(-1) rotate(-2deg);
+  }
+  100% {
+    left: 16%;
+    top: 24%;
+    transform: translate(-50%, -50%) scaleX(1) rotate(-4deg);
+  }
+}
+
+.garden-bird-fly-around {
+  animation: garden-bird-fly-around 18s ease-in-out infinite;
+}
+
+@keyframes garden-bird-wing-flap {
+  0% {
+    transform: scaleY(1) rotate(0deg);
+  }
+  100% {
+    transform: scaleY(-0.65) rotate(-14deg);
+  }
+}
+
+.garden-bird-wing-flap {
+  animation: garden-bird-wing-flap 0.34s ease-in-out infinite alternate;
+}
+
+@keyframes garden-frog-crawl {
+  0%, 10% { transform: translate(0px, 0px) scaleX(1) scaleY(1); }
+  14% { transform: translate(12px, -11px) scaleX(1.06) scaleY(0.95); }
+  20%, 30% { transform: translate(38px, 0px) scaleX(1) scaleY(1); }
+  34% { transform: translate(52px, -10px) scaleX(1.06) scaleY(0.95); }
+  40%, 48% { transform: translate(78px, 2px) scaleX(1) scaleY(1); }
+  50%, 58% { transform: translate(78px, 2px) scaleX(-1) scaleY(1); }
+  63% { transform: translate(62px, -11px) scaleX(-1.06) scaleY(0.95); }
+  70%, 80% { transform: translate(36px, 1px) scaleX(-1) scaleY(1); }
+  85% { transform: translate(18px, -10px) scaleX(-1.06) scaleY(0.95); }
+  92%, 98% { transform: translate(0px, 0px) scaleX(-1) scaleY(1); }
+  100% { transform: translate(0px, 0px) scaleX(1) scaleY(1); }
+}
+
+@keyframes garden-rabbit-jump {
+  0%, 12% { transform: translate(0px, 0px) scaleX(1) scaleY(1); }
+  15% { transform: translate(0px, 3px) scaleX(1.06) scaleY(0.92); }
+  21% { transform: translate(-28px, -30px) scaleX(0.96) scaleY(1.06); }
+  27%, 38% { transform: translate(-56px, 0px) scaleX(1) scaleY(1); }
+  41% { transform: translate(-56px, 3px) scaleX(1.06) scaleY(0.92); }
+  47% { transform: translate(-84px, -28px) scaleX(0.96) scaleY(1.06); }
+  53%, 62% { transform: translate(-112px, 2px) scaleX(1) scaleY(1); }
+  64%, 70% { transform: translate(-112px, 2px) scaleX(-1) scaleY(1); }
+  76% { transform: translate(-82px, -30px) scaleX(-0.96) scaleY(1.06); }
+  82%, 88% { transform: translate(-54px, 0px) scaleX(-1) scaleY(1); }
+  93% { transform: translate(-26px, -26px) scaleX(-0.96) scaleY(1.06); }
+  98% { transform: translate(0px, 0px) scaleX(-1) scaleY(1); }
+  100% { transform: translate(0px, 0px) scaleX(1) scaleY(1); }
+}
+
+.garden-frog-crawl {
+  animation: garden-frog-crawl 11.5s ease-in-out infinite;
+}
+
+.garden-rabbit-jump {
+  animation: garden-rabbit-jump 9.5s ease-in-out infinite;
+}
+
 /* Home hero calm storybook atmosphere animations */
 @keyframes hero-lantern-glow {
   0%, 100% { opacity: 0.48; transform: translate(-50%, -50%) scale(0.94); }
@@ -1112,6 +1237,11 @@ button:active:not(:disabled) {
   .garden-lantern-sway,
   .garden-lantern-glow,
   .garden-aurora-drift,
+  .garden-frog-crawl,
+  .garden-rabbit-jump,
+  .garden-squirrel-climb,
+  .garden-bird-fly-around,
+  .garden-bird-wing-flap,
   .fox-float,
   .fox-celebrate {
     animation: none;

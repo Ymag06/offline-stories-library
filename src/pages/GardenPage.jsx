@@ -23,6 +23,7 @@ import {
 } from '../data/gardenCatalog.js'
 import { stories as builtInStories } from '../data/stories.js'
 import { getStoryChallenge } from '../data/storyChallenges/index.js'
+import { playBirdSongChirp, playShortBirdChirp } from '../lib/gardenSounds.js'
 import {
   clearPendingRewardAnimation,
   GARDEN_UPDATED_EVENT,
@@ -36,7 +37,7 @@ const BUILT_IN_STORY_MAP = new Map(builtInStories.map((story) => [story.id, stor
 const TOTAL_BUILT_IN_STORIES = builtInStories.length
 const TOTAL_STORY_QUIZZES = builtInStories.filter((story) => Boolean(getStoryChallenge(story.id))).length
 
-// Default to real live progress; keep the 0–10 Preview bar available for testing.
+// Default to real live progress; keep the 0–15 Preview bar available for testing.
 const DEFAULT_TEST_PREVIEW_COUNT = null
 
 function buildPreviewEntries(count) {
@@ -60,6 +61,7 @@ export default function GardenPage({
   const [userStoryTitles, setUserStoryTitles] = useState(() => new Map())
   const [status, setStatus] = useState('loading')
   const [previewCount, setPreviewCount] = useState(DEFAULT_TEST_PREVIEW_COUNT)
+  const [previewOpen, setPreviewOpen] = useState(false)
   const [selectedRewardId, setSelectedRewardId] = useState(
     DEFAULT_TEST_PREVIEW_COUNT > 0
       ? GARDEN_REWARD_PROGRESSION[DEFAULT_TEST_PREVIEW_COUNT - 1]?.id || null
@@ -303,6 +305,10 @@ export default function GardenPage({
     const nextTapCount = (propTapCountsRef.current[prop.id] || 0) + 1
     propTapCountsRef.current[prop.id] = nextTapCount
 
+    if (prop.id === 'sign-bird' || prop.id === 'birdhouse' || prop.id === 'flying-bird') {
+      playShortBirdChirp()
+    }
+
     setNewlyArrivedRewardId(null)
     setGardenMessage(pickWorldPropMessage(prop, language, nextTapCount - 1))
     setTappedProp({ id: prop.id, nonce: Date.now() + nextTapCount })
@@ -347,11 +353,10 @@ export default function GardenPage({
     }
 
     if (actionType === 'song') {
-      if (activeCompletedCount >= 5) {
-        setTappedProp({ id: 'birdhouse', nonce })
-        if (propTimerRef.current) window.clearTimeout(propTimerRef.current)
-        propTimerRef.current = window.setTimeout(() => setTappedProp(null), 1150)
-      }
+      playBirdSongChirp()
+      setTappedProp({ id: 'birds-sing', nonce })
+      if (propTimerRef.current) window.clearTimeout(propTimerRef.current)
+      propTimerRef.current = window.setTimeout(() => setTappedProp(null), 1400)
       setGardenMessage(text.gardenPlaySongMessage)
       return
     }
@@ -401,25 +406,25 @@ export default function GardenPage({
   return (
     <section className="mx-auto max-w-[1180px] pt-1 pb-12 max-compact:pb-8">
       {/* Slim Airy Top Row: Back + Compact Learning Progress Pill */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5 max-compact:mb-2.5 max-compact:flex-nowrap max-compact:gap-2">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 max-compact:mb-2 max-compact:flex-nowrap">
         <BackButton label={text.back} onClick={onBack} />
 
-        <div className="inline-flex min-w-0 items-center gap-2.5 rounded-full border border-[#c7e4ce] bg-white/90 py-1.5 pr-4 pl-2.5 shadow-[0_6px_18px_rgba(32,94,54,0.08)] backdrop-blur-xs warm:border-[#C6A76E] warm:bg-[#F2E6CE]/95 dark:border-[#395340] dark:bg-[#202621]/95 max-compact:gap-2 max-compact:py-1 max-compact:pr-3 max-compact:pl-1.5">
-          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#e3f7e9] text-[#1f6a3c] warm:bg-[#C6D8B9] warm:text-[#2F3E28] dark:bg-[#273C2E] dark:text-[#A9DFBA] max-compact:size-7">
-            <SproutIcon className="size-4.5 max-compact:size-4" />
+        <div className="inline-flex min-w-0 items-center gap-[clamp(6px,1.4vw,10px)] rounded-full border border-[#c7e4ce] bg-white/90 py-[clamp(3px,0.8vw,5px)] pr-[clamp(9px,2vw,14px)] pl-[clamp(5px,1.2vw,8px)] shadow-[0_6px_18px_rgba(32,94,54,0.08)] backdrop-blur-xs warm:border-[#C6A76E] warm:bg-[#F2E6CE]/95 dark:border-[#395340] dark:bg-[#202621]/95">
+          <span className="grid size-[clamp(24px,4.5vw,30px)] shrink-0 place-items-center rounded-full bg-[#e3f7e9] text-[#1f6a3c] warm:bg-[#C6D8B9] warm:text-[#2F3E28] dark:bg-[#273C2E] dark:text-[#A9DFBA]">
+            <SproutIcon className="size-[clamp(13px,2.4vw,17px)]" />
           </span>
-          <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-2">
             <div className="min-w-0 leading-tight">
-              <span className="block font-story text-sm font-extrabold text-[#19442e] warm:text-[#3E3226] dark:text-[#F7EFE2] max-compact:text-[13px]">
+              <span className="block font-story text-[clamp(11.5px,2vw,13.5px)] font-extrabold text-[#19442e] warm:text-[#3E3226] dark:text-[#F7EFE2]">
                 {activeCompletedCount}
                 <span className="font-bold opacity-55"> / {totalConfiguredRewards}</span>
               </span>
-              <span className="block truncate text-[10.5px] font-bold text-[#4a6e58] warm:text-[#6B5A45] dark:text-[#B9AEA0] max-compact:text-[10px]">
+              <span className="block truncate text-[clamp(9px,1.5vw,10.5px)] font-bold text-[#4a6e58] warm:text-[#6B5A45] dark:text-[#B9AEA0]">
                 {text.gardenLearningsCompletedLabel}
               </span>
             </div>
             <div
-              className="h-2 w-16 shrink-0 overflow-hidden rounded-full bg-[#e0f0e4] warm:bg-[#DFCA9E] dark:bg-[#2E3B32] max-compact:hidden"
+              className="h-1.5 w-14 shrink-0 overflow-hidden rounded-full bg-[#e0f0e4] warm:bg-[#DFCA9E] dark:bg-[#2E3B32] max-compact:hidden"
               aria-hidden="true"
             >
               <div
@@ -431,59 +436,78 @@ export default function GardenPage({
         </div>
       </div>
 
-      {/* Editorial Storybook Title + Single-Row Scrollable 0–10 Preview Bar */}
-      <header className="mb-4 flex flex-col gap-3 wide:flex-row wide:items-end wide:justify-between max-compact:mb-3 max-compact:gap-2.5">
-        <div className="min-w-0 flex-1">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#c3e3cb] bg-[#eaf8ee] px-2.5 py-0.5 text-[10.5px] font-extrabold tracking-wider text-[#1f6a3c] uppercase warm:border-[#9AB587] warm:bg-[#C6D8B9]/85 warm:text-[#2F3E28] dark:border-[#3A5943] dark:bg-[#223327] dark:text-[#A9DFBA]">
-            <SproutIcon className="size-3 shrink-0" />
-            <span>{text.gardenEyebrow}</span>
-          </span>
-          <h1 className="mt-1.5 mb-0.5 font-story text-[clamp(22px,3.4vw,36px)] leading-[1.15] font-extrabold tracking-[-0.015em] text-[#173f2a] my:leading-[1.5] warm:text-[#3A2E22] dark:text-[#F7EFE2]">
-            {text.gardenTitle}
-          </h1>
-          <p className="m-0 max-w-[680px] text-[clamp(12px,1.7vw,15px)] leading-relaxed font-semibold text-[#476855] my:leading-[1.75] warm:text-[#6B5A45] dark:text-[#C5B9A8]">
-            {text.gardenSubtitle}
-          </p>
+      {/* Editorial Storybook Title + Collapsible 0–15 Preview Toggle Pill */}
+      <header className="mb-3.5 flex flex-col gap-2.5 max-compact:mb-2.5 max-compact:gap-2">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="min-w-0 flex-1">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[#c3e3cb] bg-[#eaf8ee] px-[clamp(7px,1.6vw,10px)] py-[clamp(2px,0.4vw,3px)] text-[clamp(9px,1.4vw,10.5px)] font-extrabold tracking-wider text-[#1f6a3c] uppercase warm:border-[#9AB587] warm:bg-[#C6D8B9]/85 warm:text-[#2F3E28] dark:border-[#3A5943] dark:bg-[#223327] dark:text-[#A9DFBA]">
+              <SproutIcon className="size-[clamp(10px,1.6vw,12px)] shrink-0" />
+              <span>{text.gardenEyebrow}</span>
+            </span>
+            <h1 className="mt-1 mb-0.5 font-story text-[clamp(22px,3.6vw,36px)] leading-[1.15] font-extrabold tracking-[-0.015em] text-[#173f2a] my:leading-[1.5] warm:text-[#3A2E22] dark:text-[#F7EFE2]">
+              {text.gardenTitle}
+            </h1>
+            <p className="m-0 max-w-[660px] text-[clamp(12.5px,1.7vw,15px)] leading-relaxed font-semibold text-[#476855] my:leading-[1.75] warm:text-[#6B5A45] dark:text-[#C5B9A8]">
+              {text.gardenSubtitle}
+            </p>
+          </div>
+
+          {/* Compact Preview Toggle Pill */}
+          <button
+            type="button"
+            onClick={() => setPreviewOpen((open) => !open)}
+            aria-expanded={previewOpen}
+            className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 self-start rounded-full border px-[clamp(8px,1.6vw,11px)] py-[clamp(4px,0.8vw,5px)] text-[clamp(10px,1.5vw,11px)] font-extrabold transition-colors ${
+              isPreviewMode || previewOpen
+                ? 'border-[#1f6a3c] bg-[#2f8f5b] text-white shadow-[0_2px_8px_rgba(31,106,60,0.22)] warm:border-[#6B5028] warm:bg-[#6B5028] warm:text-[#FAF1DE] dark:border-[#EAB952] dark:bg-[#EAB952] dark:text-[#1D1710]'
+                : 'border-[#cde4d3] bg-white/85 text-[#2b5b3e] hover:border-[#85bf95] warm:border-[#C6A76E] warm:bg-[#F2E6CE]/92 warm:text-[#4D3B26] dark:border-[#38503E] dark:bg-[#1E2520]/90 dark:text-[#D1DFD4]'
+            }`}
+          >
+            <SparklesIcon className="size-[clamp(11px,1.8vw,13px)] shrink-0" />
+            <span>{isPreviewMode ? `Preview · ${previewCount}` : 'Preview'}</span>
+          </button>
         </div>
 
-        {/* Sleek Compact 0–10 Preview Tester Bar (1 clean horizontal row; swipeable on phones) */}
-        <div className="no-scrollbar flex w-fit max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto rounded-full border border-[#cde4d3] bg-white/85 px-2.5 py-1.5 shadow-[0_4px_14px_rgba(32,94,54,0.06)] backdrop-blur-xs warm:border-[#C6A76E] warm:bg-[#F2E6CE]/92 dark:border-[#38503E] dark:bg-[#1E2520]/90 max-compact:w-full max-compact:px-2">
-          <span className="shrink-0 rounded-full bg-[#2f8f5b]/12 px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-[#1f6a3c] uppercase warm:bg-[#6B5028]/14 warm:text-[#5B411E] dark:bg-[#EAB952]/18 dark:text-[#EAB952]">
-            {isPreviewMode ? 'Preview' : 'Live'}
-          </span>
-          <div className="flex flex-nowrap items-center gap-1" role="group" aria-label="Preview garden stage">
-            {Array.from({ length: totalConfiguredRewards + 1 }, (_, stage) => {
-              const active = isPreviewMode && previewCount === stage
-              return (
-                <button
-                  key={stage}
-                  type="button"
-                  onClick={() => handleSelectPreviewStage(stage)}
-                  aria-pressed={active}
-                  className={`grid size-6.5 shrink-0 cursor-pointer place-items-center rounded-full border text-[11px] font-extrabold transition-[transform,background,border-color,color] hover:-translate-y-0.5 max-compact:size-7 ${
-                    active
-                      ? 'border-[#1f6a3c] bg-[#2f8f5b] text-white shadow-[0_2px_6px_rgba(31,106,60,0.28)] warm:border-[#6B5028] warm:bg-[#6B5028] warm:text-[#FAF1DE] dark:border-[#EAB952] dark:bg-[#EAB952] dark:text-[#1D1710]'
-                      : 'border-transparent bg-[#eef7f0] text-[#326144] hover:border-[#a7d4b3] hover:bg-white warm:bg-[#E7D5B4] warm:text-[#4D3B26] warm:hover:bg-[#FAF1DE] dark:bg-[#263129] dark:text-[#C8DACD] dark:hover:bg-[#2E3C32]'
-                  }`}
-                >
-                  {stage}
-                </button>
-              )
-            })}
-            <button
-              type="button"
-              onClick={() => handleSelectPreviewStage(null)}
-              aria-pressed={!isPreviewMode}
-              className={`ml-0.5 shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-2 py-0.5 text-[10.5px] font-extrabold transition-colors max-compact:px-2.5 max-compact:py-1 ${
-                !isPreviewMode
-                  ? 'border-[#1f6a3c] bg-[#2f8f5b] text-white warm:border-[#6B5028] warm:bg-[#6B5028] dark:border-[#EAB952] dark:bg-[#EAB952] dark:text-[#1D1710]'
-                  : 'border-[#cde4d3] bg-white text-[#2b5b3e] hover:border-[#85bf95] warm:border-[#C6A76E] warm:bg-[#FAF1DE] warm:text-[#4D3B26] dark:border-[#395240] dark:bg-[#232D26] dark:text-[#D1DFD4]'
-              }`}
-            >
-              Real ({realUnlockedEntries.length})
-            </button>
+        {/* Collapsible Compact 0–15 Preview Tester Bar */}
+        {previewOpen && (
+          <div className="no-scrollbar flex w-fit max-w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-full border border-[#cde4d3] bg-white/90 px-[clamp(6px,1.4vw,10px)] py-[clamp(4px,0.8vw,6px)] shadow-[0_4px_14px_rgba(32,94,54,0.06)] backdrop-blur-xs warm:border-[#C6A76E] warm:bg-[#F2E6CE]/95 dark:border-[#38503E] dark:bg-[#1E2520]/92 max-compact:w-full">
+            <span className="shrink-0 rounded-full bg-[#2f8f5b]/12 px-[clamp(6px,1.2vw,8px)] py-0.5 text-[clamp(9px,1.4vw,10px)] font-extrabold tracking-wide text-[#1f6a3c] uppercase warm:bg-[#6B5028]/14 warm:text-[#5B411E] dark:bg-[#EAB952]/18 dark:text-[#EAB952]">
+              {isPreviewMode ? 'Preview' : 'Live'}
+            </span>
+            <div className="flex flex-nowrap items-center gap-1" role="group" aria-label="Preview garden stage">
+              {Array.from({ length: totalConfiguredRewards + 1 }, (_, stage) => {
+                const active = isPreviewMode && previewCount === stage
+                return (
+                  <button
+                    key={stage}
+                    type="button"
+                    onClick={() => handleSelectPreviewStage(stage)}
+                    aria-pressed={active}
+                    className={`grid size-[clamp(22px,4.2vw,26px)] shrink-0 cursor-pointer place-items-center rounded-full border text-[clamp(10px,1.6vw,11px)] font-extrabold transition-[transform,background,border-color,color] hover:-translate-y-0.5 ${
+                      active
+                        ? 'border-[#1f6a3c] bg-[#2f8f5b] text-white shadow-[0_2px_6px_rgba(31,106,60,0.28)] warm:border-[#6B5028] warm:bg-[#6B5028] warm:text-[#FAF1DE] dark:border-[#EAB952] dark:bg-[#EAB952] dark:text-[#1D1710]'
+                        : 'border-transparent bg-[#eef7f0] text-[#326144] hover:border-[#a7d4b3] hover:bg-white warm:bg-[#E7D5B4] warm:text-[#4D3B26] warm:hover:bg-[#FAF1DE] dark:bg-[#263129] dark:text-[#C8DACD] dark:hover:bg-[#2E3C32]'
+                    }`}
+                  >
+                    {stage}
+                  </button>
+                )
+              })}
+              <button
+                type="button"
+                onClick={() => handleSelectPreviewStage(null)}
+                aria-pressed={!isPreviewMode}
+                className={`ml-0.5 shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-[clamp(7px,1.5vw,9px)] py-0.5 text-[clamp(9.5px,1.5vw,10.5px)] font-extrabold transition-colors ${
+                  !isPreviewMode
+                    ? 'border-[#1f6a3c] bg-[#2f8f5b] text-white warm:border-[#6B5028] warm:bg-[#6B5028] dark:border-[#EAB952] dark:bg-[#EAB952] dark:text-[#1D1710]'
+                    : 'border-[#cde4d3] bg-white text-[#2b5b3e] hover:border-[#85bf95] warm:border-[#C6A76E] warm:bg-[#FAF1DE] warm:text-[#4D3B26] dark:border-[#395240] dark:bg-[#232D26] dark:text-[#D1DFD4]'
+                }`}
+              >
+                Real ({realUnlockedEntries.length})
+              </button>
+            </div>
           </div>
-        </div>
+        )}
       </header>
 
       {/* Showpiece Full-Width Storybook Garden Window (16:9 tablet/desktop, seamless 4:3 on phones) */}
@@ -522,39 +546,39 @@ export default function GardenPage({
           />
         </div>
 
-        {/* Kid-Friendly One-Tap Garden Play Bar (Water Plants · Bird Song · Magic Sparkles) */}
+        {/* Compact Kid-Friendly One-Tap Garden Play Bar (Water Plants · Bird Song · Magic Sparkles) */}
         <div
-          className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#d8ecdd] bg-[#f4fbf6] px-[clamp(12px,2.4vw,22px)] py-2.5 warm:border-[#D4BA87] warm:bg-[#EFE2C6] dark:border-[#2C3E31] dark:bg-[#19201B]"
+          className="flex flex-wrap items-center justify-between gap-2 border-t border-[#d8ecdd] bg-[#f4fbf6] px-[clamp(10px,2.2vw,20px)] py-[clamp(7px,1.2vw,10px)] warm:border-[#D4BA87] warm:bg-[#EFE2C6] dark:border-[#2C3E31] dark:bg-[#19201B]"
           role="group"
           aria-label={text.gardenPlayLabel}
         >
-          <span className="hidden text-[11px] font-extrabold tracking-wide text-[#2d6945] uppercase tablet:inline-flex tablet:items-center tablet:gap-1.5 warm:text-[#6B5028] dark:text-[#A9DFBA]">
-            <SparklesIcon className="size-3.5 shrink-0" />
+          <span className="hidden text-[10.5px] font-extrabold tracking-wide text-[#2d6945] uppercase tablet:inline-flex tablet:items-center tablet:gap-1.5 warm:text-[#6B5028] dark:text-[#A9DFBA]">
+            <SparklesIcon className="size-3 shrink-0" />
             <span>{text.gardenPlayLabel}</span>
           </span>
-          <div className="grid w-full grid-cols-3 gap-2 tablet:flex tablet:w-auto tablet:items-center tablet:gap-2.5">
+          <div className="flex w-full flex-wrap items-center justify-center gap-[clamp(6px,1.4vw,10px)] tablet:w-auto tablet:justify-end">
             <button
               type="button"
               onClick={() => handleGardenPlayAction('water')}
-              className="inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#9fd0f2] bg-[#e6f5ff] px-3 py-1.5 text-[clamp(11px,1.6vw,13px)] font-extrabold text-[#165785] shadow-[0_3px_0_#a9d4f2] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#d8efff] active:translate-y-0.5 active:shadow-none warm:border-[#9AB8C9] warm:bg-[#E4F0F7] warm:text-[#234C69] warm:shadow-[0_3px_0_#A6C0CF] dark:border-[#345978] dark:bg-[#1D3142] dark:text-[#9FD8FF] dark:shadow-[0_3px_0_#132230] dark:hover:bg-[#243D52] max-compact:flex-col max-compact:gap-0.5 max-compact:rounded-2xl max-compact:px-2 max-compact:py-2 max-compact:leading-tight"
+              className="inline-flex min-h-[clamp(28px,5vw,32px)] cursor-pointer items-center justify-center gap-[clamp(4px,0.9vw,6px)] rounded-full border border-[#9fd0f2] bg-[#e6f5ff] px-[clamp(9px,1.8vw,13px)] py-[clamp(4px,0.7vw,5px)] text-[clamp(10.5px,1.6vw,12px)] leading-tight font-extrabold text-[#165785] shadow-[0_2px_0_#a9d4f2] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#d8efff] active:translate-y-0.5 active:shadow-none warm:border-[#9AB8C9] warm:bg-[#E4F0F7] warm:text-[#234C69] warm:shadow-[0_2px_0_#A6C0CF] dark:border-[#345978] dark:bg-[#1D3142] dark:text-[#9FD8FF] dark:shadow-[0_2px_0_#132230] dark:hover:bg-[#243D52]"
             >
-              <span className="text-base leading-none" aria-hidden="true">💧</span>
+              <span className="text-[clamp(12px,2vw,14px)] leading-none" aria-hidden="true">💧</span>
               <span>{text.gardenPlayWater}</span>
             </button>
             <button
               type="button"
               onClick={() => handleGardenPlayAction('song')}
-              className="inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#f2c48a] bg-[#fff3e2] px-3 py-1.5 text-[clamp(11px,1.6vw,13px)] font-extrabold text-[#8f4a14] shadow-[0_3px_0_#ebbd82] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#ffe8c7] active:translate-y-0.5 active:shadow-none warm:border-[#C9A86B] warm:bg-[#F7E8C6] warm:text-[#5B3E16] warm:shadow-[0_3px_0_#B89656] dark:border-[#694E2A] dark:bg-[#332719] dark:text-[#FFD48A] dark:shadow-[0_3px_0_#21180E] dark:hover:bg-[#3F301F] max-compact:flex-col max-compact:gap-0.5 max-compact:rounded-2xl max-compact:px-2 max-compact:py-2 max-compact:leading-tight"
+              className="inline-flex min-h-[clamp(28px,5vw,32px)] cursor-pointer items-center justify-center gap-[clamp(4px,0.9vw,6px)] rounded-full border border-[#f2c48a] bg-[#fff3e2] px-[clamp(9px,1.8vw,13px)] py-[clamp(4px,0.7vw,5px)] text-[clamp(10.5px,1.6vw,12px)] leading-tight font-extrabold text-[#8f4a14] shadow-[0_2px_0_#ebbd82] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#ffe8c7] active:translate-y-0.5 active:shadow-none warm:border-[#C9A86B] warm:bg-[#F7E8C6] warm:text-[#5B3E16] warm:shadow-[0_2px_0_#B89656] dark:border-[#694E2A] dark:bg-[#332719] dark:text-[#FFD48A] dark:shadow-[0_2px_0_#21180E] dark:hover:bg-[#3F301F]"
             >
-              <span className="text-base leading-none" aria-hidden="true">🎵</span>
+              <span className="text-[clamp(12px,2vw,14px)] leading-none" aria-hidden="true">🎵</span>
               <span>{text.gardenPlaySong}</span>
             </button>
             <button
               type="button"
               onClick={() => handleGardenPlayAction('sparkle')}
-              className="inline-flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[#ceb3f5] bg-[#f4ecff] px-3 py-1.5 text-[clamp(11px,1.6vw,13px)] font-extrabold text-[#572f94] shadow-[0_3px_0_#c6a7f0] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#eadbff] active:translate-y-0.5 active:shadow-none warm:border-[#B59A74] warm:bg-[#EFE3D2] warm:text-[#553D20] warm:shadow-[0_3px_0_#A68960] dark:border-[#533F75] dark:bg-[#292038] dark:text-[#DFC7FF] dark:shadow-[0_3px_0_#1A1424] dark:hover:bg-[#342947] max-compact:flex-col max-compact:gap-0.5 max-compact:rounded-2xl max-compact:px-2 max-compact:py-2 max-compact:leading-tight"
+              className="inline-flex min-h-[clamp(28px,5vw,32px)] cursor-pointer items-center justify-center gap-[clamp(4px,0.9vw,6px)] rounded-full border border-[#ceb3f5] bg-[#f4ecff] px-[clamp(9px,1.8vw,13px)] py-[clamp(4px,0.7vw,5px)] text-[clamp(10.5px,1.6vw,12px)] leading-tight font-extrabold text-[#572f94] shadow-[0_2px_0_#c6a7f0] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#eadbff] active:translate-y-0.5 active:shadow-none warm:border-[#B59A74] warm:bg-[#EFE3D2] warm:text-[#553D20] warm:shadow-[0_2px_0_#A68960] dark:border-[#533F75] dark:bg-[#292038] dark:text-[#DFC7FF] dark:shadow-[0_2px_0_#1A1424] dark:hover:bg-[#342947]"
             >
-              <span className="text-base leading-none" aria-hidden="true">✨</span>
+              <span className="text-[clamp(12px,2vw,14px)] leading-none" aria-hidden="true">✨</span>
               <span>{text.gardenPlaySparkle}</span>
             </button>
           </div>
@@ -566,7 +590,7 @@ export default function GardenPage({
           role="status"
           aria-live="polite"
         >
-          <div className="relative grid size-[clamp(44px,6.8vw,60px)] shrink-0 place-items-center rounded-[clamp(12px,2vw,16px)] border border-[#cde6d4] bg-[#edf9f0] p-1 shadow-[0_3px_10px_rgba(32,94,54,0.08)] warm:border-[#C6A76E] warm:bg-[#FAF1DE] dark:border-[#3A5441] dark:bg-[#172019]">
+          <div className="relative grid size-[clamp(48px,7.2vw,64px)] shrink-0 place-items-center">
             <FoxMascot
               pose={
                 activeCompletedCount === 0
@@ -575,12 +599,12 @@ export default function GardenPage({
                     ? 'celebrating'
                     : 'curious'
               }
-              className="size-full"
+              className="size-full drop-shadow-[0_4px_8px_rgba(32,94,54,0.14)]"
               loading="eager"
             />
             {selectedEntry && (
               <span
-                className="absolute -right-1.5 -bottom-1.5 grid size-[clamp(20px,3vw,24px)] place-items-center rounded-full border border-[#bfe1c8] bg-white p-0.5 shadow-sm warm:border-[#C6A76E] warm:bg-[#FAF1DE] dark:border-[#3E5C46] dark:bg-[#1A251D]"
+                className="absolute -right-1 -bottom-1 grid size-[clamp(20px,3vw,24px)] place-items-center rounded-full border border-[#bfe1c8] bg-white p-0.5 shadow-sm warm:border-[#C6A76E] warm:bg-[#FAF1DE] dark:border-[#3E5C46] dark:bg-[#1A251D]"
                 aria-hidden="true"
               >
                 <GardenRewardVisual reward={selectedEntry.reward} className="size-full" />
@@ -595,7 +619,7 @@ export default function GardenPage({
               </span>
               {selectedEntry ? (
                 <>
-                  <span className="rounded-full bg-[#e3f6e8] px-2 py-0.5 text-[10px] font-extrabold tracking-wide text-[#1f6a3c] uppercase warm:bg-[#C6D8B9] warm:text-[#2F3E28] dark:bg-[#253A2B] dark:text-[#A9DFBA]">
+                  <span className="rounded-full bg-[#e3f6e8] px-[clamp(6px,1.4vw,8px)] py-0.5 text-[clamp(9px,1.4vw,10px)] font-extrabold tracking-wide text-[#1f6a3c] uppercase warm:bg-[#C6D8B9] warm:text-[#2F3E28] dark:bg-[#253A2B] dark:text-[#A9DFBA]">
                     {text.gardenLearningNumber.replace(
                       '{number}',
                       String(selectedEntry.learningNumber),
@@ -619,7 +643,7 @@ export default function GardenPage({
                   )}
                 </>
               ) : (
-                <span className="rounded-full bg-[#e3f6e8] px-2 py-0.5 text-[10px] font-extrabold text-[#1f6a3c] warm:bg-[#C6D8B9] warm:text-[#2F3E28] dark:bg-[#253A2B] dark:text-[#A9DFBA]">
+                <span className="rounded-full bg-[#e3f6e8] px-[clamp(6px,1.4vw,8px)] py-0.5 text-[clamp(9px,1.4vw,10px)] font-extrabold text-[#1f6a3c] warm:bg-[#C6D8B9] warm:text-[#2F3E28] dark:bg-[#253A2B] dark:text-[#A9DFBA]">
                   {text.companionGardenCuriosityBadge}
                 </span>
               )}
@@ -632,31 +656,31 @@ export default function GardenPage({
       </div>
 
       {/* Open-Choice Grow Your Garden Action Strip (Any Story or Quiz, Any Order) */}
-      <div className="mt-[clamp(14px,2.4vw,20px)] flex flex-col gap-3.5 rounded-[clamp(18px,3vw,24px)] border border-[#d6e4f2] bg-gradient-to-r from-[#f8fbff] via-[#ffffff] to-[#f4faf6] px-[clamp(14px,2.6vw,24px)] py-[clamp(13px,2vw,18px)] shadow-[0_8px_24px_rgba(32,54,84,0.06)] tablet:flex-row tablet:items-center tablet:justify-between tablet:gap-4 warm:border-[#C6A76E] warm:bg-none warm:bg-[#F2E6CE] dark:border-line dark:bg-none dark:bg-[#221F1C]">
+      <div className="mt-[clamp(14px,2.4vw,20px)] flex flex-col gap-3 rounded-[clamp(18px,3vw,24px)] border border-[#d6e4f2] bg-gradient-to-r from-[#f8fbff] via-[#ffffff] to-[#f4faf6] px-[clamp(14px,2.6vw,22px)] py-[clamp(12px,2vw,16px)] shadow-[0_8px_24px_rgba(32,54,84,0.06)] tablet:flex-row tablet:items-center tablet:justify-between tablet:gap-4 warm:border-[#C6A76E] warm:bg-none warm:bg-[#F2E6CE] dark:border-line dark:bg-none dark:bg-[#221F1C]">
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5 tablet:gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-wide text-[#2b58b8] uppercase warm:text-[#6B5028] dark:text-[#EAB952]">
-              <SparklesIcon className="size-3.5 shrink-0" />
+          <div className="flex flex-wrap items-center gap-[clamp(4px,1vw,7px)]">
+            <span className="inline-flex items-center gap-1 text-[clamp(9.5px,1.4vw,11px)] font-extrabold tracking-wide text-[#2b58b8] uppercase warm:text-[#6B5028] dark:text-[#EAB952]">
+              <SparklesIcon className="size-[clamp(11px,1.6vw,13px)] shrink-0" />
               <span>{text.gardenNextLearningTitle}</span>
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#e6f7ec] px-[clamp(8px,1.4vw,10px)] py-0.5 text-[clamp(10px,1.3vw,11px)] font-extrabold text-[#1f6a3c] warm:bg-[#C6D8B9] warm:text-[#2F3E28] dark:bg-[#223528] dark:text-[#A9DFBA]">
-              <BookOpenIcon className="size-3 shrink-0" />
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#e6f7ec] px-[clamp(6px,1.4vw,9px)] py-[clamp(1.5px,0.4vw,2.5px)] text-[clamp(9.5px,1.5vw,11px)] font-extrabold text-[#1f6a3c] warm:bg-[#C6D8B9] warm:text-[#2F3E28] dark:bg-[#223528] dark:text-[#A9DFBA]">
+              <BookOpenIcon className="size-[clamp(10px,1.6vw,12px)] shrink-0" />
               <span>
                 {text.gardenStoriesProgressPill
                   .replace('{count}', String(completedReadsCount))
                   .replace('{total}', String(TOTAL_BUILT_IN_STORIES))}
               </span>
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#ece8ff] px-[clamp(8px,1.4vw,10px)] py-0.5 text-[clamp(10px,1.3vw,11px)] font-extrabold text-[#4c34a6] warm:bg-[#E7D5B4] warm:text-[#5B4631] dark:bg-[#332B1D] dark:text-[#F5D284]">
-              <HelpCircleIcon className="size-3 shrink-0" />
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#ece8ff] px-[clamp(6px,1.4vw,9px)] py-[clamp(1.5px,0.4vw,2.5px)] text-[clamp(9.5px,1.5vw,11px)] font-extrabold text-[#4c34a6] warm:bg-[#E7D5B4] warm:text-[#5B4631] dark:bg-[#332B1D] dark:text-[#F5D284]">
+              <HelpCircleIcon className="size-[clamp(10px,1.6vw,12px)] shrink-0" />
               <span>
                 {text.gardenQuizzesProgressPill
                   .replace('{count}', String(completedQuizzesCount))
                   .replace('{total}', String(TOTAL_STORY_QUIZZES))}
               </span>
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#fff1dc] px-[clamp(8px,1.4vw,10px)] py-0.5 text-[clamp(10px,1.3vw,11px)] font-extrabold text-[#9b5b19] warm:bg-[#E2C29B] warm:text-[#3E3226] dark:bg-[#3A2720] dark:text-[#F3B89E]">
-              <FeatherPenIcon className="size-3 shrink-0" />
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#fff1dc] px-[clamp(6px,1.4vw,9px)] py-[clamp(1.5px,0.4vw,2.5px)] text-[clamp(9.5px,1.5vw,11px)] font-extrabold text-[#9b5b19] warm:bg-[#E2C29B] warm:text-[#3E3226] dark:bg-[#3A2720] dark:text-[#F3B89E]">
+              <FeatherPenIcon className="size-[clamp(10px,1.6vw,12px)] shrink-0" />
               <span>
                 {text.gardenWritesProgressPill
                   .replace('{count}', String(completedWritesCount))
@@ -664,41 +688,41 @@ export default function GardenPage({
               </span>
             </span>
           </div>
-          <h2 className="mt-1.5 mb-0.5 font-story text-[clamp(15.5px,2.2vw,20px)] font-extrabold text-ink my:leading-[1.5]">
+          <h2 className="mt-1.5 mb-0.5 font-story text-[clamp(15px,2.1vw,19px)] font-extrabold text-ink my:leading-[1.5]">
             {allGardenStagesUnlocked ? text.gardenAllAvailableDoneTitle : text.gardenOpenChoiceTitle}
           </h2>
-          <p className="m-0 text-[clamp(11.5px,1.5vw,13px)] leading-relaxed font-semibold text-muted my:leading-[1.7]">
+          <p className="m-0 text-[clamp(11px,1.5vw,12.5px)] leading-relaxed font-semibold text-muted my:leading-[1.7]">
             {allGardenStagesUnlocked ? text.gardenAllAvailableDoneBody : text.gardenOpenChoiceBody}
           </p>
         </div>
 
-        <div className="grid shrink-0 grid-cols-2 gap-2.5 tablet:flex tablet:flex-wrap tablet:items-center max-[350px]:grid-cols-1">
+        <div className="flex shrink-0 flex-wrap items-center gap-[clamp(6px,1.4vw,9px)]">
           <button
             type="button"
             onClick={() => onNavigate?.('library')}
-            className="inline-flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border-0 bg-[#2f8f5b] px-[clamp(12px,2vw,18px)] py-2 text-center text-[clamp(11.5px,1.6vw,12.5px)] leading-tight font-extrabold text-white shadow-[0_3px_0_#206941,0_8px_18px_rgba(47,143,91,0.22)] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#277b4d] active:translate-y-0.5 tablet:w-auto tablet:whitespace-nowrap warm:bg-[#3A7D56] warm:shadow-[0_3px_0_#26563B] dark:bg-[#4B9B6C] dark:text-[#0F1B14] dark:shadow-[0_3px_0_#2A6141]"
+            className="inline-flex min-h-[clamp(32px,5.4vw,36px)] cursor-pointer items-center justify-center gap-[clamp(4px,1vw,6px)] whitespace-nowrap rounded-full border-0 bg-[#2f8f5b] px-[clamp(10px,1.8vw,15px)] py-[clamp(5px,0.9vw,7px)] text-center text-[clamp(10.5px,1.6vw,12px)] leading-tight font-extrabold text-white shadow-[0_2px_0_#206941,0_6px_14px_rgba(47,143,91,0.2)] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#277b4d] active:translate-y-0.5 active:shadow-none warm:bg-[#3A7D56] warm:shadow-[0_2px_0_#26563B] dark:bg-[#4B9B6C] dark:text-[#0F1B14] dark:shadow-[0_2px_0_#2A6141]"
           >
-            <BookOpenIcon className="size-4 shrink-0" />
+            <BookOpenIcon className="size-[clamp(13px,2vw,15px)] shrink-0" />
             <span>{text.browseLibrary}</span>
-            <ArrowRightIcon className="size-3.5 shrink-0" />
+            <ArrowRightIcon className="size-[clamp(11px,1.6vw,13px)] shrink-0" />
           </button>
           <button
             type="button"
             onClick={() => onNavigate?.('quiz')}
-            className="inline-flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border-0 bg-[#315fce] px-[clamp(12px,2vw,18px)] py-2 text-center text-[clamp(11.5px,1.6vw,12.5px)] leading-tight font-extrabold text-white shadow-[0_3px_0_#224499,0_8px_18px_rgba(49,95,206,0.22)] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#264eaf] active:translate-y-0.5 tablet:w-auto tablet:whitespace-nowrap warm:bg-[#DBC282] warm:text-[#3E3226] warm:shadow-[0_3px_0_#B3934E] dark:bg-[#EAB952] dark:text-[#1D1710] dark:shadow-[0_3px_0_#A87B22]"
+            className="inline-flex min-h-[clamp(32px,5.4vw,36px)] cursor-pointer items-center justify-center gap-[clamp(4px,1vw,6px)] whitespace-nowrap rounded-full border-0 bg-[#315fce] px-[clamp(10px,1.8vw,15px)] py-[clamp(5px,0.9vw,7px)] text-center text-[clamp(10.5px,1.6vw,12px)] leading-tight font-extrabold text-white shadow-[0_2px_0_#224499,0_6px_14px_rgba(49,95,206,0.2)] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#264eaf] active:translate-y-0.5 active:shadow-none warm:bg-[#DBC282] warm:text-[#3E3226] warm:shadow-[0_2px_0_#B3934E] dark:bg-[#EAB952] dark:text-[#1D1710] dark:shadow-[0_2px_0_#A87B22]"
           >
-            <HelpCircleIcon className="size-4 shrink-0" />
+            <HelpCircleIcon className="size-[clamp(13px,2vw,15px)] shrink-0" />
             <span>{text.gardenTakeQuizCta}</span>
-            <ArrowRightIcon className="size-3.5 shrink-0" />
+            <ArrowRightIcon className="size-[clamp(11px,1.6vw,13px)] shrink-0" />
           </button>
           <button
             type="button"
-            onClick={() => onNavigate?.('my-stories')}
-            className="col-span-2 inline-flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border-0 bg-[#c9762e] px-[clamp(12px,2vw,18px)] py-2 text-center text-[clamp(11.5px,1.6vw,12.5px)] leading-tight font-extrabold text-white shadow-[0_3px_0_#965219,0_8px_18px_rgba(201,118,46,0.22)] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#b56622] active:translate-y-0.5 tablet:col-span-1 tablet:w-auto tablet:whitespace-nowrap max-[350px]:col-span-1 warm:bg-[#C28D64] warm:text-[#FAF1DE] warm:shadow-[0_3px_0_#8E603D] dark:bg-[#D98258] dark:text-[#1D1510] dark:shadow-[0_3px_0_#9A5232]"
+            onClick={() => onNavigate?.('myStories')}
+            className="inline-flex min-h-[clamp(32px,5.4vw,36px)] cursor-pointer items-center justify-center gap-[clamp(4px,1vw,6px)] whitespace-nowrap rounded-full border-0 bg-[#c9762e] px-[clamp(10px,1.8vw,15px)] py-[clamp(5px,0.9vw,7px)] text-center text-[clamp(10.5px,1.6vw,12px)] leading-tight font-extrabold text-white shadow-[0_2px_0_#965219,0_6px_14px_rgba(201,118,46,0.2)] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#b56622] active:translate-y-0.5 active:shadow-none warm:bg-[#C28D64] warm:text-[#FAF1DE] warm:shadow-[0_2px_0_#8E603D] dark:bg-[#D98258] dark:text-[#1D1510] dark:shadow-[0_2px_0_#9A5232]"
           >
-            <FeatherPenIcon className="size-4 shrink-0" />
+            <FeatherPenIcon className="size-[clamp(13px,2vw,15px)] shrink-0" />
             <span>{text.gardenWriteStoryCta}</span>
-            <ArrowRightIcon className="size-3.5 shrink-0" />
+            <ArrowRightIcon className="size-[clamp(11px,1.6vw,13px)] shrink-0" />
           </button>
         </div>
       </div>
@@ -720,7 +744,7 @@ export default function GardenPage({
               {text.gardenJourneySubtitle}
             </p>
           </div>
-          <span className="shrink-0 rounded-full bg-[#eaf8ee] px-3 py-1 text-[clamp(11px,1.5vw,12px)] font-extrabold text-[#1f6a3c] warm:bg-[#C6D8B9] warm:text-[#2F3E28] dark:bg-[#24362A] dark:text-[#A9DFBA]">
+          <span className="shrink-0 rounded-full bg-[#eaf8ee] px-[clamp(8px,1.6vw,12px)] py-[clamp(2.5px,0.6vw,4px)] text-[clamp(10px,1.5vw,12px)] font-extrabold text-[#1f6a3c] warm:bg-[#C6D8B9] warm:text-[#2F3E28] dark:bg-[#24362A] dark:text-[#A9DFBA]">
             {text.gardenJourneyProgress
               .replace('{count}', String(activeCompletedCount))
               .replace('{total}', String(totalConfiguredRewards))}
@@ -759,7 +783,7 @@ export default function GardenPage({
                   }`}
                 >
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[clamp(9.5px,1.3vw,10px)] font-extrabold tracking-wide uppercase ${
+                    className={`rounded-full px-[clamp(6px,1.2vw,8px)] py-0.5 text-[clamp(8.5px,1.3vw,10px)] font-extrabold tracking-wide uppercase ${
                       isSelected
                         ? 'bg-[#2f8f5b] text-white warm:bg-[#4F6F45] dark:bg-[#EAB952] dark:text-[#1D1710]'
                         : 'bg-[#e7f6ec] text-[#2c7246] warm:bg-[#E7D5B4] warm:text-[#6B5028] dark:bg-[#233428] dark:text-[#A9DFBA]'

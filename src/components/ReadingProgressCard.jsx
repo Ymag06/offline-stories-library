@@ -1,16 +1,24 @@
-import { getStoryTitle } from '../lib/storyContent.js'
+import { getStoryPages, getStoryTitle } from '../lib/storyContent.js'
 import AudioAvailabilityBadge from './AudioAvailabilityBadge.jsx'
 import { ArrowRightIcon } from './Icons.jsx'
 import { getStoryArtClass } from './storyArtClasses.js'
 
 export default function ReadingProgressCard({ story, record, language, text, onContinue }) {
   const title = getStoryTitle(story, language)
-  const totalPages = Math.max(1, record.totalPages || 1)
-  const isCompleted = Boolean(record.completed && record.lastPosition >= totalPages - 1)
-  const displayedPage = isCompleted ? totalPages : Math.min(record.lastPosition + 1, totalPages)
+  const storyLanguage = story.userCreated ? (story.language || language) : language
+  const fallbackPages = getStoryPages(story, storyLanguage).length || 1
+  const safeLastPosition = Number.isFinite(Number(record.lastPosition))
+    ? Math.max(0, Math.floor(Number(record.lastPosition)))
+    : 0
+  const savedTotalPages = Number.isFinite(Number(record.totalPages)) && Number(record.totalPages) >= 1
+    ? Math.floor(Number(record.totalPages))
+    : fallbackPages
+  const totalPages = Math.max(1, savedTotalPages, safeLastPosition + 1)
+  const isCompleted = Boolean(record.completed)
+  const displayedPage = isCompleted ? totalPages : Math.min(safeLastPosition + 1, totalPages)
   const percent = isCompleted
     ? 100
-    : Math.min(100, Math.round(((record.lastPosition + 1) / totalPages) * 100))
+    : Math.min(100, Math.round((displayedPage / totalPages) * 100))
   const lastOpened = new Intl.DateTimeFormat(language === 'my' ? 'my-MM' : 'en-US', { dateStyle: 'medium' })
     .format(new Date(record.lastOpenedAt))
   const cardLayout = 'grid-cols-[84px_1fr] max-compact:grid-cols-[68px_1fr]'

@@ -22,6 +22,8 @@ create table if not exists public.reading_progress (
   child_id uuid not null references public.child_profiles(id) on delete cascade,
   story_id text not null,
   page_index integer not null default 0,
+  total_pages integer,
+  source_page_index integer,
   text_offset integer,
   audio_position double precision not null default 0,
   audio_language text,
