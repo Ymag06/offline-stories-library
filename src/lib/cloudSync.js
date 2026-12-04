@@ -54,10 +54,53 @@ export async function getCurrentSession() {
 
 export function subscribeAuthChanges(callback) {
   if (!isSupabaseConfigured || !supabase) return () => {}
-  const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-    callback(session || null)
+  const { data } = supabase.auth.onAuthStateChange((event, session) => {
+    callback(session || null, event)
   })
   return () => data.subscription.unsubscribe()
+}
+
+export function classifyAuthError(error) {
+  if (!error) return 'generic'
+  const code = String(error.code || '').toLowerCase()
+  const message = String(error.message || '').toLowerCase()
+  if (message === 'offline' || message.includes('failed to fetch') || message.includes('networkerror')) {
+    return 'offline'
+  }
+  if (code === 'email_not_confirmed' || message.includes('email not confirmed')) {
+    return 'email_not_confirmed'
+  }
+  if (
+    code === 'invalid_credentials' ||
+    message.includes('invalid login credentials') ||
+    message.includes('invalid email or password')
+  ) {
+    return 'invalid_credentials'
+  }
+  if (
+    code === 'over_email_send_rate_limit' ||
+    code === 'over_request_rate_limit' ||
+    error.status === 429 ||
+    message.includes('rate limit') ||
+    message.includes('too many requests') ||
+    message.includes('for security purposes, you can only request this')
+  ) {
+    return 'rate_limit'
+  }
+  if (code === 'same_password' || message.includes('different from the old password')) {
+    return 'same_password'
+  }
+  if (code === 'weak_password' || message.includes('password should be')) {
+    return 'weak_password'
+  }
+  if (
+    code === 'user_already_exists' ||
+    message.includes('already registered') ||
+    message.includes('already exists')
+  ) {
+    return 'already_registered'
+  }
+  return 'generic'
 }
 
 export async function signInWithEmail(email, password) {
@@ -111,6 +154,44 @@ export async function signOutAccount() {
   if (!isSupabaseConfigured || !supabase) return
   const { error } = await supabase.auth.signOut()
   if (error) throw error
+}
+
+export async function requestPasswordReset(email) {
+  if (!isSupabaseConfigured || !supabase) {
+    throw new Error('SUPABASE_NOT_CONFIGURED')
+  }
+  const redirectTo = typeof window !== 'undefined' ? window.location.origin : undefined
+  const { data, error } = await supabase.auth.resetPasswordForEmail(
+    String(email || '').trim(),
+    redirectTo ? { redirectTo } : undefined,
+  )
+  if (error) throw error
+  return data
+}
+
+export async function updateAccountPassword(newPassword) {
+  if (!isSupabaseConfigured || !supabase) {
+    throw new Error('SUPABASE_NOT_CONFIGURED')
+  }
+  const { data, error } = await supabase.auth.updateUser({
+    password: String(newPassword || ''),
+  })
+  if (error) throw error
+  return data
+}
+
+export async function resendConfirmationEmail(email) {
+  if (!isSupabaseConfigured || !supabase) {
+    throw new Error('SUPABASE_NOT_CONFIGURED')
+  }
+  const redirectTo = typeof window !== 'undefined' ? window.location.origin : undefined
+  const { data, error } = await supabase.auth.resend({
+    type: 'signup',
+    email: String(email || '').trim(),
+    options: redirectTo ? { emailRedirectTo: redirectTo } : undefined,
+  })
+  if (error) throw error
+  return data
 }
 
 export async function fetchChildProfiles(parentId) {
@@ -242,34 +323,81 @@ export async function createChildProfile(parentId, { nickname = '', avatarId = '
   return data
 }
 
+export async function deleteChildProfile(childId) {
+  if (!isSupabaseConfigured || !supabase || !childId) {
+    throw new Error('SUPABASE_NOT_CONFIGURED')
+  }
+  const { error } = await supabase.from('child_profiles').delete().eq('id', childId)
+  if (error) throw error
+}
+
+function isMissingProgressMetadataColumnError(error) {
+  if (!error) return false
+  const code = String(error.code || '')
+  const message = String(error.message || '')
+  return (
+    code === '42703' ||
+    code === 'PGRST204' ||
+    (/(total_pages|source_page_index)/i.test(message) && /does not exist|not find the .* column|schema cache/i.test(message))
+  )
+}
+
 function remoteProgressToLocal(row) {
+  const lastPosition = Number.isFinite(Number(row.page_index))
+    ? Math.max(0, Math.floor(Number(row.page_index)))
+    : 0
   const record = {
     storyId: row.story_id,
-    pageIndex: Number(row.page_index) || 0,
+    lastPosition,
     completed: Boolean(row.completed),
     lastOpenedAt: toIsoOrNow(row.last_opened_at || row.updated_at),
   }
-  if (Number.isFinite(row.text_offset)) record.textOffset = Number(row.text_offset)
-  if (Number.isFinite(row.audio_position) && Number(row.audio_position) > 0) {
+  if (row.total_pages != null && Number.isFinite(Number(row.total_pages)) && Number(row.total_pages) >= 1) {
+    record.totalPages = Math.floor(Number(row.total_pages))
+  }
+  if (row.source_page_index != null && Number.isFinite(Number(row.source_page_index)) && Number(row.source_page_index) >= 0) {
+    record.sourcePageIndex = Math.floor(Number(row.source_page_index))
+  }
+  if (row.text_offset != null && Number.isFinite(Number(row.text_offset)) && Number(row.text_offset) >= 0) {
+    record.lastTextOffset = Math.floor(Number(row.text_offset))
+  }
+  if (Number.isFinite(Number(row.audio_position)) && Number(row.audio_position) > 0) {
     record.audioPosition = Number(row.audio_position)
   }
   if (row.audio_language) record.audioLanguage = row.audio_language
   return record
 }
 
-function localProgressToRemote(childId, record) {
+function localProgressToRemote(childId, record, { includePageMetadata = true } = {}) {
   const lastOpenedAt = toIsoOrNow(record.lastOpenedAt)
-  return {
+  const rawPosition = record.lastPosition ?? record.pageIndex
+  const pageIndex = rawPosition != null && Number.isFinite(Number(rawPosition)) && Number(rawPosition) >= 0
+    ? Math.floor(Number(rawPosition))
+    : 0
+  const rawOffset = record.lastTextOffset ?? record.textOffset
+  const textOffset = rawOffset != null && Number.isFinite(Number(rawOffset)) && Number(rawOffset) >= 0
+    ? Math.floor(Number(rawOffset))
+    : null
+  const payload = {
     child_id: childId,
     story_id: record.storyId,
-    page_index: Number(record.pageIndex) || 0,
-    text_offset: Number.isFinite(record.textOffset) ? Number(record.textOffset) : null,
-    audio_position: Number.isFinite(record.audioPosition) ? Number(record.audioPosition) : 0,
+    page_index: pageIndex,
+    text_offset: textOffset,
+    audio_position: Number.isFinite(Number(record.audioPosition)) ? Number(record.audioPosition) : 0,
     audio_language: record.audioLanguage || null,
     completed: Boolean(record.completed),
     last_opened_at: lastOpenedAt,
     updated_at: new Date().toISOString(),
   }
+  if (includePageMetadata) {
+    payload.total_pages = record.totalPages != null && Number.isFinite(Number(record.totalPages)) && Number(record.totalPages) >= 1
+      ? Math.floor(Number(record.totalPages))
+      : null
+    payload.source_page_index = record.sourcePageIndex != null && Number.isFinite(Number(record.sourcePageIndex)) && Number(record.sourcePageIndex) >= 0
+      ? Math.floor(Number(record.sourcePageIndex))
+      : null
+  }
+  return payload
 }
 
 function remoteStoryToLocal(row) {
@@ -513,19 +641,30 @@ async function runSync(user, { adoptExistingIfLocalEmpty = true } = {}) {
       const localTime = parseTimestamp(local.lastOpenedAt)
       const remoteTime = parseTimestamp(remote.lastOpenedAt)
       const newer = localTime >= remoteTime ? local : remote
+      const older = localTime >= remoteTime ? remote : local
       const completed = Boolean(local.completed || remote.completed)
+      const localPos = Number.isFinite(Number(local.lastPosition)) ? Math.max(0, Math.floor(Number(local.lastPosition))) : 0
+      const remotePos = Number.isFinite(Number(remote.lastPosition)) ? Math.max(0, Math.floor(Number(remote.lastPosition))) : 0
+      const newerPos = localTime >= remoteTime ? localPos : remotePos
+      const totalPages = newer.totalPages ?? older.totalPages
+      const sourcePageIndex = newer.sourcePageIndex ?? older.sourcePageIndex
+      const lastTextOffset = newer.lastTextOffset ?? older.lastTextOffset
       const merged = {
         ...newer,
         completed,
-        pageIndex: completed
-          ? Math.max(Number(local.pageIndex) || 0, Number(remote.pageIndex) || 0)
-          : (Number(newer.pageIndex) || 0),
+        lastPosition: completed ? Math.max(localPos, remotePos) : newerPos,
       }
+      if (totalPages != null) merged.totalPages = totalPages
+      if (sourcePageIndex != null) merged.sourcePageIndex = sourcePageIndex
+      if (lastTextOffset != null) merged.lastTextOffset = lastTextOffset
       mergedProgress.push(merged)
       if (
         localTime > remoteTime ||
         merged.completed !== remote.completed ||
-        merged.pageIndex !== remote.pageIndex
+        merged.lastPosition !== remote.lastPosition ||
+        (merged.totalPages ?? null) !== (remote.totalPages ?? null) ||
+        (merged.sourcePageIndex ?? null) !== (remote.sourcePageIndex ?? null) ||
+        (merged.lastTextOffset ?? null) !== (remote.lastTextOffset ?? null)
       ) {
         progressUpserts.push(localProgressToRemote(childId, merged))
       }
@@ -713,7 +852,18 @@ async function runSync(user, { adoptExistingIfLocalEmpty = true } = {}) {
   const pushPromises = []
   if (progressUpserts.length > 0) {
     pushPromises.push(
-      supabase.from('reading_progress').upsert(progressUpserts, { onConflict: 'child_id,story_id' }),
+      supabase
+        .from('reading_progress')
+        .upsert(progressUpserts, { onConflict: 'child_id,story_id' })
+        .then((res) => {
+          if (res.error && isMissingProgressMetadataColumnError(res.error)) {
+            const legacyUpserts = progressUpserts.map(({ total_pages, source_page_index, ...rest }) => rest)
+            return supabase
+              .from('reading_progress')
+              .upsert(legacyUpserts, { onConflict: 'child_id,story_id' })
+          }
+          return res
+        }),
     )
   }
   if (favoriteUpserts.length > 0) {

@@ -122,10 +122,10 @@ export default function ProgressPage({
           <span className="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#577065] warm:text-[#73624E] dark:text-[#EAB952]">
             {text.brand}
           </span>
-          <h1 className="mt-[6px] mb-1 font-story text-[clamp(26px,3vw,36px)] font-medium leading-[1.2] tracking-[-0.035em] text-green-dark my:mb-2 my:leading-[1.58] my:tracking-normal max-compact:text-[28px]">
+          <h1 className="mt-[6px] mb-1 font-story text-[clamp(26px,3.2vw,38px)] font-semibold leading-[1.2] tracking-[-0.035em] text-green-dark my:mb-2 my:leading-[1.58] my:tracking-normal">
             {text.progressTitle}
           </h1>
-          <p className="m-0 text-[13px] text-muted my:leading-[1.75] max-compact:text-xs">{text.progressText}</p>
+          <p className="m-0 text-[clamp(13.5px,1.6vw,15.5px)] text-muted my:leading-[1.75]">{text.progressText}</p>
         </div>
 
         <div

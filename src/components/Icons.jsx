@@ -425,3 +425,27 @@ export function SortIcon({ className = 'size-4' }) {
     </SvgIcon>
   )
 }
+
+export function EyeIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <path
+        d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"
+        fill="currentColor"
+        fillOpacity="0.14"
+      />
+      <circle cx="12" cy="12" r="3" />
+    </SvgIcon>
+  )
+}
+
+export function EyeOffIcon({ className = 'size-4' }) {
+  return (
+    <SvgIcon className={className}>
+      <path d="M9.9 5.8A9.8 9.8 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17.4 17.4 0 0 1-3.2 4.1" />
+      <path d="M6.6 7.5A17.7 17.7 0 0 0 2.5 12s3.5 6.5 9.5 6.5a9.7 9.7 0 0 0 3.7-.7" />
+      <path d="M10.6 10.6a2.5 2.5 0 0 0 3.5 3.5" />
+      <path d="M3.5 3.5 20.5 20.5" />
+    </SvgIcon>
+  )
+}

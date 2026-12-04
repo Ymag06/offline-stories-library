@@ -30,6 +30,7 @@ import {
 } from './lib/localProfile.js'
 import {
   createChildProfile,
+  deleteChildProfile,
   getCurrentSession,
   pullChildProfileIntoLocal,
   resetLocalStateToFreshGuest,
@@ -240,6 +241,7 @@ export default function App() {
   const [profileOpen, setProfileOpen] = useState(false)
   const [syncMenuOpen, setSyncMenuOpen] = useState(false)
   const [accountDialogOpen, setAccountDialogOpen] = useState(false)
+  const [accountDialogMode, setAccountDialogMode] = useState(null)
   const [accountPromptMode, setAccountPromptMode] = useState(false)
   const [pendingFirstVisitAuthPrompt, setPendingFirstVisitAuthPrompt] = useState(false)
   const [showWelcome, setShowWelcome] = useState(
@@ -295,17 +297,21 @@ export default function App() {
   const toggleProfileMenu = useCallback(() => setProfileOpen((open) => !open), [])
   const closeSyncMenu = useCallback(() => setSyncMenuOpen(false), [])
   const toggleSyncMenu = useCallback(() => setSyncMenuOpen((open) => !open), [])
+  const lastSyncCompletedAtRef = useRef(0)
+  const hasPendingLocalSyncRef = useRef(false)
   const runCloudSync = useCallback(async (targetUser, options) => {
     if (!targetUser || !isSupabaseConfigured) return null
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       setSyncStatus('offline')
       return null
     }
+    hasPendingLocalSyncRef.current = false
     setSyncStatus('syncing')
     const previousChildId = readLocalProfileId()
     try {
       const result = await syncActiveProfileWithCloud(targetUser, options)
       if (result) {
+        lastSyncCompletedAtRef.current = Date.now()
         setChildProfiles(result.childProfiles || [])
         if (result.activeProfile) {
           setActiveChildId(result.activeProfile.id)
@@ -347,10 +353,20 @@ export default function App() {
       }
     })
 
-    const unsubscribe = subscribeAuthChanges((session) => {
+    const unsubscribe = subscribeAuthChanges((session, event) => {
       if (!active) return
       const nextUser = session?.user || null
       setAuthUser(nextUser)
+      if (event === 'PASSWORD_RECOVERY') {
+        saveAccountPromptDismissed(true)
+        setPendingFirstVisitAuthPrompt(false)
+        setShowWelcome(false)
+        setAccountPromptMode(false)
+        setAccountDialogMode('resetPassword')
+        setAccountDialogOpen(true)
+        if (nextUser) runCloudSync(nextUser)
+        return
+      }
       if (nextUser) {
         saveAccountPromptDismissed(true)
         setPendingFirstVisitAuthPrompt(false)
@@ -396,11 +412,24 @@ export default function App() {
 
   useEffect(() => {
     if (!authUser || !isSupabaseConfigured) return undefined
+    const TAB_RETURN_SYNC_COOLDOWN_MS = 20_000
     let debounceTimer = null
 
+    const flushPendingSync = () => {
+      if (debounceTimer !== null) {
+        window.clearTimeout(debounceTimer)
+        debounceTimer = null
+      }
+      if (!hasPendingLocalSyncRef.current) return
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return
+      runCloudSync(authUser, { adoptExistingIfLocalEmpty: false })
+    }
+
     const scheduleSync = () => {
+      hasPendingLocalSyncRef.current = true
       if (debounceTimer !== null) window.clearTimeout(debounceTimer)
       debounceTimer = window.setTimeout(() => {
+        debounceTimer = null
         runCloudSync(authUser, { adoptExistingIfLocalEmpty: false })
       }, 1400)
     }
@@ -411,15 +440,39 @@ export default function App() {
     const handleOffline = () => {
       setSyncStatus('offline')
     }
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        flushPendingSync()
+        return
+      }
+      if (document.visibilityState === 'visible') {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return
+        const stale = Date.now() - lastSyncCompletedAtRef.current >= TAB_RETURN_SYNC_COOLDOWN_MS
+        if (hasPendingLocalSyncRef.current || stale) {
+          if (debounceTimer !== null) {
+            window.clearTimeout(debounceTimer)
+            debounceTimer = null
+          }
+          runCloudSync(authUser, { adoptExistingIfLocalEmpty: false })
+        }
+      }
+    }
+    const handlePageHide = () => {
+      flushPendingSync()
+    }
 
     window.addEventListener(LOCAL_DATA_CHANGED_EVENT, scheduleSync)
     window.addEventListener('online', handleOnline)
     window.addEventListener('offline', handleOffline)
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    window.addEventListener('pagehide', handlePageHide)
     return () => {
       if (debounceTimer !== null) window.clearTimeout(debounceTimer)
       window.removeEventListener(LOCAL_DATA_CHANGED_EVENT, scheduleSync)
       window.removeEventListener('online', handleOnline)
       window.removeEventListener('offline', handleOffline)
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+      window.removeEventListener('pagehide', handlePageHide)
     }
   }, [authUser, runCloudSync])
 
@@ -471,6 +524,37 @@ export default function App() {
       throw error
     }
   }, [authUser])
+
+  const handleDeleteChild = useCallback(async (childProfile) => {
+    if (!authUser || !childProfile?.id) return
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      throw new Error('OFFLINE')
+    }
+    const remaining = childProfiles.filter((item) => item.id !== childProfile.id)
+    if (remaining.length === 0) return
+
+    setSyncStatus('syncing')
+    try {
+      const deletingActive = childProfile.id === activeChildId
+      if (deletingActive) {
+        const nextChild = remaining[0]
+        await pullChildProfileIntoLocal(nextChild)
+        setActiveChildId(nextChild.id)
+        setProfileName(readProfileNickname())
+        setProfileAvatar(readProfileAvatar())
+        setFavoriteEntries(readCachedFavorites())
+      }
+      await deleteChildProfile(childProfile.id)
+      setChildProfiles(remaining)
+      if (deletingActive) {
+        setAccountSwitchNonce((current) => current + 1)
+      }
+      setSyncStatus('synced')
+    } catch (error) {
+      setSyncStatus(typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'error')
+      throw error
+    }
+  }, [activeChildId, authUser, childProfiles])
 
   const handleSignOut = useCallback(async () => {
     try {
@@ -856,6 +940,15 @@ export default function App() {
     closeProfileMenu()
     closeSyncMenu()
     setAccountPromptMode(false)
+    setAccountDialogMode(null)
+    setAccountDialogOpen(true)
+  }
+
+  const openChangePasswordDialog = () => {
+    closeProfileMenu()
+    closeSyncMenu()
+    setAccountPromptMode(false)
+    setAccountDialogMode('changePassword')
     setAccountDialogOpen(true)
   }
 
@@ -924,6 +1017,7 @@ export default function App() {
           onSearchInLibrary={openSearchInLibrary}
           onChooseStory={openStoryChoice}
           onOpenAccount={openAccountDialog}
+          onOpenChangePassword={openChangePasswordDialog}
           authUser={authUser}
           syncStatus={syncStatus}
           childProfiles={childProfiles}
@@ -931,6 +1025,7 @@ export default function App() {
           onSyncNow={handleSyncNow}
           onSwitchChild={handleSwitchChild}
           onAddChild={handleAddChild}
+          onDeleteChild={handleDeleteChild}
           onSignOut={handleSignOut}
           onNavigate={navigate}
         />
@@ -1041,17 +1136,28 @@ export default function App() {
         )}
         {accountDialogOpen && (
           <AccountDialog
+            key={`${accountDialogMode || 'default'}-${accountPromptMode ? 'welcome' : 'manual'}`}
             text={text}
             isFirstVisitPrompt={accountPromptMode}
+            initialMode={accountDialogMode}
             authUser={authUser}
             onClose={() => {
               setPendingFirstVisitAuthPrompt(false)
               setAccountDialogOpen(false)
+              setAccountDialogMode(null)
               setAccountPromptMode(false)
+              if (typeof window !== 'undefined' && isSupabaseAuthHash(window.location.hash)) {
+                window.history.replaceState(null, '', '#/')
+              }
             }}
             onSkipLocal={() => {
               setPendingFirstVisitAuthPrompt(false)
               saveAccountPromptDismissed(true)
+            }}
+            onPasswordUpdated={() => {
+              if (typeof window !== 'undefined' && isSupabaseAuthHash(window.location.hash)) {
+                window.history.replaceState(null, '', '#/')
+              }
             }}
             onAuthSuccess={(session) => {
               setPendingFirstVisitAuthPrompt(false)

@@ -22,9 +22,10 @@ import {
 import { categories, getStoryCategory, mainCategories, stories } from '../data/stories.js'
 import { getStoryChallenge } from '../data/storyChallenges/index.js'
 import { getQuizCardStatus, QUIZ_PROGRESS_UPDATED_EVENT } from '../lib/quizProgress.js'
-import { getAllReadingProgress } from '../lib/readingProgress.js'
-import { getStoryTitle } from '../lib/storyContent.js'
+import { getAllReadingProgress, PROGRESS_UPDATED_EVENT } from '../lib/readingProgress.js'
+import { getStoryPages, getStoryTitle } from '../lib/storyContent.js'
 import { useGardenSummary } from '../lib/useGardenSummary.js'
+import { usePwaInstall } from '../lib/usePwaInstall.js'
 
 const SECTION_VISUALS = {
   stories: {
@@ -49,7 +50,7 @@ function SectionHeading({ id, title, subtitle, align = 'center' }) {
   return (
     <div className={centered ? 'text-center' : 'text-left'}>
       <h2
-        className={`m-0 inline-flex items-center gap-2 font-story text-[clamp(18px,3vw,32px)] font-bold leading-[1.18] tracking-[-0.02em] text-[#1d3966] my:leading-[1.55] my:tracking-normal warm:text-[#3E3226] dark:text-[#F7EFE2] max-compact:gap-1.5 ${centered ? 'justify-center' : ''}`}
+        className={`m-0 inline-flex items-center gap-2 font-story text-[clamp(21px,3.2vw,34px)] font-bold leading-[1.18] tracking-[-0.02em] text-[#1d3966] my:leading-[1.55] my:tracking-normal warm:text-[#3E3226] dark:text-[#F7EFE2] max-compact:gap-1.5 ${centered ? 'justify-center' : ''}`}
         id={id}
       >
         <span className="text-[clamp(13px,1.6vw,18px)] text-[#f2b830] warm:text-[#B3934E] dark:text-[#EAB952]" aria-hidden="true">✦</span>
@@ -57,7 +58,7 @@ function SectionHeading({ id, title, subtitle, align = 'center' }) {
         <span className="text-[clamp(13px,1.6vw,18px)] text-[#f2b830] warm:text-[#B3934E] dark:text-[#EAB952]" aria-hidden="true">✦</span>
       </h2>
       {subtitle && (
-        <p className={`mt-1.5 mb-0 text-[clamp(12px,1.4vw,14px)] font-semibold text-[#5b718f] my:mt-2 my:leading-[1.7] warm:text-[#73624E] dark:text-[#B9AEA0] max-compact:mt-1 ${centered ? 'mx-auto max-w-[540px]' : ''}`}>
+        <p className={`mt-1.5 mb-0 text-[clamp(13.5px,1.6vw,15.5px)] font-semibold text-[#5b718f] my:mt-2 my:leading-[1.7] warm:text-[#73624E] dark:text-[#B9AEA0] max-compact:mt-1 ${centered ? 'mx-auto max-w-[560px]' : ''}`}>
           {subtitle}
         </p>
       )}
@@ -116,6 +117,7 @@ export default function HomePage({
   onToggleFavorite,
 }) {
   const [recentStories, setRecentStories] = useState([])
+  const { canInstall, isInstalled, isOnline, promptInstall } = usePwaInstall()
   const {
     completedLearningCount,
     unlockedRewards,
@@ -162,22 +164,30 @@ export default function HomePage({
   useEffect(() => {
     let active = true
     const builtInStories = new Map(stories.map((story) => [story.id, story]))
-    getAllReadingProgress()
-      .then((records) => {
-        if (!active) return
-        const recent = records
-          .filter((record) => {
-            const story = builtInStories.get(record.storyId)
-            const reachedLastPage = record.totalPages > 0 && record.lastPosition >= record.totalPages - 1
-            return story && !reachedLastPage
-          })
-          .sort((first, second) => new Date(second.lastOpenedAt) - new Date(first.lastOpenedAt))
-          .slice(0, 3)
-          .map((record) => ({ record, story: builtInStories.get(record.storyId) }))
-        setRecentStories(recent)
-      })
-      .catch(() => { if (active) setRecentStories([]) })
-    return () => { active = false }
+    const loadRecentStories = () => {
+      getAllReadingProgress()
+        .then((records) => {
+          if (!active) return
+          const recent = records
+            .filter((record) => {
+              const story = builtInStories.get(record.storyId)
+              const safePos = Number.isFinite(Number(record.lastPosition)) ? Math.max(0, Math.floor(Number(record.lastPosition))) : 0
+              const reachedLastPage = Number(record.totalPages) > 0 && safePos >= Number(record.totalPages) - 1
+              return story && !record.completed && !reachedLastPage
+            })
+            .sort((first, second) => new Date(second.lastOpenedAt) - new Date(first.lastOpenedAt))
+            .slice(0, 3)
+            .map((record) => ({ record, story: builtInStories.get(record.storyId) }))
+          setRecentStories(recent)
+        })
+        .catch(() => { if (active) setRecentStories([]) })
+    }
+    loadRecentStories()
+    window.addEventListener(PROGRESS_UPDATED_EVENT, loadRecentStories)
+    return () => {
+      active = false
+      window.removeEventListener(PROGRESS_UPDATED_EVENT, loadRecentStories)
+    }
   }, [])
 
   const getLoopSpan = useCallback(() => {
@@ -821,8 +831,15 @@ export default function HomePage({
             <div className="no-scrollbar grid grid-cols-3 gap-4 max-wide:gap-3 max-tablet:flex max-tablet:snap-x max-tablet:snap-mandatory max-tablet:overflow-x-auto max-tablet:px-0.5 max-tablet:pb-2 max-compact:gap-2.5">
               {recentStories.map(({ record, story }, index) => {
                 const title = getStoryTitle(story, language)
-                const totalPages = Math.max(1, record.totalPages || 1)
-                const currentPage = Math.min(record.lastPosition + 1, totalPages)
+                const fallbackPages = getStoryPages(story, language).length || 1
+                const safeLastPosition = Number.isFinite(Number(record.lastPosition))
+                  ? Math.max(0, Math.floor(Number(record.lastPosition)))
+                  : 0
+                const savedTotalPages = Number.isFinite(Number(record.totalPages)) && Number(record.totalPages) >= 1
+                  ? Math.floor(Number(record.totalPages))
+                  : fallbackPages
+                const totalPages = Math.max(1, savedTotalPages, safeLastPosition + 1)
+                const currentPage = Math.min(safeLastPosition + 1, totalPages)
                 const percent = Math.min(100, Math.round((currentPage / totalPages) * 100))
 
                 return (
@@ -955,18 +972,28 @@ export default function HomePage({
               >
                 {text.homeOfflineTitle}
               </h2>
-              <p className="mx-auto mt-2.5 mb-0 max-w-[520px] text-[clamp(13px,1.45vw,15px)] font-semibold leading-[1.6] text-[#3a597c] warm:text-[#63523f] dark:text-[#C5B9A8]">
+              <p className="mx-auto mt-2.5 mb-0 max-w-[540px] text-[clamp(14.5px,1.6vw,16.5px)] font-semibold leading-[1.6] text-[#3a597c] warm:text-[#63523f] dark:text-[#C5B9A8]">
                 {text.homeOfflineText}
               </p>
               <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
                 <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#b8dce6] bg-white/92 px-3.5 py-2 text-xs font-extrabold leading-none text-[#1e5c53] shadow-[0_3px_10px_rgba(24,52,92,0.08)] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] dark:border-[#f5e5c8]/15 dark:bg-[#24201C] dark:text-[#A4D1B2]">
-                  <CheckCircleIcon className="size-4 shrink-0" />
-                  <span>{text.homeOfflineDevicePill}</span>
+                  <span className="size-2 shrink-0 rounded-full bg-[#2a9d5c] dark:bg-[#7ED9A1]" aria-hidden="true" />
+                  <span>{!isOnline ? text.offlineActiveNow : isInstalled ? text.pwaInstalledBadge : text.homeOfflineDevicePill}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#b8dce6] bg-white/92 px-3.5 py-2 text-xs font-extrabold leading-none text-[#244a7a] shadow-[0_3px_10px_rgba(24,52,92,0.08)] warm:border-[#C6A76E] warm:bg-[#F2E6CE] warm:text-[#3E3226] dark:border-[#f5e5c8]/15 dark:bg-[#24201C] dark:text-[#E4C27A]">
                   <BookOpenIcon className="size-4 shrink-0" />
                   <span>{text.homeOfflineBilingualPill}</span>
                 </span>
+                {canInstall && (
+                  <button
+                    type="button"
+                    onClick={() => promptInstall()}
+                    className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border-0 bg-[#2f8f5b] px-4 py-2 text-xs font-extrabold leading-none text-white shadow-[0_3px_0_#206941,0_6px_14px_rgba(32,105,65,0.22)] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#277b4d] active:translate-y-0.5 warm:bg-[#3A7D56] warm:shadow-[0_3px_0_#26563B] dark:bg-[#4B9B6C] dark:text-[#0F1B14]"
+                  >
+                    <CheckCircleIcon className="size-4 shrink-0" />
+                    <span>{text.pwaInstallButton}</span>
+                  </button>
+                )}
               </div>
             </div>
 

@@ -203,13 +203,13 @@ export default function WelcomePage({
       {/* Clean full-screen top bar: Brand + Language switch + Skip */}
       <header className="relative z-10 mx-auto flex w-full max-w-[960px] items-center justify-between gap-3 px-6 pt-5 pb-2 max-tablet:px-4 max-compact:px-3.5 max-compact:pt-4">
         <div className="inline-flex min-w-0 items-center gap-2.5">
-          <span
-            className="grid size-[clamp(34px,4vw,42px)] shrink-0 place-items-center overflow-hidden rounded-[12px] border border-[#e8d9a3] bg-[#fff3c4] shadow-[0_4px_10px_rgba(30,53,94,0.1)] warm:border-[#C6A76E] warm:bg-[#DFCA9E] dark:border-[#EAB952]/30 dark:bg-[#2B251C]"
+          <img
+            className="block h-[clamp(34px,4.2vw,44px)] w-auto shrink-0 object-contain drop-shadow-[0_1px_2px_rgba(30,53,94,0.12)]"
+            src="/ooyin-logo.png"
+            alt=""
             aria-hidden="true"
-          >
-            <img className="block size-full" src="/storybook.svg" alt="" />
-          </span>
-          <span className="truncate font-story text-[clamp(15px,2vw,19px)] font-bold tracking-[-0.02em] text-[#1c355e] my:py-0.5 my:tracking-normal warm:text-[#3E3226] dark:text-[#F7EFE2]">
+          />
+          <span className="truncate font-story text-[clamp(17px,2.5vw,22px)] font-bold tracking-[-0.02em] text-[#1c355e] my:py-0.5 my:tracking-normal warm:text-[#3E3226] dark:text-[#F7EFE2]">
             {text.brand}
           </span>
         </div>
@@ -225,7 +225,7 @@ export default function WelcomePage({
                 type="button"
                 aria-pressed={language === 'en'}
                 onClick={() => onLanguageChange('en')}
-                className={`min-h-8 cursor-pointer rounded-full border-0 px-3 py-1 text-xs font-extrabold leading-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus ${
+                className={`min-h-9 cursor-pointer rounded-full border-0 px-3.5 py-1 text-[13px] font-extrabold leading-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus ${
                   language === 'en'
                     ? 'bg-[#315fce] text-white shadow-xs warm:bg-[#C6D8B9] warm:text-[#2B2623] dark:bg-[#EAB952] dark:text-[#1D1710]'
                     : 'bg-transparent text-[#475d7c] hover:text-[#1c355e] warm:text-[#5B4935] warm:hover:text-[#2B2623] dark:text-[#C5B9A8] dark:hover:text-[#F7EFE2]'
@@ -237,7 +237,7 @@ export default function WelcomePage({
                 type="button"
                 aria-pressed={language === 'my'}
                 onClick={() => onLanguageChange('my')}
-                className={`min-h-8 cursor-pointer rounded-full border-0 px-3 py-1 text-xs font-extrabold leading-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus ${
+                className={`min-h-9 cursor-pointer rounded-full border-0 px-3.5 py-1 text-[13px] font-extrabold leading-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus ${
                   language === 'my'
                     ? 'bg-[#315fce] text-white shadow-xs warm:bg-[#C6D8B9] warm:text-[#2B2623] dark:bg-[#EAB952] dark:text-[#1D1710]'
                     : 'bg-transparent text-[#475d7c] hover:text-[#1c355e] warm:text-[#5B4935] warm:hover:text-[#2B2623] dark:text-[#C5B9A8] dark:hover:text-[#F7EFE2]'
@@ -251,7 +251,7 @@ export default function WelcomePage({
           <button
             type="button"
             onClick={completeWelcome}
-            className="min-h-9 cursor-pointer rounded-full border border-[#d6e2f4] bg-white/80 px-3.5 text-xs font-extrabold text-[#475d7c] transition-colors hover:bg-white hover:text-[#1c355e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus warm:border-[#C6A76E] warm:bg-[#F2E6CE]/85 warm:text-[#5B4935] warm:hover:bg-[#FAF1DE] warm:hover:text-[#3E3226] dark:border-line dark:bg-[#24201C] dark:text-[#D5C9BA] dark:hover:bg-[#312B25] dark:hover:text-[#F7EFE2]"
+            className="min-h-9 cursor-pointer rounded-full border border-[#d6e2f4] bg-white/80 px-4 text-[13px] font-extrabold text-[#475d7c] transition-colors hover:bg-white hover:text-[#1c355e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus warm:border-[#C6A76E] warm:bg-[#F2E6CE]/85 warm:text-[#5B4935] warm:hover:bg-[#FAF1DE] warm:hover:text-[#3E3226] dark:border-line dark:bg-[#24201C] dark:text-[#D5C9BA] dark:hover:bg-[#312B25] dark:hover:text-[#F7EFE2]"
           >
             {text.welcomeSkip}
           </button>
@@ -259,17 +259,17 @@ export default function WelcomePage({
       </header>
 
       {/* Main centered interactive Welcome card */}
-      <main className="relative z-10 flex flex-1 items-center justify-center px-5 py-5 max-tablet:px-4 max-compact:px-3.5 max-compact:py-4">
+      <main className="relative z-10 flex flex-1 items-center justify-center px-5 py-5 max-tablet:px-4 max-compact:px-3 max-compact:py-3">
         <section
-          className="dialog-panel-in w-full max-w-[740px] overflow-hidden rounded-[clamp(24px,3.4vw,32px)] border-2 border-[#d4e3f6] bg-[#fffef9]/96 shadow-[0_24px_60px_rgba(24,52,92,0.16)] backdrop-blur-sm warm:border-[#C6A76E] warm:bg-[#F2E6CE]/96 warm:shadow-[0_24px_56px_rgba(84,65,40,0.22)] dark:border-[#EAB952]/40 dark:bg-[#221F1C]/96 dark:shadow-[0_28px_64px_rgba(0,0,0,0.62)]"
+          className="dialog-panel-in w-full max-w-[840px] overflow-hidden rounded-[clamp(22px,3.4vw,34px)] border-2 border-[#d4e3f6] bg-[#fffef9]/96 shadow-[0_24px_60px_rgba(24,52,92,0.16)] backdrop-blur-sm warm:border-[#C6A76E] warm:bg-[#F2E6CE]/96 warm:shadow-[0_24px_56px_rgba(84,65,40,0.22)] dark:border-[#EAB952]/40 dark:bg-[#221F1C]/96 dark:shadow-[0_28px_64px_rgba(0,0,0,0.62)]"
           aria-label={text.welcomePageLabel}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
         >
           {/* Step progress strip */}
-          <div className="flex items-center justify-between gap-4 border-b border-[#e5eef9] bg-[#f7faff]/90 px-[clamp(18px,3.2vw,32px)] py-3.5 warm:border-[#D4B882] warm:bg-[#EBD9B5]/70 dark:border-[#f5e5c8]/10 dark:bg-[#1B1815]">
-            <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#475d7c] warm:text-[#5B4935] dark:text-[#D5C9BA]">
-              <SparklesIcon className="size-3.5 text-[#315fce] warm:text-[#8C6D32] dark:text-[#EAB952]" />
+          <div className="flex items-center justify-between gap-4 border-b border-[#e5eef9] bg-[#f7faff]/90 px-[clamp(16px,3.2vw,34px)] py-3.5 warm:border-[#D4B882] warm:bg-[#EBD9B5]/70 dark:border-[#f5e5c8]/10 dark:bg-[#1B1815]">
+            <span className="inline-flex items-center gap-1.5 text-[clamp(12.5px,1.7vw,14.5px)] font-extrabold text-[#475d7c] warm:text-[#5B4935] dark:text-[#D5C9BA]">
+              <SparklesIcon className="size-4 text-[#315fce] warm:text-[#8C6D32] dark:text-[#EAB952]" />
               <span>
                 {text.welcomeStepOf
                   .replace('{current}', String(safeIndex + 1))
@@ -278,7 +278,7 @@ export default function WelcomePage({
             </span>
 
             <div
-              className="h-2 w-[clamp(110px,28vw,220px)] overflow-hidden rounded-full bg-[#dde8f7] warm:bg-[#D8BF8E] dark:bg-[#322C26]"
+              className="h-2.5 w-[clamp(110px,28vw,230px)] overflow-hidden rounded-full bg-[#dde8f7] warm:bg-[#D8BF8E] dark:bg-[#322C26]"
               aria-hidden="true"
             >
               <div
@@ -291,13 +291,13 @@ export default function WelcomePage({
           {/* Animated active slide body */}
           <div
             key={currentStep.id}
-            className="ui-fade-up grid grid-cols-[minmax(190px,246px)_minmax(0,1fr)] items-center gap-[clamp(18px,3.4vw,36px)] px-[clamp(18px,3.6vw,38px)] pt-[clamp(22px,3.8vw,38px)] pb-[clamp(20px,3.2vw,30px)] max-tablet:grid-cols-1 max-tablet:justify-items-center max-tablet:gap-5 max-tablet:text-center"
+            className="ui-fade-up grid grid-cols-[minmax(190px,246px)_minmax(0,1fr)] items-center gap-[clamp(18px,3.4vw,38px)] px-[clamp(16px,3.6vw,40px)] pt-[clamp(20px,3.8vw,40px)] pb-[clamp(18px,3.2vw,32px)] max-tablet:grid-cols-1 max-tablet:justify-items-center max-tablet:gap-4 max-tablet:text-center max-compact:gap-3.5 max-compact:px-4 max-compact:py-5"
             aria-live="polite"
           >
             {/* Fox Mascot Medallion */}
             <div className="relative grid place-items-center">
               <div
-                className={`pointer-events-none absolute size-[clamp(158px,24vw,220px)] rounded-full blur-2xl ${visual.medallionGlow}`}
+                className={`pointer-events-none absolute size-[clamp(142px,26vw,224px)] rounded-full blur-2xl ${visual.medallionGlow}`}
                 aria-hidden="true"
               />
               <SparklesIcon
@@ -311,49 +311,59 @@ export default function WelcomePage({
                 style={{ '--banner-dur': '4.2s', '--banner-delay': '-1.6s' }}
               />
 
-              <div className="relative grid size-[clamp(144px,22vw,206px)] place-items-center rounded-full border-[4px] border-white/95 bg-[radial-gradient(circle_at_35%_30%,_#fffdf5_0%,_#e8f3ff_72%,_#d6e8fb_100%)] shadow-[0_16px_34px_rgba(24,52,92,0.18)] warm:border-[#FAF1DE] warm:bg-[radial-gradient(circle_at_35%_30%,_#FAF1DE_0%,_#E7D5B4_72%,_#D6BC8D_100%)] dark:border-[#EAB952]/65 dark:bg-[radial-gradient(circle_at_35%_30%,_#383024_0%,_#24201C_75%,_#1A1714_100%)]">
-                <FoxMascot
-                  pose={visual.pose}
-                  className="size-[clamp(124px,19vw,176px)]"
-                  loading="eager"
-                />
-
-                <span
-                  className={`absolute right-1 bottom-1 grid size-[clamp(38px,5vw,48px)] place-items-center rounded-full border-[3px] shadow-[0_8px_18px_rgba(24,52,92,0.2)] ${visual.iconBadgeTone}`}
-                  aria-hidden="true"
-                >
-                  <StepIcon className="size-[clamp(18px,2.4vw,22px)]" />
-                </span>
-              </div>
+              <FoxMascot
+                pose={visual.pose}
+                className="relative z-[1] size-[clamp(136px,28vw,216px)] drop-shadow-[0_14px_26px_rgba(24,52,92,0.18)]"
+                loading="eager"
+              />
             </div>
 
             {/* Slide Title & Short Fox Speech Bubble */}
-            <div className="min-w-0 max-tablet:flex max-tablet:flex-col max-tablet:items-center">
-              <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.07em] ${visual.badgeTone}`}>
-                <StepIcon className="size-3.5 shrink-0" />
+            <div className="min-w-0 w-full max-tablet:flex max-tablet:flex-col max-tablet:items-center">
+              <span className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-[clamp(12px,1.5vw,13.5px)] font-extrabold uppercase tracking-[0.07em] ${visual.badgeTone}`}>
+                <StepIcon className="size-4 shrink-0" />
                 <span>{currentStep.badge}</span>
               </span>
 
-              <h1 className="mt-3 mb-0 font-story text-[clamp(22px,3.2vw,32px)] font-extrabold leading-[1.2] text-[#1c355e] my:leading-[1.52] warm:text-[#3E3226] dark:text-[#F7EFE2]">
+              <h1 className="mt-3 mb-0 font-story text-[clamp(26px,4.5vw,40px)] font-extrabold leading-[1.16] text-[#1c355e] my:leading-[1.48] warm:text-[#3E3226] dark:text-[#F7EFE2]">
                 {currentStep.title}
               </h1>
 
-              <p className="mt-3.5 mb-0 w-full rounded-2xl border border-[#dce6f4] bg-[#f7faff] px-4 py-3.5 text-left text-[clamp(14px,1.85vw,16.5px)] leading-[1.6] font-semibold text-[#364d6d] my:leading-[1.78] warm:border-[#D4B882] warm:bg-[#FAF1DE] warm:text-[#3E3226] dark:border-[#f5e5c8]/12 dark:bg-[#191714] dark:text-[#E5DAC9] max-tablet:text-center max-compact:px-3.5 max-compact:py-3">
-                {currentStep.body}
+              {currentStep.subtitle && (
+                <p className="mt-2 mb-0 font-story text-[clamp(15.5px,2.2vw,19.5px)] font-bold leading-[1.4] text-[#4b678d] my:leading-[1.62] warm:text-[#7A5E3B] dark:text-[#EAB952]">
+                  {currentStep.subtitle}
+                </p>
+              )}
+
+              <p className="mt-4 mb-0 w-full rounded-2xl border border-[#dce6f4] bg-[#f7faff] px-[clamp(16px,2.6vw,22px)] py-[clamp(14px,2.2vw,18px)] text-left text-[clamp(16.5px,2.3vw,20.5px)] leading-[1.58] font-semibold text-[#364d6d] my:leading-[1.82] warm:border-[#D4B882] warm:bg-[#FAF1DE] warm:text-[#3E3226] dark:border-[#f5e5c8]/12 dark:bg-[#191714] dark:text-[#E5DAC9] max-tablet:text-center">
+                {currentStep.highlightName && currentStep.body.includes(currentStep.highlightName)
+                  ? (() => {
+                      const [before, ...rest] = currentStep.body.split(currentStep.highlightName)
+                      return (
+                        <>
+                          {before}
+                          <span className="font-extrabold text-[#c85a17] warm:text-[#a84610] dark:text-[#F5B041]">
+                            {currentStep.highlightName}
+                          </span>
+                          {rest.join(currentStep.highlightName)}
+                        </>
+                      )
+                    })()
+                  : currentStep.body}
               </p>
             </div>
           </div>
 
           {/* Bottom controls: Back, Clickable Step Dots, Next / Start Exploring */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e5eef9] bg-[#f7faff]/80 px-[clamp(18px,3.2vw,32px)] py-4 warm:border-[#D4B882] warm:bg-[#EBD9B5]/60 dark:border-[#f5e5c8]/10 dark:bg-[#1B1815]">
-            <div className="flex min-w-[92px] items-center max-compact:min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e5eef9] bg-[#f7faff]/80 px-[clamp(16px,3.2vw,34px)] py-4 warm:border-[#D4B882] warm:bg-[#EBD9B5]/60 dark:border-[#f5e5c8]/10 dark:bg-[#1B1815]">
+            <div className="flex min-w-[96px] items-center max-compact:min-w-0">
               {!isFirstStep && (
                 <button
                   type="button"
                   onClick={goPrev}
-                  className={`${secondaryButtonClasses} min-h-[clamp(38px,5vw,44px)] px-[clamp(12px,2.2vw,18px)] text-[clamp(12px,1.5vw,14px)]`}
+                  className={`${secondaryButtonClasses} min-h-[clamp(44px,5.6vw,48px)] px-[clamp(16px,2.4vw,22px)] text-[clamp(14px,1.75vw,15.5px)]`}
                 >
-                  <ChevronLeftIcon className="size-4" />
+                  <ChevronLeftIcon className="size-4.5" />
                   <span>{text.welcomePrev}</span>
                 </button>
               )}
@@ -386,15 +396,15 @@ export default function WelcomePage({
               })}
             </div>
 
-            <div className="flex min-w-[92px] items-center justify-end max-compact:min-w-0">
+            <div className="flex min-w-[96px] items-center justify-end max-compact:min-w-0">
               <button
                 type="button"
                 onClick={goNext}
-                className={`${primaryButtonClasses} min-h-[clamp(40px,5.2vw,46px)] px-[clamp(16px,2.8vw,24px)] text-[clamp(12.5px,1.6vw,14.5px)]`}
+                className={`${primaryButtonClasses} min-h-[clamp(44px,5.8vw,50px)] px-[clamp(18px,3vw,26px)] text-[clamp(14.5px,1.85vw,16.5px)]`}
               >
-                {isLastStep && <SparklesIcon className="size-4 shrink-0" />}
+                {isLastStep && <SparklesIcon className="size-4.5 shrink-0" />}
                 <span>{isLastStep ? text.welcomeStart : text.welcomeNext}</span>
-                <ArrowRightIcon className="size-4 shrink-0" />
+                <ArrowRightIcon className="size-4.5 shrink-0" />
               </button>
             </div>
           </div>

@@ -53,6 +53,32 @@ const MIN_TEXT_SIZE = 1.2;
 const DEFAULT_TEXT_SIZE = 1.35;
 const MAX_TEXT_SIZE = 1.5;
 const TEXT_SIZE_OPTIONS = [MIN_TEXT_SIZE, DEFAULT_TEXT_SIZE, MAX_TEXT_SIZE];
+const COMPACT_MIN_TEXT_SIZE = 1.0;
+const COMPACT_DEFAULT_TEXT_SIZE = 1.12;
+const COMPACT_MAX_TEXT_SIZE = 1.26;
+const MEDIUM_MIN_TEXT_SIZE = 1.1;
+const MEDIUM_DEFAULT_TEXT_SIZE = 1.22;
+const MEDIUM_MAX_TEXT_SIZE = 1.36;
+
+function getReaderViewportTier(viewportWidth) {
+  if (viewportWidth <= 560) return "compact";
+  if (viewportWidth <= 1050) return "medium";
+  return "wide";
+}
+
+function getEffectiveTextSize(baseSizeRem, viewportTier) {
+  if (viewportTier === "compact") {
+    if (baseSizeRem <= MIN_TEXT_SIZE) return COMPACT_MIN_TEXT_SIZE;
+    if (baseSizeRem <= DEFAULT_TEXT_SIZE) return COMPACT_DEFAULT_TEXT_SIZE;
+    return COMPACT_MAX_TEXT_SIZE;
+  }
+  if (viewportTier === "medium") {
+    if (baseSizeRem <= MIN_TEXT_SIZE) return MEDIUM_MIN_TEXT_SIZE;
+    if (baseSizeRem <= DEFAULT_TEXT_SIZE) return MEDIUM_DEFAULT_TEXT_SIZE;
+    return MEDIUM_MAX_TEXT_SIZE;
+  }
+  return baseSizeRem;
+}
 const READER_FONT_KEY = "story-library-reader-font";
 const READER_FONT_FAMILIES = {
   sans: '"Nunito", "Noto Sans Myanmar", system-ui, -apple-system, "Segoe UI", "Myanmar Text", "Pyidaungsu", sans-serif',
@@ -96,6 +122,14 @@ const sidebarButtonClasses =
 const PAGE_TEXT_RATIO = 0.54;
 const ILLUSTRATION_ASPECT_RATIO = 16 / 10;
 const ILLUSTRATION_MAX_HEIGHT_RATIO = 0.45;
+const MEDIUM_ILLUSTRATION_MAX_HEIGHT_RATIO = 0.4;
+const COMPACT_ILLUSTRATION_MAX_HEIGHT_RATIO = 0.36;
+
+function getIllustrationMaxHeightRatio(viewportTier) {
+  if (viewportTier === "compact") return COMPACT_ILLUSTRATION_MAX_HEIGHT_RATIO;
+  if (viewportTier === "medium") return MEDIUM_ILLUSTRATION_MAX_HEIGHT_RATIO;
+  return ILLUSTRATION_MAX_HEIGHT_RATIO;
+}
 const ILLUSTRATION_FOCAL_POINTS = {
   "/stories/lion-and-mouse/page-3.jpg": "50% 74%",
 };
@@ -147,29 +181,34 @@ function getStoryLineTokens(value, language) {
   return tokens;
 }
 
-function getReaderLineHeight(language, isCompactViewport) {
-  return language === "my"
-    ? isCompactViewport
-      ? 1.48
-      : 1.56
-    : isCompactViewport
-      ? 1.36
-      : 1.44;
+function getReaderLineHeight(language, viewportTier) {
+  if (language === "my") {
+    if (viewportTier === "compact") return 1.48;
+    if (viewportTier === "medium") return 1.52;
+    return 1.56;
+  }
+  if (viewportTier === "compact") return 1.36;
+  if (viewportTier === "medium") return 1.4;
+  return 1.44;
 }
 
-function getFallbackTextBoxDimensions(pageWidth, pageHeight, isCompactViewport) {
+function getFallbackTextBoxDimensions(pageWidth, pageHeight, viewportTier) {
   const safePageWidth = Math.max(180, pageWidth || 320);
   const safePageHeight = Math.max(240, pageHeight || 540);
-  const illPadX = isCompactViewport ? 32 : 56;
-  const illPadY = isCompactViewport ? 16 : 24;
+  const isCompact = viewportTier === "compact";
+  const isMedium = viewportTier === "medium";
+  const illPadX = isCompact ? 32 : isMedium ? 40 : 56;
+  const illPadY = isCompact ? 16 : isMedium ? 20 : 24;
   const maxIllWidth = Math.round(
-    safePageHeight * ILLUSTRATION_MAX_HEIGHT_RATIO * ILLUSTRATION_ASPECT_RATIO,
+    safePageHeight *
+      getIllustrationMaxHeightRatio(viewportTier) *
+      ILLUSTRATION_ASPECT_RATIO,
   );
   const illWidth = Math.min(Math.max(100, safePageWidth - illPadX), maxIllWidth);
   const illHeight = Math.ceil(illWidth / ILLUSTRATION_ASPECT_RATIO) + 2;
-  const textPadX = isCompactViewport ? 40 : 64;
-  const textPadY = isCompactViewport ? 18 : 24;
-  const footerHeight = isCompactViewport ? 28 : 34;
+  const textPadX = isCompact ? 32 : isMedium ? 48 : 64;
+  const textPadY = isCompact ? 18 : isMedium ? 20 : 24;
+  const footerHeight = isCompact ? 28 : 34;
   return {
     width: Math.max(120, Math.floor(Math.min(700, safePageWidth) - textPadX)),
     height: Math.max(
@@ -186,7 +225,7 @@ function paginateStoryPages(
   language,
   fontFamily,
   fontSizeRem,
-  isCompactViewport,
+  viewportTier,
 ) {
   const normalizedPages = sourcePages.map((page) =>
     page.replace(/\s+/gu, " ").trim(),
@@ -262,7 +301,7 @@ function paginateStoryPages(
     measurer.style.width = `${boxWidth}px`;
     measurer.style.fontSize = `${fontSizeRem}rem`;
     measurer.style.fontFamily = fontFamily || READER_FONT_FAMILIES.sans;
-    measurer.style.lineHeight = String(getReaderLineHeight(language, isCompactViewport));
+    measurer.style.lineHeight = String(getReaderLineHeight(language, viewportTier));
     measurer.style.whiteSpace = "pre-line";
     measurer.style.overflowWrap = "break-word";
     measurer.style.wordBreak = "normal";
@@ -334,16 +373,17 @@ function paginateStoryPages(
 function getInitialPaginationMetrics() {
   const initialBookSize = getInitialReaderBookSize();
   const viewportWidth = typeof window === "undefined" ? 360 : window.innerWidth;
-  const compact = viewportWidth <= 560;
+  const tier = getReaderViewportTier(viewportWidth);
   const fallback = getFallbackTextBoxDimensions(
     initialBookSize.pageWidth,
     initialBookSize.pageHeight,
-    compact,
+    tier,
   );
   return {
     width: fallback.width,
     height: fallback.height,
-    compact,
+    compact: tier === "compact",
+    tier,
   };
 }
 
@@ -362,7 +402,7 @@ function getReaderBookSize(availableWidth, viewportHeight, singlePageLayout) {
   const pageRatio = design.pageWidth / design.pageHeight;
   const maxPageHeight = Math.min(
     design.maxPageHeight,
-    Math.max(420, viewportHeight * 0.68),
+    Math.max(420, Math.round(viewportHeight * 0.68)),
   );
   const widthLimit = singlePageLayout ? availableWidth : availableWidth / 2;
   const pageWidth = Math.floor(
@@ -371,7 +411,10 @@ function getReaderBookSize(availableWidth, viewportHeight, singlePageLayout) {
       Math.min(design.maxPageWidth, widthLimit, maxPageHeight * pageRatio),
     ),
   );
-  const pageHeight = Math.round(pageWidth / pageRatio);
+  const pageHeight =
+    singlePageLayout && pageWidth < 380
+      ? Math.round(Math.min(460, maxPageHeight, pageWidth * 1.5))
+      : Math.round(pageWidth / pageRatio);
 
   return {
     pageWidth,
@@ -584,6 +627,10 @@ export default function ReaderPage({
     [onReaderFontChange],
   );
   const [textSize, setTextSize] = useState(DEFAULT_TEXT_SIZE);
+  const effectiveTextSize = getEffectiveTextSize(
+    textSize,
+    paginationMetrics.tier,
+  );
   const [fontsVersion, setFontsVersion] = useState(0);
   const activeFontFamily = READER_FONT_FAMILIES[readerFont] || READER_FONT_FAMILIES.sans;
   const pagination = useMemo(
@@ -594,18 +641,18 @@ export default function ReaderPage({
         paginationMetrics.height,
         audioLanguage,
         activeFontFamily,
-        textSize,
-        paginationMetrics.compact,
+        effectiveTextSize,
+        paginationMetrics.tier,
       ),
     [
       activeFontFamily,
       audioLanguage,
+      effectiveTextSize,
       fontsVersion,
-      paginationMetrics.compact,
       paginationMetrics.height,
+      paginationMetrics.tier,
       paginationMetrics.width,
       sourcePages,
-      textSize,
     ],
   );
   const { fullText: fullStoryText, pages, pageOffsets, sourceIndices } =
@@ -685,6 +732,7 @@ export default function ReaderPage({
   const [timingStatus, setTimingStatus] = useState("missing");
   const [seekRequest, setSeekRequest] = useState(null);
   const [audioPosition, setAudioPosition] = useState(0);
+  const [flipBookState, setFlipBookState] = useState("read");
   const [bookSize, setBookSize] = useState(getInitialReaderBookSize);
   const bookRef = useRef(null);
   const flipBookRef = useRef(null);
@@ -711,6 +759,7 @@ export default function ReaderPage({
   };
   const overflowAdjustRef = useRef({ key: "", count: 0 });
   const savingFinishRef = useRef(false);
+  const autoRewardOutcomeRef = useRef(null);
   const displayTimingSegments = useMemo(
     () =>
       createDisplayTimingSegments(
@@ -815,22 +864,23 @@ export default function ReaderPage({
           ? size
           : measuredBookSize,
       );
-      const isCompact = window.innerWidth <= 560;
+      const tier = getReaderViewportTier(window.innerWidth);
       const fallbackBox = getFallbackTextBoxDimensions(
         measuredBookSize.pageWidth,
         measuredBookSize.pageHeight,
-        isCompact,
+        tier,
       );
       const nextMetrics = {
         width: fallbackBox.width,
         height: fallbackBox.height,
-        compact: isCompact,
+        compact: tier === "compact",
+        tier,
       };
       const applyMetrics = () => {
         setPaginationMetrics((current) =>
           Math.abs(current.width - nextMetrics.width) < 2 &&
           Math.abs(current.height - nextMetrics.height) < 2 &&
-          current.compact === nextMetrics.compact
+          current.tier === nextMetrics.tier
             ? current
             : nextMetrics,
         );
@@ -850,8 +900,8 @@ export default function ReaderPage({
       if (pageFlip) {
         const minimumBookHeight = Math.min(420, measuredBookSize.height);
         const desiredSettings = {
-          width: singlePageLayout ? 430 : 620,
-          height: singlePageLayout ? 540 : 610,
+          width: singlePageLayout ? measuredBookSize.pageWidth : 620,
+          height: singlePageLayout ? measuredBookSize.height : 610,
           minWidth: desiredMinWidth,
           maxWidth: singlePageLayout ? 600 : 650,
           minHeight: minimumBookHeight,
@@ -956,8 +1006,9 @@ export default function ReaderPage({
     }
 
     if (!measuredWidth || !measuredHeight) return;
-    const isCompact = window.innerWidth <= 560;
-    const adjustKey = `${story.id}:${storyLanguage}:${textSize}:${readerFont}:${bookSize.pageWidth}:${bookSize.height}`;
+    const tier = getReaderViewportTier(window.innerWidth);
+    const isCompact = tier === "compact";
+    const adjustKey = `${story.id}:${storyLanguage}:${effectiveTextSize}:${readerFont}:${bookSize.pageWidth}:${bookSize.height}`;
     if (overflowAdjustRef.current.key !== adjustKey) {
       overflowAdjustRef.current = { key: adjustKey, count: 0 };
     }
@@ -974,6 +1025,7 @@ export default function ReaderPage({
           width: Math.min(current.width, measuredWidth),
           height: tightenedHeight,
           compact: isCompact,
+          tier,
         };
       });
       return;
@@ -983,20 +1035,20 @@ export default function ReaderPage({
       setPaginationMetrics((current) =>
         Math.abs(current.width - measuredWidth) < 2 &&
         Math.abs(current.height - measuredHeight) < 2 &&
-        current.compact === isCompact
+        current.tier === tier
           ? current
-          : { width: measuredWidth, height: measuredHeight, compact: isCompact },
+          : { width: measuredWidth, height: measuredHeight, compact: isCompact, tier },
       );
     }
   }, [
     bookSize.height,
     bookSize.pageWidth,
+    effectiveTextSize,
     layoutMode,
     progressLoaded,
     readerFont,
     story.id,
     storyLanguage,
-    textSize,
   ]);
 
   // Sync pagination box directly to the live rendered <p> dimensions after book layout commits in Page mode.
@@ -1014,6 +1066,7 @@ export default function ReaderPage({
   }, [
     bookSize.height,
     bookSize.pageWidth,
+    effectiveTextSize,
     isSinglePageLayout,
     layoutMode,
     loadedProgressKey,
@@ -1023,7 +1076,6 @@ export default function ReaderPage({
     story.id,
     storyLanguage,
     syncLiveTextBox,
-    textSize,
   ]);
 
   useLayoutEffect(() => {
@@ -1033,7 +1085,7 @@ export default function ReaderPage({
       previous?.modelKey === modelKey &&
       (previous.width !== paginationMetrics.width ||
         previous.height !== paginationMetrics.height ||
-        previous.textSize !== textSize ||
+        previous.textSize !== effectiveTextSize ||
         previous.font !== readerFont)
     ) {
       const previousOffset = previous.offsets[previous.currentPage] || 0;
@@ -1063,13 +1115,14 @@ export default function ReaderPage({
       modelKey,
       width: paginationMetrics.width,
       height: paginationMetrics.height,
-      textSize,
+      textSize: effectiveTextSize,
       font: readerFont,
       offsets: pageOffsets,
       currentPage,
     };
   }, [
     currentPage,
+    effectiveTextSize,
     pageOffsets,
     pages,
     paginationMetrics.height,
@@ -1077,13 +1130,21 @@ export default function ReaderPage({
     readerFont,
     story.id,
     storyLanguage,
-    textSize,
   ]);
 
   useEffect(() => {
     if (layoutMode !== "pages") return;
     const pageFlip = flipBookRef.current?.pageFlip?.();
     if (!pageFlip) return;
+    const liveState = pageFlip.getState?.();
+    if (
+      liveState === "flipping" ||
+      liveState === "user_fold" ||
+      flipBookState === "flipping" ||
+      flipBookState === "user_fold"
+    ) {
+      return;
+    }
     const targetPage = isSinglePageLayout
       ? currentPage
       : Math.floor(currentPage / 2) * 2;
@@ -1091,7 +1152,7 @@ export default function ReaderPage({
       programmaticFlipTargetRef.current = targetPage;
       pageFlip.turnToPage(targetPage);
     }
-  }, [currentPage, isSinglePageLayout, layoutMode, pages.length]);
+  }, [currentPage, flipBookState, isSinglePageLayout, layoutMode, pages.length]);
 
   useEffect(() => {
     let active = true;
@@ -1149,17 +1210,19 @@ export default function ReaderPage({
           pageSourceIndices: currentPageSourceIndices,
           totalPages: currentTotalPages,
         } = latestPaginationRef.current;
-        const savedPage = Number.isInteger(record?.lastPosition)
-          ? record.lastPosition
+        const rawSavedPage = record?.lastPosition ?? record?.pageIndex;
+        const savedPage = Number.isInteger(rawSavedPage) && rawSavedPage >= 0
+          ? rawSavedPage
           : 0;
         const savedSourcePage = Number.isInteger(record?.sourcePageIndex)
           ? record.sourcePageIndex
           : savedPage;
-        const savedOffsetPage = Number.isInteger(record?.lastTextOffset)
+        const rawTextOffset = record?.lastTextOffset ?? record?.textOffset;
+        const savedOffsetPage = Number.isInteger(rawTextOffset)
           ? currentPageOffsets.findIndex(
               (pageStart, index) =>
-                record.lastTextOffset >= pageStart &&
-                record.lastTextOffset <
+                rawTextOffset >= pageStart &&
+                rawTextOffset <
                   pageStart + (currentPages[index]?.length ?? 0),
             )
           : -1;
@@ -1188,9 +1251,7 @@ export default function ReaderPage({
         ) {
           restoredPage = Math.max(currentTotalPages - 1, 0);
         }
-        const restoredCompleted = Boolean(
-          record?.completed && restoredPage >= currentTotalPages - 1,
-        );
+        const restoredCompleted = Boolean(record?.completed);
         setShowCompletionModal(false);
         setCurrentPage(restoredPage);
         setCompleted(restoredCompleted);
@@ -1217,6 +1278,7 @@ export default function ReaderPage({
   }, [audioLanguage, progressKey, story.id]);
 
   useEffect(() => {
+    autoRewardOutcomeRef.current = null;
     setLearningOutcome(null);
     setShowCompletionModal(false);
     setShowLearningRewardModal(false);
@@ -1298,9 +1360,13 @@ export default function ReaderPage({
     setCompleted(true);
 
     try {
-      const outcome = !story.userCreated
-        ? await recordStoryReadCompleted(story.id).catch(() => null)
-        : null;
+      const pendingAutoOutcome = autoRewardOutcomeRef.current;
+      autoRewardOutcomeRef.current = null;
+      const outcome = pendingAutoOutcome
+        ? pendingAutoOutcome
+        : !story.userCreated
+          ? await recordStoryReadCompleted(story.id).catch(() => null)
+          : null;
       setLearningOutcome(outcome);
 
       if (outcome?.newlyUnlocked && outcome?.reward) {
@@ -1375,6 +1441,36 @@ export default function ReaderPage({
     return () => window.cancelAnimationFrame(frame);
   }, [layoutMode]);
 
+  const effectiveLastPosition =
+    layoutMode === "pages" && !isSinglePageLayout
+      ? Math.min(Math.floor(currentPage / 2) * 2 + 1, Math.max(totalPages - 1, 0))
+      : Math.min(Math.max(currentPage, 0), Math.max(totalPages - 1, 0));
+
+  const hasReachedEnd =
+    progressLoaded &&
+    loadedProgressKey === progressKey &&
+    totalPages > 0 &&
+    ((layoutMode === "pages" && effectiveLastPosition >= totalPages - 1) ||
+      (layoutMode === "scroll" &&
+        totalScrollScenes > 0 &&
+        activeScrollScene >= totalScrollScenes - 1));
+
+  useEffect(() => {
+    if (!hasReachedEnd) return;
+    if (!completed) {
+      setCompleted(true);
+    }
+    if (!story.userCreated && !completedStoryReads.includes(story.id)) {
+      recordStoryReadCompleted(story.id)
+        .then((outcome) => {
+          if (outcome?.newlyUnlocked && outcome?.reward) {
+            autoRewardOutcomeRef.current = outcome;
+          }
+        })
+        .catch(() => {});
+    }
+  }, [completed, completedStoryReads, hasReachedEnd, story.id, story.userCreated]);
+
   useEffect(() => {
     if (
       !progressLoaded ||
@@ -1383,12 +1479,13 @@ export default function ReaderPage({
     )
       return undefined;
     let active = true;
+    const isCompleted = completed || hasReachedEnd;
     const record = {
       storyId: story.id,
-      lastPosition: completed ? totalPages - 1 : currentPage,
+      lastPosition: isCompleted ? totalPages - 1 : effectiveLastPosition,
       lastTextOffset: pageOffsets[currentPage] ?? 0,
       sourcePageIndex: pageSourceIndices[currentPage] ?? currentPage,
-      completed,
+      completed: isCompleted,
       totalPages,
       audioPosition: recordedAudio ? audioPosition : undefined,
       audioLanguage: recordedAudio ? audioLanguage : undefined,
@@ -1411,6 +1508,8 @@ export default function ReaderPage({
     audioPosition,
     completed,
     currentPage,
+    effectiveLastPosition,
+    hasReachedEnd,
     loadedProgressKey,
     pageOffsets,
     progressKey,
@@ -1533,6 +1632,18 @@ export default function ReaderPage({
     : Math.floor(currentPage / 2) * 2;
 
   const goToSpread = (direction) => {
+    const pageFlip = flipBookRef.current?.pageFlip?.();
+    const liveState = pageFlip?.getState?.();
+    if (
+      pageFlip &&
+      (liveState === "flipping" ||
+        liveState === "user_fold" ||
+        flipBookState === "flipping" ||
+        flipBookState === "user_fold")
+    ) {
+      return;
+    }
+
     const pageStep = isSinglePageLayout ? 1 : 2;
     const maxSpreadStart = isSinglePageLayout
       ? Math.max(totalPages - 1, 0)
@@ -1547,11 +1658,19 @@ export default function ReaderPage({
       syncAudioToPage(nextTargetPage);
     }
 
-    const pageFlip = flipBookRef.current?.pageFlip?.();
     if (pageFlip) {
       programmaticFlipTargetRef.current = nextTargetPage;
       if (direction > 0) pageFlip.flipNext("bottom");
       else pageFlip.flipPrev("bottom");
+      if (pageFlip.getState?.() !== "flipping") {
+        programmaticFlipTargetRef.current = null;
+        if (pageFlip.getCurrentPageIndex() !== nextTargetPage) {
+          programmaticFlipTargetRef.current = nextTargetPage;
+          pageFlip.turnToPage(nextTargetPage);
+        } else {
+          setCurrentPage(nextTargetPage);
+        }
+      }
       return;
     }
     setCurrentPage(nextTargetPage);
@@ -1564,7 +1683,13 @@ export default function ReaderPage({
     setPageJumpValue("1");
     if (layoutMode === "pages") {
       const pageFlip = flipBookRef.current?.pageFlip?.();
-      if (pageFlip && pageFlip.getCurrentPageIndex() !== 0) {
+      const liveState = pageFlip?.getState?.();
+      if (
+        pageFlip &&
+        liveState !== "flipping" &&
+        liveState !== "user_fold" &&
+        pageFlip.getCurrentPageIndex() !== 0
+      ) {
         programmaticFlipTargetRef.current = 0;
         pageFlip.turnToPage(0);
       }
@@ -1651,6 +1776,7 @@ export default function ReaderPage({
     activeScrollScene,
     controlsCollapsed,
     currentPage,
+    flipBookState,
     isSinglePageLayout,
     layoutMode,
     recordedAudio,
@@ -1685,6 +1811,7 @@ export default function ReaderPage({
 
   const handleBookInit = useCallback(
     (event) => {
+      setFlipBookState("read");
       const pageIndex = Number(event?.data?.page);
       if (Number.isInteger(pageIndex)) {
         setCurrentPage(Math.min(Math.max(pageIndex, 0), totalPages - 1));
@@ -1693,6 +1820,14 @@ export default function ReaderPage({
     },
     [syncLiveTextBox, totalPages],
   );
+
+  const handleBookStateChange = useCallback((event) => {
+    const nextState = typeof event?.data === "string" ? event.data : "read";
+    setFlipBookState(nextState);
+    if (nextState === "read" && programmaticFlipTargetRef.current !== null) {
+      programmaticFlipTargetRef.current = null;
+    }
+  }, []);
 
   const handleBookOrientation = useCallback(() => {
     window.requestAnimationFrame(() => {
@@ -1803,7 +1938,7 @@ export default function ReaderPage({
 
   const maxIllustrationWidth = Math.round(
     bookSize.pageHeight *
-      ILLUSTRATION_MAX_HEIGHT_RATIO *
+      getIllustrationMaxHeightRatio(paginationMetrics.tier) *
       ILLUSTRATION_ASPECT_RATIO,
   );
 
@@ -1812,7 +1947,7 @@ export default function ReaderPage({
     const pageImage = getStoryPageImage(story, sourcePageIndex, storyLanguage);
     return (
       <div className="flex h-full min-h-0 flex-col">
-        <div className="shrink-0 px-7 pt-5 pb-1 max-compact:px-4 max-compact:pt-3.5 max-compact:pb-0.5">
+        <div className="shrink-0 px-7 pt-5 pb-1 max-wide:px-5 max-wide:pt-4 max-compact:px-4 max-compact:pt-3.5 max-compact:pb-0.5">
           <div
             className="mx-auto aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[#e3d3bc] bg-[#f4eadb] shadow-[0_6px_16px_rgba(78,57,36,0.1)] warm:border-[#C6A76E]/80 warm:bg-[#E7D5B4] dark:border-[#3D362F] dark:bg-[#191613] dark:shadow-[0_6px_16px_rgba(0,0,0,0.34)] max-compact:rounded-xl"
             style={{ maxWidth: `${maxIllustrationWidth}px` }}
@@ -1828,15 +1963,15 @@ export default function ReaderPage({
             />
           </div>
         </div>
-        <div className="mx-auto flex min-h-0 w-full max-w-[700px] flex-1 flex-col px-8 pt-4 pb-2 max-compact:px-5 max-compact:pt-3 max-compact:pb-1.5">
+        <div className="mx-auto flex min-h-0 w-full max-w-[700px] flex-1 flex-col px-8 pt-4 pb-2 max-wide:px-6 max-wide:pt-3 max-compact:px-4 max-compact:pt-3 max-compact:pb-1.5">
           <p
             data-reader-text-box="true"
             lang={audioLanguage === "my" ? "my" : "en"}
             className="my-0 min-h-0 w-full flex-1 overflow-hidden whitespace-pre-line break-words text-[#2d221b] warm:text-[#2B2623] dark:text-reader-ink"
             style={{
-              fontSize: `${textSize}rem`,
+              fontSize: `${effectiveTextSize}rem`,
               fontFamily: activeFontFamily,
-              lineHeight: getReaderLineHeight(audioLanguage, paginationMetrics.compact),
+              lineHeight: getReaderLineHeight(audioLanguage, paginationMetrics.tier),
             }}
           >
             {textForPage(pageText, pageIndex)}
@@ -1872,13 +2007,13 @@ export default function ReaderPage({
       pageSourceIndices,
       pages,
       pageTimingSegments,
-      paginationMetrics.compact,
+      paginationMetrics.tier,
       recordedAudio,
       seekToSegment,
       story,
       storyLanguage,
       text.seekToSegment,
-      textSize,
+      effectiveTextSize,
     ],
   );
 
@@ -2107,7 +2242,10 @@ export default function ReaderPage({
                   className={`grid min-h-10 cursor-pointer place-items-center rounded-xl border font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#315fce] ${textSize === size ? sidebarOptionActiveClasses : sidebarOptionIdleClasses}`}
                   key={size}
                   type="button"
-                  onClick={() => setTextSize(size)}
+                  onClick={() => {
+                    setTextSize(size);
+                    setControlsCollapsed(true);
+                  }}
                   aria-label={textSizeOptionLabels[index]}
                   aria-pressed={textSize === size}
                   title={textSizeOptionLabels[index]}
@@ -2288,8 +2426,8 @@ export default function ReaderPage({
                   ref={flipBookRef}
                   className="h-full w-full"
                   style={flipBookStyle}
-                  width={isSinglePageLayout ? 430 : 620}
-                  height={isSinglePageLayout ? 540 : 610}
+                  width={isSinglePageLayout ? bookSize.pageWidth : 620}
+                  height={isSinglePageLayout ? bookSize.height : 610}
                   size="stretch"
                   minWidth={flipBookMinWidth}
                   maxWidth={isSinglePageLayout ? 600 : 650}
@@ -2306,6 +2444,7 @@ export default function ReaderPage({
                   swipeDistance={24}
                   onFlip={handlePageFlip}
                   onInit={handleBookInit}
+                  onChangeState={handleBookStateChange}
                   onChangeOrientation={handleBookOrientation}
                 >
                   {flipBookPages}
@@ -2329,7 +2468,7 @@ export default function ReaderPage({
                           index === activeScrollScene ? "true" : undefined
                         }
                       >
-                        <div className="px-7 pt-6 pb-1 max-compact:px-4 max-compact:pt-4 max-compact:pb-0.5">
+                        <div className="px-7 pt-6 pb-1 max-wide:px-5 max-wide:pt-5 max-compact:px-4 max-compact:pt-4 max-compact:pb-0.5">
                           <div
                             className="mx-auto aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[#e3d3bc] bg-[#f4eadb] shadow-[0_6px_16px_rgba(78,57,36,0.1)] warm:border-[#C6A76E]/80 warm:bg-[#E7D5B4] dark:border-[#3D362F] dark:bg-[#191613] dark:shadow-[0_6px_16px_rgba(0,0,0,0.34)] max-compact:rounded-xl"
                             style={{ maxWidth: `${maxIllustrationWidth}px` }}
@@ -2347,18 +2486,18 @@ export default function ReaderPage({
                             />
                           </div>
                         </div>
-                        <div className="mx-auto flex w-full max-w-[700px] flex-col gap-4 px-8 pt-4 pb-7 max-compact:gap-3 max-compact:px-5 max-compact:pt-3 max-compact:pb-5">
+                        <div className="mx-auto flex w-full max-w-[700px] flex-col gap-4 px-8 pt-4 pb-7 max-wide:px-6 max-wide:pt-3 max-compact:gap-3 max-compact:px-4 max-compact:pt-3 max-compact:pb-5">
                           {scene.paragraphs.map((paragraph, pIndex) => (
                             <p
                               key={`${scene.id}-p-${pIndex}`}
                               lang={audioLanguage === "my" ? "my" : "en"}
                               className="my-0 w-full whitespace-pre-line break-words text-[#2d221b] warm:text-[#2B2623] dark:text-reader-ink"
                               style={{
-                                fontSize: `${textSize}rem`,
+                                fontSize: `${effectiveTextSize}rem`,
                                 fontFamily: activeFontFamily,
                                 lineHeight: getReaderLineHeight(
                                   audioLanguage,
-                                  paginationMetrics.compact,
+                                  paginationMetrics.tier,
                                 ),
                               }}
                             >
@@ -2453,6 +2592,19 @@ export default function ReaderPage({
                       type="button"
                       onClick={() => {
                         setCompleted(true);
+                        if (totalPages > 0) {
+                          saveReadingProgress({
+                            storyId: story.id,
+                            lastPosition: totalPages - 1,
+                            lastTextOffset: pageOffsets[currentPage] ?? 0,
+                            sourcePageIndex: pageSourceIndices[currentPage] ?? currentPage,
+                            completed: true,
+                            totalPages,
+                            audioPosition: recordedAudio ? audioPosition : undefined,
+                            audioLanguage: recordedAudio ? audioLanguage : undefined,
+                            lastOpenedAt: new Date().toISOString(),
+                          }).catch(() => {});
+                        }
                         if (!story.userCreated) {
                           recordStoryReadCompleted(story.id).catch(() => {});
                         }

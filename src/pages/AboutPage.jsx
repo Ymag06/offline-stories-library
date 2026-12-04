@@ -126,10 +126,10 @@ export default function AboutPage({ text, onNavigate, onBack }) {
               <HeartIcon className="size-3.5 text-coral warm:text-[#8E4B35] dark:text-[#EAB952]" filled />
               <span>{text.aboutEyebrow}</span>
             </span>
-            <h1 className="mt-[clamp(4px,1vw,8px)] mb-[clamp(6px,1.5vw,12px)] font-story text-[clamp(20px,3.6vw,42px)] font-semibold leading-[1.15] tracking-[-0.03em] text-green-dark my:mb-3 my:leading-[1.55] my:tracking-normal">
+            <h1 className="mt-[clamp(4px,1vw,8px)] mb-[clamp(6px,1.5vw,12px)] font-story text-[clamp(23px,3.8vw,44px)] font-semibold leading-[1.15] tracking-[-0.03em] text-green-dark my:mb-3 my:leading-[1.55] my:tracking-normal">
               {text.aboutTitle}
             </h1>
-            <p className="m-0 max-w-[620px] text-[clamp(12px,1.9vw,15px)] leading-[1.65] text-muted">
+            <p className="m-0 max-w-[620px] text-[clamp(14px,2vw,16.5px)] leading-[1.65] text-muted">
               {text.aboutMissionText}
             </p>
             <div className="mt-[clamp(12px,2.4vw,24px)] flex flex-wrap items-center gap-[clamp(8px,1.6vw,12px)]">
@@ -153,8 +153,8 @@ export default function AboutPage({ text, onNavigate, onBack }) {
             </div>
           </div>
 
-          <div className="mx-auto grid size-[clamp(88px,22vw,204px)] shrink-0 place-items-center rounded-[clamp(18px,3.2vw,30px)] border-2 border-[#dce6f5] bg-[linear-gradient(145deg,_#e5f0ff_0%,_#f7fbff_55%,_#e6f4ea_100%)] p-[clamp(8px,2vw,16px)] shadow-[0_12px_24px_rgba(36,61,120,0.1)] warm:border-[#C6A76E] warm:bg-[linear-gradient(145deg,_#DFCA9E_0%,_#E7D5B4_55%,_#C6D8B9_100%)] dark:border-[#EAB952]/30 dark:bg-[linear-gradient(145deg,_#2B251E_0%,_#352C1E_60%,_#242C26_100%)]">
-            <FoxMascot pose="reading" className="size-[clamp(66px,17vw,160px)]" loading="eager" />
+          <div className="mx-auto grid size-[clamp(88px,22vw,204px)] shrink-0 place-items-center">
+            <FoxMascot pose="reading" className="size-[clamp(82px,20vw,188px)] drop-shadow-[0_10px_20px_rgba(36,61,120,0.14)]" loading="eager" />
           </div>
         </div>
         </div>
@@ -177,10 +177,10 @@ export default function AboutPage({ text, onNavigate, onBack }) {
               <span className="mb-[clamp(8px,1.5vw,12px)] grid size-[clamp(28px,4.5vw,36px)] place-items-center rounded-[clamp(9px,1.5vw,12px)] bg-[#eaf1e6] font-story text-[clamp(12px,1.8vw,14px)] font-extrabold text-[#2f6644] warm:bg-[#C6D8B9] warm:text-[#3E3226] dark:bg-[#332A1B] dark:text-[#F5D284]">
                 {index + 1}
               </span>
-              <h3 className="m-0 font-story text-[clamp(13px,2vw,16px)] font-bold leading-snug text-green-dark my:leading-[1.55]">
+              <h3 className="m-0 font-story text-[clamp(14.5px,2.1vw,17.5px)] font-bold leading-snug text-green-dark my:leading-[1.55]">
                 {item.title}
               </h3>
-              <p className="mt-1.5 mb-0 text-[clamp(11.5px,1.7vw,13px)] leading-[1.55] text-muted">
+              <p className="mt-1.5 mb-0 text-[clamp(13px,1.8vw,14.5px)] leading-[1.55] text-muted">
                 {item.desc}
               </p>
             </article>
@@ -206,10 +206,10 @@ export default function AboutPage({ text, onNavigate, onBack }) {
                 <feature.Icon className="size-[clamp(18px,2.8vw,24px)]" />
               </span>
               <div className="min-w-0">
-                <h3 className="m-0 font-story text-[clamp(14px,2vw,17px)] font-bold leading-snug text-green-dark my:leading-[1.55]">
+                <h3 className="m-0 font-story text-[clamp(15.5px,2.1vw,18.5px)] font-bold leading-snug text-green-dark my:leading-[1.55]">
                   {feature.title}
                 </h3>
-                <p className="mt-1 mb-0 text-[clamp(12px,1.7vw,13px)] leading-[1.6] text-muted">
+                <p className="mt-1 mb-0 text-[clamp(13.5px,1.8vw,14.5px)] leading-[1.6] text-muted">
                   {feature.desc}
                 </p>
               </div>
@@ -243,8 +243,8 @@ export default function AboutPage({ text, onNavigate, onBack }) {
             >
               <CheckCircleIcon className="mt-0.5 size-[clamp(15px,2.2vw,20px)] shrink-0 text-[#2f7d52] warm:text-[#4F6D45] dark:text-[#86C79C]" />
               <div className="min-w-0">
-                <strong className="block text-[clamp(12px,1.8vw,14px)] font-extrabold leading-snug text-green-dark">{item.title}</strong>
-                <p className="mt-1 mb-0 text-[clamp(11px,1.6vw,12px)] leading-[1.55] text-muted">{item.desc}</p>
+                <strong className="block text-[clamp(13.5px,1.9vw,15.5px)] font-extrabold leading-snug text-green-dark">{item.title}</strong>
+                <p className="mt-1 mb-0 text-[clamp(12.5px,1.7vw,14px)] leading-[1.55] text-muted">{item.desc}</p>
               </div>
             </div>
           ))}

@@ -108,10 +108,10 @@ export default function LearningRewardModal({
         {/* Animal Companion Speech Bubble */}
         <div className="px-6 pt-2 pb-6 max-compact:px-5 max-compact:pb-5">
           <div className="ui-fade-up flex items-center gap-3.5 rounded-[22px] border border-[#dcebd9] bg-[#f4fbf5] p-3.5 text-left shadow-[0_6px_16px_rgba(32,94,54,0.06)] warm:border-[#C6A76E] warm:bg-[#EDE0C2] dark:border-[#374E3E] dark:bg-[#242E27]">
-            <div className="grid size-[clamp(62px,14vw,76px)] shrink-0 place-items-center rounded-2xl bg-white/90 p-1.5 shadow-[0_4px_10px_rgba(24,52,36,0.08)] warm:bg-[#F7EFE0] dark:bg-[#1B231D]">
+            <div className="grid size-[clamp(64px,14vw,78px)] shrink-0 place-items-center">
               <FoxMascot
                 pose={pipPose}
-                className="size-full"
+                className="size-full drop-shadow-[0_4px_10px_rgba(24,52,36,0.14)]"
                 loading="eager"
               />
             </div>

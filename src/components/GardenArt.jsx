@@ -455,39 +455,30 @@ function RewardArtwork({ rewardId, type, hideBuiltInSoil = false }) {
             <SoilPatch cx={60} cy={95} rx={30} ry={9.5} />
           )}
           <g className="garden-sway" style={{ transformOrigin: '60px 90px' }}>
-            {/* Plump Striped Golden Sunflower Seed */}
-            <path
-              d="M60 50 C49 58 46 77 52 89 C55 94 65 94 68 89 C74 77 71 58 60 50 Z"
-              fill="#594230"
-              stroke="#362417"
-              strokeWidth="2.1"
-              strokeLinejoin="round"
-            />
-            {/* Warm Golden Stripes along the Seed Shell */}
-            <path
-              d="M60 53 C55 64 54 78 56.5 90"
-              stroke="#f5d47a"
-              strokeWidth="3.2"
-              strokeLinecap="round"
-              fill="none"
-            />
-            <path
-              d="M60 53 C65 64 66 78 63.5 90"
-              stroke="#e8ba4a"
-              strokeWidth="2.6"
-              strokeLinecap="round"
-              fill="none"
-            />
-            <path
-              d="M52.5 67 C50.5 74 51.5 82 53.5 87"
-              stroke="#fce6a4"
+            {/* Winged Golden Padauk Seed Pod resting cozily in the soil */}
+            <ellipse
+              cx="60"
+              cy="75"
+              rx="18"
+              ry="15"
+              transform="rotate(-12 60 75)"
+              fill="#e3b659"
+              stroke="#8c5e1c"
               strokeWidth="2"
-              strokeLinecap="round"
-              fill="none"
             />
-            {/* Sunlit Sparkles */}
-            <path d="M81 48 L83 53 L88 55 L83 57 L81 62 L79 57 L74 55 L79 53 Z" fill="#ffdf6b" />
-            <circle cx="39" cy="60" r="3" fill="#ffeca6" />
+            <ellipse
+              cx="60"
+              cy="75"
+              rx="10"
+              ry="8.5"
+              transform="rotate(-12 60 75)"
+              fill="#b5742c"
+              stroke="#6b3e12"
+              strokeWidth="1.7"
+            />
+            <path d="M54 71 Q60 68 65 72" stroke="#f7dfa0" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+            <path d="M82 50 L84 55 L89 57 L84 59 L82 64 L80 59 L75 57 L80 55 Z" fill="#ffdf6b" />
+            <circle cx="38" cy="62" r="2.8" fill="#ffeca6" />
           </g>
         </g>
       )
@@ -501,42 +492,13 @@ function RewardArtwork({ rewardId, type, hideBuiltInSoil = false }) {
             <SoilPatch cx={60} cy={95} rx={31} ry={9.5} />
           )}
           <g className="garden-sway" style={{ transformOrigin: '60px 92px' }}>
-            {/* Sturdy Sunlit Stem */}
-            <path
-              d="M60 93 Q59 75 60 58"
-              stroke="#4d9c42"
-              strokeWidth="6"
-              strokeLinecap="round"
-              fill="none"
-            />
-            <path
-              d="M58.5 90 Q58 75 59 60"
-              stroke="#7fd166"
-              strokeWidth="2"
-              strokeLinecap="round"
-              fill="none"
-            />
-            {/* Left Plump Sunlit Cotyledon Leaf */}
-            <path
-              d="M59 62 C41 64 29 52 33 41 C43 39 56 49 59 62 Z"
-              fill="#6ec454"
-              stroke="#2d6b26"
-              strokeWidth="2.1"
-              strokeLinejoin="round"
-            />
-            <path d="M56 59 Q45 52 38 46" stroke="#b9f090" strokeWidth="1.8" strokeLinecap="round" fill="none" />
-            {/* Right Plump Sunlit Cotyledon Leaf */}
-            <path
-              d="M61 60 C79 62 91 50 87 39 C77 37 64 47 61 60 Z"
-              fill="#7fd163"
-              stroke="#2d6b26"
-              strokeWidth="2.1"
-              strokeLinejoin="round"
-            />
-            <path d="M64 57 Q75 50 82 44" stroke="#c8f79e" strokeWidth="1.8" strokeLinecap="round" fill="none" />
-            {/* Tiny Golden Tip & Morning Dewdrop */}
-            <circle cx="60" cy="54" r="4.5" fill="#99de6f" stroke="#2d6b26" strokeWidth="1.7" />
-            <circle cx="77" cy="44" r="3" fill="#fff6b8" stroke="#d9a520" strokeWidth="1.1" />
+            {/* Tender Padauk Tree Sprout with warm woody base & feathered leaflets */}
+            <path d="M60 93 Q59 74 60 50" stroke="#4f8f43" strokeWidth="5.4" strokeLinecap="round" fill="none" />
+            <path d="M60 93 V80" stroke="#8a5a30" strokeWidth="5.8" strokeLinecap="round" fill="none" />
+            <path d="M59 68 C42 66 31 54 37 44 C46 42 57 52 59 68 Z" fill="#63b54e" stroke="#2d6628" strokeWidth="1.9" />
+            <path d="M61 62 C78 60 89 48 83 38 C74 36 63 46 61 62 Z" fill="#77c75c" stroke="#2d6628" strokeWidth="1.9" />
+            <path d="M60 52 C49 42 54 30 60 35 C66 30 71 42 60 52 Z" fill="#8ad468" stroke="#2d6628" strokeWidth="1.7" />
+            <circle cx="76" cy="44" r="2.6" fill="#fff6b8" stroke="#d9a520" strokeWidth="1" />
           </g>
         </g>
       )
@@ -550,59 +512,24 @@ function RewardArtwork({ rewardId, type, hideBuiltInSoil = false }) {
             <SoilPatch cx={70} cy={198} rx={36} ry={10.5} />
           )}
           <g className="garden-sway" style={{ transformOrigin: '70px 196px' }}>
-            {/* Tall Sturdy Emerald Stalk */}
+            {/* Young Padauk Tree Sapling with slender warm trunk & airy green crown */}
             <path
-              d="M70 198 Q66 142 70 76"
-              stroke="#3a8234"
-              strokeWidth="11"
-              strokeLinecap="round"
-              fill="none"
-            />
-            <path
-              d="M68 194 Q65 142 68 80"
-              stroke="#67b855"
-              strokeWidth="3.5"
-              strokeLinecap="round"
-              fill="none"
-            />
-            {/* Broad Heart-Shaped Lower Leaves */}
-            <path
-              d="M67 166 C40 174 20 154 24 134 C40 128 58 144 67 166 Z"
-              fill="#4da344"
-              stroke="#255c22"
-              strokeWidth="2.3"
+              d="M61 198 C64 188 65 164 66 134 C66.5 114 66 100 65.5 88 H74.5 C74 100 73.5 114 74 134 C75 164 76 188 79 198 Q70 201 61 198 Z"
+              fill="#8f5c34"
+              stroke="#543318"
+              strokeWidth="2.1"
               strokeLinejoin="round"
             />
-            <path d="M62 162 Q45 150 32 140" stroke="#93db74" strokeWidth="2" strokeLinecap="round" fill="none" />
-            <path
-              d="M72 154 C99 162 118 142 114 122 C98 116 80 132 72 154 Z"
-              fill="#5cb34d"
-              stroke="#255c22"
-              strokeWidth="2.3"
-              strokeLinejoin="round"
-            />
-            <path d="M77 150 Q94 138 106 128" stroke="#a6e685" strokeWidth="2" strokeLinecap="round" fill="none" />
-            {/* Mid & Upper Leaves */}
-            <path
-              d="M68 122 C44 126 30 108 36 92 C50 90 64 104 68 122 Z"
-              fill="#62ba52"
-              stroke="#255c22"
-              strokeWidth="2.2"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M72 110 C94 114 108 98 102 82 C88 80 76 94 72 110 Z"
-              fill="#72c75e"
-              stroke="#255c22"
-              strokeWidth="2.2"
-              strokeLinejoin="round"
-            />
-            {/* Tight Green Sunflower Crown Bud forming at Top */}
-            <g transform="translate(70 68)">
-              <path d="M-16 4 L-22 -8 L-10 -6 L-6 -18 L0 -8 L6 -18 L10 -6 L22 -8 L16 4 Z" fill="#46963e" stroke="#225720" strokeWidth="2" strokeLinejoin="round" />
-              <circle cx="0" cy="-2" r="14" fill="#63b54e" stroke="#255c22" strokeWidth="2.2" />
-              <circle cx="0" cy="-3" r="6.5" fill="#d9c64e" />
-            </g>
+            <path d="M68 193 V96" stroke="#b88150" strokeWidth="2.1" strokeLinecap="round" fill="none" />
+            <path d="M68 130 Q54 116 44 100" stroke="#663d1e" strokeWidth="3.6" strokeLinecap="round" fill="none" />
+            <path d="M72 120 Q86 106 96 92" stroke="#663d1e" strokeWidth="3.6" strokeLinecap="round" fill="none" />
+            {/* Airy layered Padauk foliage puffs */}
+            <ellipse cx="44" cy="96" rx="19" ry="15" fill="#46964a" stroke="#275e2e" strokeWidth="1.7" />
+            <ellipse cx="96" cy="90" rx="19" ry="15" fill="#52a654" stroke="#275e2e" strokeWidth="1.7" />
+            <ellipse cx="56" cy="76" rx="21" ry="17" fill="#5ab058" stroke="#275e2e" strokeWidth="1.7" />
+            <ellipse cx="84" cy="74" rx="20" ry="16" fill="#68be61" stroke="#275e2e" strokeWidth="1.7" />
+            <ellipse cx="70" cy="58" rx="24" ry="20" fill="#76cb68" stroke="#275e2e" strokeWidth="1.8" />
+            <ellipse cx="62" cy="50" rx="12" ry="7" fill="#d4f2a2" fillOpacity="0.58" />
           </g>
         </g>
       )
@@ -611,60 +538,39 @@ function RewardArtwork({ rewardId, type, hideBuiltInSoil = false }) {
       return (
         <g>
           {hideBuiltInSoil ? (
-            <GroundShadow cx={70} cy={198} rx={28} ry={8} />
+            <GroundShadow cx={70} cy={198} rx={32} ry={8.2} />
           ) : (
-            <SoilPatch cx={70} cy={198} rx={38} ry={11} />
+            <SoilPatch cx={70} cy={198} rx={40} ry={11} />
           )}
           <g className="garden-sway" style={{ transformOrigin: '70px 196px' }}>
-            {/* Tall Sturdy Sunflower Stalk */}
+            {/* Budding Padauk Tree with golden yellow flower buds peeking out */}
             <path
-              d="M70 198 Q65 136 70 60"
-              stroke="#377d31"
-              strokeWidth="12"
-              strokeLinecap="round"
-              fill="none"
+              d="M55 198 C61 188 62 164 63 132 C63.5 108 63 92 61 76 H79 C77 92 76.5 108 77 132 C78 164 79 188 85 198 Q70 202 55 198 Z"
+              fill="#8a572f"
+              stroke="#523016"
+              strokeWidth="2.2"
+              strokeLinejoin="round"
             />
-            <path
-              d="M68 194 Q64 136 68 64"
-              stroke="#67b855"
-              strokeWidth="3.6"
-              strokeLinecap="round"
-              fill="none"
-            />
-            {/* Lush Leaves along Stalk */}
-            <path d="M67 166 C36 174 16 154 22 132 C38 126 58 144 67 166 Z" fill="#4aa042" stroke="#235920" strokeWidth="2.3" strokeLinejoin="round" />
-            <path d="M73 152 C104 160 122 140 116 118 C100 112 80 130 73 152 Z" fill="#59b04a" stroke="#235920" strokeWidth="2.3" strokeLinejoin="round" />
-            <path d="M68 118 C42 122 26 102 34 86 C48 84 64 98 68 118 Z" fill="#62ba52" stroke="#235920" strokeWidth="2.2" strokeLinejoin="round" />
-            <path d="M72 104 C98 108 112 90 104 74 C90 72 76 86 72 104 Z" fill="#72c75e" stroke="#235920" strokeWidth="2.2" strokeLinejoin="round" />
-            {/* Opening Golden Sunflower Bud with Bright Petals Peeking Out */}
-            <g transform="translate(70 52)">
-              {/* Peeking Golden Petals */}
-              {Array.from({ length: 10 }, (_, idx) => (
-                <ellipse
-                  key={idx}
-                  cx="0"
-                  cy="-24"
-                  rx="6.5"
-                  ry="14"
-                  fill={idx % 2 === 0 ? '#ffcf3d' : '#ffe169'}
-                  stroke="#bf8215"
-                  strokeWidth="1.6"
-                  transform={`rotate(${idx * 36})`}
-                />
-              ))}
-              {/* Green Calyx Sepals Cradling the Opening Bud */}
-              <path
-                d="M-24 6 C-26 -14 -14 -24 0 -16 C14 -24 26 -14 24 6 C14 18 -14 18 -24 6 Z"
-                fill="#4fa345"
-                stroke="#235920"
-                strokeWidth="2.2"
-                strokeLinejoin="round"
-              />
-              {/* Warm Golden-Brown Heart Peeking at Center */}
-              <circle cx="0" cy="-4" r="11" fill="#824c22" stroke="#4d2b11" strokeWidth="2" />
-              <circle cx="-3" cy="-6" r="2.2" fill="#c28044" />
-              <circle cx="3.5" cy="-2" r="2" fill="#c28044" />
-            </g>
+            <path d="M66 192 V86" stroke="#b57d4c" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+            <path d="M65 114 Q48 98 37 84" stroke="#603819" strokeWidth="4.4" strokeLinecap="round" fill="none" />
+            <path d="M75 108 Q92 92 103 80" stroke="#603819" strokeWidth="4.3" strokeLinecap="round" fill="none" />
+            {/* Lush Padauk canopy */}
+            <ellipse cx="38" cy="84" rx="25" ry="21" fill="#3e8a44" stroke="#24572a" strokeWidth="1.8" />
+            <ellipse cx="102" cy="82" rx="25" ry="21" fill="#449449" stroke="#24572a" strokeWidth="1.8" />
+            <ellipse cx="70" cy="44" rx="34" ry="28" fill="#50a652" stroke="#24572a" strokeWidth="1.9" />
+            <ellipse cx="46" cy="66" rx="23" ry="20" fill="#56ad57" stroke="#265d2d" strokeWidth="1.6" />
+            <ellipse cx="94" cy="64" rx="23" ry="20" fill="#5eb55e" stroke="#265d2d" strokeWidth="1.6" />
+            <ellipse cx="70" cy="80" rx="27" ry="23" fill="#4fa451" />
+            <ellipse cx="70" cy="50" rx="28" ry="24" fill="#6fc466" />
+            {/* Golden Padauk Blossom Buds forming across the canopy */}
+            {[
+              [40, 68], [56, 46], [76, 40], [92, 58], [100, 76], [64, 72], [80, 66], [48, 82],
+            ].map(([bx, by], idx) => (
+              <g key={idx}>
+                <circle cx={bx} cy={by} r="4.6" fill="#ffd94a" stroke="#bf8415" strokeWidth="1.2" />
+                <circle cx={bx - 1.2} cy={by - 1.2} r="1.4" fill="#fff9d6" />
+              </g>
+            ))}
             <path d="M108 32 L110 37 L115 39 L110 41 L108 46 L106 41 L101 39 L106 37 Z" fill="#ffe370" />
           </g>
         </g>
@@ -674,97 +580,56 @@ function RewardArtwork({ rewardId, type, hideBuiltInSoil = false }) {
       return (
         <g>
           {hideBuiltInSoil ? (
-            <GroundShadow cx={70} cy={198} rx={32} ry={8.5} />
+            <GroundShadow cx={70} cy={200} rx={38} ry={9} />
           ) : (
-            <SoilPatch cx={70} cy={198} rx={42} ry={11.5} />
+            <SoilPatch cx={70} cy={200} rx={44} ry={11.5} />
           )}
-          <g className="garden-sway" style={{ transformOrigin: '70px 196px' }}>
-            {/* Main Towering Stalk + Companion Side Branch */}
+          <g className="garden-sway" style={{ transformOrigin: '70px 198px' }}>
+            {/* Graceful Golden Padauk Tree (ရွှေပိတောက်ပင်ကြီး) in Full Cascading Yellow Bloom */}
             <path
-              d="M70 198 Q64 134 70 64"
-              stroke="#357a2f"
-              strokeWidth="13.5"
-              strokeLinecap="round"
-              fill="none"
+              d="M50 200 C58 188 60 164 61 130 C61.5 106 61 88 59 72 H81 C79 88 78.5 106 79 130 C80 164 82 188 90 200 Q70 204 50 200 Z"
+              fill="#85522a"
+              stroke="#4d2b12"
+              strokeWidth="2.3"
+              strokeLinejoin="round"
             />
-            <path
-              d="M67.5 194 Q63 134 67.5 68"
-              stroke="#68ba54"
-              strokeWidth="4"
-              strokeLinecap="round"
-              fill="none"
-            />
-            {/* Side stem for cheerful mini companion bloom */}
-            <path
-              d="M72 136 Q96 124 106 106"
-              stroke="#3d8736"
-              strokeWidth="6.5"
-              strokeLinecap="round"
-              fill="none"
-            />
-            {/* Broad Heart-Shaped Storybook Leaves */}
-            <path d="M66 172 C32 182 10 158 18 134 C36 128 56 146 66 172 Z" fill="#469c3e" stroke="#21541e" strokeWidth="2.4" strokeLinejoin="round" />
-            <path d="M60 166 Q40 154 26 142" stroke="#96de76" strokeWidth="2.2" strokeLinecap="round" fill="none" />
-            <path d="M74 162 C108 172 128 150 120 128 C102 122 82 140 74 162 Z" fill="#55ab48" stroke="#21541e" strokeWidth="2.4" strokeLinejoin="round" />
-            <path d="M80 156 Q98 144 112 134" stroke="#a6e685" strokeWidth="2.2" strokeLinecap="round" fill="none" />
-            <path d="M67 124 C36 130 18 110 26 92 C44 88 60 104 67 124 Z" fill="#63ba52" stroke="#21541e" strokeWidth="2.3" strokeLinejoin="round" />
-            {/* Mini Companion Sunflower Bloom on Right Side Stem */}
-            <g transform="translate(108 102) scale(0.46)">
-              {Array.from({ length: 12 }, (_, idx) => (
-                <ellipse
-                  key={idx}
-                  cx="0"
-                  cy="-28"
-                  rx="7.5"
-                  ry="16"
-                  fill={idx % 2 === 0 ? '#f7b928' : '#ffd852'}
-                  stroke="#b57712"
-                  strokeWidth="2"
-                  transform={`rotate(${idx * 30})`}
-                />
-              ))}
-              <circle cx="0" cy="0" r="16" fill="#6e3e1b" stroke="#45250e" strokeWidth="2.6" />
-              <circle cx="-4" cy="-4" r="3" fill="#a86936" />
-              <circle cx="4" cy="3" r="2.8" fill="#a86936" />
-            </g>
-            {/* Radiant Giant Sunflower Crown */}
-            <g transform="translate(70 58)">
-              {/* Back Layer Deep Amber Petals */}
-              {Array.from({ length: 16 }, (_, idx) => (
-                <path
-                  key={`back-${idx}`}
-                  d="M0 -18 C-9 -34 -7 -50 0 -55 C7 -50 9 -34 0 -18 Z"
-                  fill="#eb9f1e"
-                  stroke="#a6670d"
-                  strokeWidth="1.5"
-                  transform={`rotate(${idx * 22.5 + 11.25})`}
-                />
-              ))}
-              {/* Front Layer Bright Sunlit Golden Petals */}
-              {Array.from({ length: 16 }, (_, idx) => (
-                <path
-                  key={`front-${idx}`}
-                  d="M0 -18 C-8 -33 -6 -48 0 -52 C6 -48 8 -33 0 -18 Z"
-                  fill={idx % 2 === 0 ? '#ffd23f' : '#ffe169'}
-                  stroke="#bf7e13"
-                  strokeWidth="1.5"
-                  transform={`rotate(${idx * 22.5})`}
-                />
-              ))}
-              {/* Rich Chocolate Seed Disc with Painterly Ring & Spiral Seeds */}
-              <circle cx="0" cy="0" r="25" fill="#703f1c" stroke="#45240d" strokeWidth="2.6" />
-              <circle cx="0" cy="0" r="19" fill="#593014" />
-              <circle cx="0" cy="0" r="18.5" fill="none" stroke="#9c5e2c" strokeWidth="2" strokeDasharray="3 4" />
-              {[
-                [-7, -7], [0, -10], [7, -7], [-10, 0], [0, 0], [10, 0], [-7, 7], [0, 10], [7, 7],
-              ].map(([sx, sy], idx) => (
-                <circle key={idx} cx={sx} cy={sy} r="2.1" fill={idx % 2 === 0 ? '#c4833e' : '#e0a452'} />
-              ))}
-            </g>
-            {/* Floating Golden Starlight Sparkles */}
+            <path d="M65 194 C66 166 66 130 66 86" stroke="#b37848" strokeWidth="2.8" strokeLinecap="round" fill="none" />
+            <path d="M63 110 Q44 92 30 76" stroke="#5c3416" strokeWidth="5" strokeLinecap="round" fill="none" />
+            <path d="M77 104 Q96 88 110 74" stroke="#5c3416" strokeWidth="5" strokeLinecap="round" fill="none" />
+            <path d="M70 92 Q68 70 70 52" stroke="#5c3416" strokeWidth="4.2" strokeLinecap="round" fill="none" />
+
+            {/* Deep green Padauk leaf base peeking behind golden blooms */}
+            <ellipse cx="34" cy="84" rx="28" ry="22" fill="#3a8642" stroke="#225228" strokeWidth="1.8" />
+            <ellipse cx="106" cy="82" rx="28" ry="22" fill="#3f8e47" stroke="#225228" strokeWidth="1.8" />
+            <ellipse cx="70" cy="40" rx="38" ry="29" fill="#4ba151" stroke="#225228" strokeWidth="1.9" />
+            <ellipse cx="44" cy="64" rx="26" ry="22" fill="#52aa56" />
+            <ellipse cx="96" cy="62" rx="26" ry="22" fill="#5ab25c" />
+
+            {/* Cascading Golden Padauk Blossom Clusters */}
+            <ellipse cx="34" cy="78" rx="23" ry="17" fill="#f5bd2a" stroke="#b87e12" strokeWidth="1.6" />
+            <ellipse cx="106" cy="76" rx="23" ry="17" fill="#f7c534" stroke="#b87e12" strokeWidth="1.6" />
+            <ellipse cx="70" cy="38" rx="33" ry="24" fill="#ffd23f" stroke="#bd8214" strokeWidth="1.7" />
+            <ellipse cx="48" cy="58" rx="24" ry="18" fill="#ffd84d" stroke="#bd8214" strokeWidth="1.4" />
+            <ellipse cx="92" cy="56" rx="24" ry="18" fill="#ffdc59" stroke="#bd8214" strokeWidth="1.4" />
+            <ellipse cx="70" cy="74" rx="28" ry="19" fill="#f7c534" />
+            <ellipse cx="70" cy="44" rx="27" ry="19" fill="#ffe26e" />
+            <ellipse cx="58" cy="32" rx="16" ry="9" fill="#fff7ba" fillOpacity="0.72" />
+            {/* Dainty golden Padauk flower tufts & falling petals */}
+            {[
+              [28, 72], [44, 52], [68, 30], [92, 46], [110, 70], [58, 68], [84, 66], [70, 50],
+            ].map(([fx, fy], idx) => (
+              <g key={idx}>
+                <circle cx={fx - 3} cy={fy} r="3.2" fill="#fff199" />
+                <circle cx={fx + 3} cy={fy - 1} r="3" fill="#ffcf38" />
+                <circle cx={fx} cy={fy + 3} r="2.8" fill="#f5b822" />
+              </g>
+            ))}
+            <ellipse cx="22" cy="112" rx="3.8" ry="2" transform="rotate(-24 22 112)" fill="#ffe066" />
+            <ellipse cx="116" cy="108" rx="3.6" ry="1.9" transform="rotate(26 116 108)" fill="#ffeb85" />
+            <ellipse cx="44" cy="126" rx="3.2" ry="1.8" transform="rotate(18 44 126)" fill="#ffd84d" />
+            {/* Gentle Golden Sparkles */}
             <path d="M18 28 L20.5 33 L25.5 35.5 L20.5 38 L18 43 L15.5 38 L10.5 35.5 L15.5 33 Z" fill="#ffe56e" />
             <path d="M122 26 L124.5 31 L129.5 33.5 L124.5 36 L122 41 L119.5 36 L114.5 33.5 L119.5 31 Z" fill="#ffeca0" />
-            <circle cx="70" cy="4" r="3.2" fill="#fff5b5" />
           </g>
         </g>
       )
@@ -1210,17 +1075,17 @@ export function FlatMeadowBackdrop2D({
     { x: 1468, y: 448, c: '#f2727d', s: 1.0 },
     { x: 1524, y: 454, c: '#f7c948', s: 0.94 },
   ]
+  // Cleanly spaced grass tufts avoiding all flowers, bushes, bench, soil beds, and critters
   const grassTufts = [
-    { x: 112, y: 584, s: 1.0, d: '0s' },
-    { x: 274, y: 692, s: 1.18, d: '-1.1s' },
-    { x: 438, y: 534, s: 0.88, d: '-2.3s' },
-    { x: 520, y: 780, s: 1.08, d: '-0.6s' },
-    { x: 725, y: 518, s: 0.84, d: '-1.7s' },
-    { x: 1068, y: 682, s: 1.04, d: '-2.8s' },
-    { x: 1220, y: 825, s: 1.15, d: '-0.9s' },
-    { x: 1335, y: 504, s: 0.88, d: '-2.1s' },
-    { x: 1466, y: 578, s: 1.08, d: '-1.5s' },
-    { x: 348, y: 846, s: 1.0, d: '-3.1s' },
+    { x: 96, y: 696, s: 1.0, d: '0s' },
+    { x: 245, y: 718, s: 0.94, d: '-1.1s' },
+    { x: 545, y: 670, s: 0.9, d: '-2.3s' },
+    { x: 520, y: 842, s: 1.04, d: '-0.6s' },
+    { x: 735, y: 542, s: 0.84, d: '-1.7s' },
+    { x: 1068, y: 654, s: 0.94, d: '-2.8s' },
+    { x: 1185, y: 846, s: 1.06, d: '-0.9s' },
+    { x: 1320, y: 548, s: 0.84, d: '-2.1s' },
+    { x: 1525, y: 696, s: 1.02, d: '-1.5s' },
   ]
   const signLabel = language === 'my' ? 'ဥယျာဉ်' : 'Oo Yin'
   const nightSkyStars = [
@@ -1306,28 +1171,28 @@ export function FlatMeadowBackdrop2D({
     >
       <defs>
         <linearGradient id={skyTopLightId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#3c8cd2" />
-          <stop offset="100%" stopColor="#5aa6e2" />
+          <stop offset="0%" stopColor="#c2dff2" />
+          <stop offset="100%" stopColor="#d8ebf8" />
         </linearGradient>
         <linearGradient id={skyTopWarmId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#c48148" />
-          <stop offset="100%" stopColor="#d6985e" />
+          <stop offset="0%" stopColor="#e8d6b8" />
+          <stop offset="100%" stopColor="#f0e2ca" />
         </linearGradient>
         <linearGradient id={skyTopDarkId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#040714" />
           <stop offset="100%" stopColor="#090f26" />
         </linearGradient>
         <linearGradient id={skyLightId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#5aa6e2" />
-          <stop offset="44%" stopColor="#94d2f4" />
-          <stop offset="80%" stopColor="#d4f1ee" />
-          <stop offset="100%" stopColor="#f3f5dc" />
+          <stop offset="0%" stopColor="#d8ebf8" />
+          <stop offset="46%" stopColor="#e8f4fb" />
+          <stop offset="82%" stopColor="#f2f9f7" />
+          <stop offset="100%" stopColor="#f9faf0" />
         </linearGradient>
         <linearGradient id={skyWarmId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#d6985e" />
-          <stop offset="48%" stopColor="#ebc289" />
-          <stop offset="84%" stopColor="#f6dfb4" />
-          <stop offset="100%" stopColor="#f3ead1" />
+          <stop offset="0%" stopColor="#f0e2ca" />
+          <stop offset="48%" stopColor="#f5ebd8" />
+          <stop offset="84%" stopColor="#f8f1e4" />
+          <stop offset="100%" stopColor="#fbf6ec" />
         </linearGradient>
         <linearGradient id={skyDarkId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#090f26" />
@@ -1336,14 +1201,14 @@ export function FlatMeadowBackdrop2D({
           <stop offset="100%" stopColor="#2a2b59" />
         </linearGradient>
         <linearGradient id={groundLightId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#99ce6e" />
-          <stop offset="42%" stopColor="#7eb95c" />
-          <stop offset="100%" stopColor="#5d9947" />
+          <stop offset="0%" stopColor="#c7e1b0" />
+          <stop offset="45%" stopColor="#b3d39a" />
+          <stop offset="100%" stopColor="#98bf80" />
         </linearGradient>
         <linearGradient id={groundWarmId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#a7bb68" />
-          <stop offset="45%" stopColor="#8ba451" />
-          <stop offset="100%" stopColor="#6c873e" />
+          <stop offset="0%" stopColor="#cfd7a8" />
+          <stop offset="46%" stopColor="#bcc893" />
+          <stop offset="100%" stopColor="#a3b27a" />
         </linearGradient>
         <linearGradient id={groundDarkId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#173234" />
@@ -1360,14 +1225,14 @@ export function FlatMeadowBackdrop2D({
           <stop offset="100%" stopColor="#fff8d6" stopOpacity="0" />
         </linearGradient>
         <linearGradient id={picketLightId} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#f2d6a4" />
-          <stop offset="58%" stopColor="#deb87d" />
-          <stop offset="100%" stopColor="#c5975a" />
+          <stop offset="0%" stopColor="#f6e7cc" />
+          <stop offset="58%" stopColor="#e8d1ac" />
+          <stop offset="100%" stopColor="#d6b88b" />
         </linearGradient>
         <linearGradient id={picketWarmId} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#e8c48d" />
-          <stop offset="58%" stopColor="#cfa468" />
-          <stop offset="100%" stopColor="#b28246" />
+          <stop offset="0%" stopColor="#f0e1c6" />
+          <stop offset="58%" stopColor="#dfcaa5" />
+          <stop offset="100%" stopColor="#cab085" />
         </linearGradient>
         <linearGradient id={picketDarkId} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" stopColor="#634b36" />
@@ -1430,23 +1295,29 @@ export function FlatMeadowBackdrop2D({
             <polygon points="1420,115 1595,245 1290,740 1050,670" fill={`url(#${sunRayId})`} opacity="0.58" />
           )}
         </g>
-        <g className="garden-sun-rays" style={{ transformOrigin: '1375px 112px' }}>
-          {Array.from({ length: 12 }, (_, idx) => (
-            <line
-              key={idx}
-              x1="1375"
-              y1="52"
-              x2="1375"
-              y2="34"
-              stroke="#fff7cc"
-              strokeWidth="4"
-              strokeLinecap="round"
-              strokeOpacity="0.55"
-              transform={`rotate(${idx * 30} 1375 112)`}
-            />
-          ))}
+        <g
+          key={tappedId === 'sun-moon' ? `sun-${tappedNonce}` : 'sun-idle'}
+          className={tappedId === 'sun-moon' ? 'garden-hop' : ''}
+          style={{ transformOrigin: '1375px 112px' }}
+        >
+          <g className="garden-sun-rays" style={{ transformOrigin: '1375px 112px' }}>
+            {Array.from({ length: 12 }, (_, idx) => (
+              <line
+                key={idx}
+                x1="1375"
+                y1="52"
+                x2="1375"
+                y2="34"
+                stroke="#fff7cc"
+                strokeWidth="4"
+                strokeLinecap="round"
+                strokeOpacity="0.65"
+                transform={`rotate(${idx * 30} 1375 112)`}
+              />
+            ))}
+          </g>
+          <circle cx="1375" cy="112" r="40" className="fill-[#fff6c7] warm:fill-[#f7dc96]" />
         </g>
-        <circle cx="1375" cy="112" r="40" className="fill-[#fff9d4] warm:fill-[#f7d887]" />
       </g>
 
       {/* Distant Gliding Birds in Sky (Stages 7–10, Light & Warm) */}
@@ -1556,47 +1427,65 @@ export function FlatMeadowBackdrop2D({
         </g>
 
         {/* Clean Crisp Sculpted Crescent Moon (No circular halo ring) */}
-        <path
-          d="M1392 70 A40 40 0 1 0 1418 142 A31 31 0 1 1 1392 70 Z"
-          fill="#fceba8"
-        />
+        <g
+          key={tappedId === 'sun-moon' ? `moon-${tappedNonce}` : 'moon-idle'}
+          className={tappedId === 'sun-moon' ? 'garden-hop' : ''}
+          style={{ transformOrigin: '1384px 108px' }}
+        >
+          <path
+            d="M1392 70 A40 40 0 1 0 1418 142 A31 31 0 1 1 1392 70 Z"
+            fill="#fceba8"
+          />
+        </g>
       </g>
 
       {/* Painterly Billowing Cumulus Clouds (Light & Warm only — clear starry sky at night) */}
-      <g className="garden-cloud-slow dark:hidden">
-        <path
-          d="M42 162 C42 126 74 102 112 106 C132 54 206 46 246 88 C278 78 318 98 322 132 C346 134 362 150 362 168 C362 184 348 194 330 194 H68 C52 194 42 180 42 162 Z"
-          className="fill-[#fffdf7]/95 warm:fill-[#fff6e3]/92"
-        />
-        <path
-          d="M58 176 C108 164 256 164 344 178 C338 189 326 194 312 194 H76 C66 194 61 187 58 176 Z"
-          className="fill-[#c7e4f5]/68 warm:fill-[#e8cfa5]/62"
-        />
+      <g
+        key={tappedId === 'cloud-left' ? `cloud-left-${tappedNonce}` : 'cloud-left-idle'}
+        className={`dark:hidden ${tappedId === 'cloud-left' ? 'garden-hop' : ''}`}
+        style={{ transformOrigin: '202px 140px' }}
+      >
+        <g className="garden-cloud-slow">
+          <path
+            d="M42 162 C42 126 74 102 112 106 C132 54 206 46 246 88 C278 78 318 98 322 132 C346 134 362 150 362 168 C362 184 348 194 330 194 H68 C52 194 42 180 42 162 Z"
+            className="fill-[#ffffff]/90 warm:fill-[#fffbf2]/86"
+          />
+          <path
+            d="M58 176 C108 164 256 164 344 178 C338 189 326 194 312 194 H76 C66 194 61 187 58 176 Z"
+            className="fill-[#dceef8]/60 warm:fill-[#efe0c4]/52"
+          />
+        </g>
       </g>
 
-      <g className="garden-cloud-mid dark:hidden">
-        <path
-          d="M798 188 C798 164 820 148 846 152 C864 114 920 108 952 140 C978 134 1006 148 1012 172 C1028 174 1038 186 1038 200 C1038 212 1028 220 1014 220 H816 C804 220 798 208 798 188 Z"
-          className="fill-[#fffdf7]/92 warm:fill-[#fff5e2]/88"
-        />
-        <path
-          d="M812 206 C868 196 966 196 1024 206 C1020 216 1010 220 998 220 H826 C818 220 814 215 812 206 Z"
-          className="fill-[#c7e4f5]/62 warm:fill-[#e8cfa5]/55"
-        />
-        <path
-          d="M538 272 C538 258 552 248 568 250 C580 232 612 228 630 246 C646 244 660 254 662 266 C672 268 678 276 678 284 C678 290 672 294 664 294 H550 C542 294 538 286 538 272 Z"
-          className="fill-[#fffdf7]/82 warm:fill-[#fff4e0]/78"
-        />
+      <g
+        key={tappedId === 'cloud-mid' ? `cloud-mid-${tappedNonce}` : 'cloud-mid-idle'}
+        className={`dark:hidden ${tappedId === 'cloud-mid' ? 'garden-hop' : ''}`}
+        style={{ transformOrigin: '918px 175px' }}
+      >
+        <g className="garden-cloud-mid">
+          <path
+            d="M798 188 C798 164 820 148 846 152 C864 114 920 108 952 140 C978 134 1006 148 1012 172 C1028 174 1038 186 1038 200 C1038 212 1028 220 1014 220 H816 C804 220 798 208 798 188 Z"
+            className="fill-[#ffffff]/88 warm:fill-[#fffbf2]/84"
+          />
+          <path
+            d="M812 206 C868 196 966 196 1024 206 C1020 216 1010 220 998 220 H826 C818 220 814 215 812 206 Z"
+            className="fill-[#dceef8]/55 warm:fill-[#efe0c4]/48"
+          />
+          <path
+            d="M538 272 C538 258 552 248 568 250 C580 232 612 228 630 246 C646 244 660 254 662 266 C672 268 678 276 678 284 C678 290 672 294 664 294 H550 C542 294 538 286 538 272 Z"
+            className="fill-[#ffffff]/78 warm:fill-[#fffbf2]/74"
+          />
+        </g>
       </g>
 
       <g className="garden-cloud-slow dark:hidden" style={{ animationDelay: '-8s' }}>
         <path
           d="M1236 164 C1236 138 1262 118 1292 122 C1312 78 1378 72 1414 110 C1442 104 1474 120 1478 148 C1496 150 1508 162 1508 176 C1508 188 1496 196 1482 196 H1254 C1242 196 1236 184 1236 164 Z"
-          className="fill-[#fffdf7]/90 warm:fill-[#fff5e2]/86"
+          className="fill-[#ffffff]/84 warm:fill-[#fffbf2]/80"
         />
         <path
           d="M1252 182 C1308 172 1418 172 1492 182 C1488 192 1478 196 1466 196 H1266 C1258 196 1254 190 1252 182 Z"
-          className="fill-[#c7e4f5]/58 warm:fill-[#e8cfa5]/55"
+          className="fill-[#dceef8]/50 warm:fill-[#efe0c4]/46"
         />
       </g>
 
@@ -1620,16 +1509,16 @@ export function FlatMeadowBackdrop2D({
         {/* Layer 1: Misty Distant Mountain Ridge (Atmospheric Depth) */}
         <path
           d="M0 364 Q190 278 410 326 T890 302 T1340 318 T1600 288 V440 H0 Z"
-          className="fill-[#9bc9cc]/75 warm:fill-[#c4b190]/75"
+          className="fill-[#cde2e4]/65 warm:fill-[#e2d6c1]/65"
         />
 
         {/* Layer 2: Sunlit Rolling Mid-Hills & Distant Woodland Silhouette */}
         <path
           d="M0 388 Q260 322 560 356 T1160 338 T1600 364 V445 H0 Z"
-          className="fill-[#80ba7c] warm:fill-[#9aa96c]"
+          className="fill-[#b6d5b1] warm:fill-[#cbd0a5]"
         />
         {/* Soft distant tree-line domes along the far hill */}
-        <g className="fill-[#6ca96a]/75 warm:fill-[#889a5c]/75">
+        <g className="fill-[#a2c79d]/65 warm:fill-[#bac295]/65">
           {[610, 650, 695, 748, 1085, 1130, 1180, 1235, 1460, 1515, 1565].map((tx, idx) => (
             <circle key={idx} cx={tx} cy={342 + (idx % 3) * 8} r={22 + (idx % 4) * 6} />
           ))}
@@ -1638,7 +1527,7 @@ export function FlatMeadowBackdrop2D({
         {/* Layer 3: Near Meadow Ridge behind Fence */}
         <path
           d="M0 404 Q400 374 820 390 T1600 382 V450 H0 Z"
-          className="fill-[#74b266] warm:fill-[#8ca259]"
+          className="fill-[#a9ce9d] warm:fill-[#bec899]"
         />
       </g>
 
@@ -1823,13 +1712,14 @@ export function FlatMeadowBackdrop2D({
         ))}
       </g>
 
-      {/* Stage 5: Hand-Crafted Cedar Birdhouse on Garden Post + Cheerful Blue Songbird */}
+      {/* Stage 5: Hand-Crafted Cedar Birdhouse on Garden Post (home of the flying blue songbird) */}
       {stage >= 5 && (
-        <g
-          key={tappedId === 'birdhouse' ? `birdhouse-${tappedNonce}` : 'birdhouse-still'}
-          className={tappedId === 'birdhouse' ? 'garden-hop' : ''}
-          style={{ transformOrigin: '1368px 432px' }}
-        >
+        <g transform="translate(-232 0)">
+          <g
+            key={tappedId === 'birdhouse' || tappedId === 'birds-sing' ? `birdhouse-${tappedNonce}` : 'birdhouse-still'}
+            className={tappedId === 'birdhouse' || tappedId === 'birds-sing' ? 'garden-hop' : ''}
+            style={{ transformOrigin: '1368px 432px' }}
+          >
           {/* Cedar Post */}
           <rect
             x="1359"
@@ -1859,36 +1749,41 @@ export function FlatMeadowBackdrop2D({
             strokeWidth="2.5"
             strokeLinejoin="round"
           />
-          {/* Plump Little Blue Songbird perched on the Roof Peak */}
-          <g className="garden-sway" style={{ transformOrigin: '1366px 258px' }}>
-            {/* Tail feathers */}
-            <path d="M1344 250 L1328 242 L1336 258 Z" fill="#2d7ec2" stroke="#1e5385" strokeWidth="1.4" />
-            {/* Round Sky-Blue Body */}
-            <ellipse cx="1362" cy="249" rx="18" ry="13.5" fill="#4fa8e8" stroke="#246296" strokeWidth="1.8" />
-            {/* Cream Belly */}
-            <ellipse cx="1365" cy="254" rx="11" ry="7.5" fill="#e6f6ff" />
-            {/* Wing */}
-            <ellipse cx="1356" cy="249" rx="10" ry="6" transform="rotate(-12 1356 249)" fill="#3589cc" />
-            {/* Head */}
-            <circle cx="1374" cy="238" r="10.5" fill="#4fa8e8" stroke="#246296" strokeWidth="1.7" />
-            {/* Golden Beak */}
-            <path d="M1384 236 L1395 239 L1384 242 Z" fill="#f7b733" stroke="#a66f14" strokeWidth="1.2" strokeLinejoin="round" />
-            {/* Bright Eye */}
-            <circle cx="1377" cy="236" r="2.2" fill="#172b4d" />
-            <circle cx="1377.8" cy="235.2" r="0.8" fill="#ffffff" />
-          </g>
+        </g>
         </g>
       )}
 
-      {/* Organic Scalloped Hedgerow Bushes tucked along the Fence */}
-      <path
-        d="M0 434 Q42 394 92 414 Q142 384 198 412 Q252 388 308 414 Q368 386 424 414 Q484 388 542 414 Q598 386 656 412 Q718 390 778 414 Q842 386 904 412 Q964 388 1022 414 Q1084 384 1146 412 Q1206 388 1266 414 Q1328 384 1390 412 Q1454 388 1518 414 Q1562 396 1600 412 V446 H0 Z"
-        className="fill-[#4d9346] warm:fill-[#5e8940] dark:fill-[#1b4129]"
-      />
-      <path
-        d="M0 438 Q56 408 114 424 Q172 402 236 424 Q298 406 364 426 Q430 404 494 424 Q556 406 620 426 Q688 404 752 424 Q820 406 888 426 Q952 404 1018 424 Q1084 406 1152 426 Q1218 404 1286 424 Q1352 406 1420 426 Q1492 404 1554 424 L1600 418 V448 H0 Z"
-        className="fill-[#64ad52] warm:fill-[#769f4b] dark:fill-[#245134]"
-      />
+      {/* Lush Multi-Layered Painterly Hedgerow Bushes tucked along the Fence */}
+      <g>
+        {/* Deep Back Foliage Domes */}
+        <path
+          d="M0 434 Q46 382 104 406 Q164 374 228 404 Q292 378 358 408 Q426 376 496 406 Q566 378 638 406 Q710 374 782 406 Q856 378 928 406 Q1002 374 1076 406 Q1148 378 1222 406 Q1296 374 1370 406 Q1444 378 1516 406 Q1562 388 1600 404 V446 H0 Z"
+          className="fill-[#6fa368] warm:fill-[#839b62] dark:fill-[#163623]"
+        />
+        {/* Mid-Tone Rounded Shrub Clusters */}
+        <path
+          d="M0 438 Q56 402 118 420 Q180 392 246 418 Q314 396 384 422 Q452 394 520 420 Q592 396 662 422 Q734 394 806 420 Q878 396 950 422 Q1022 394 1094 420 Q1166 396 1238 422 Q1310 394 1382 420 Q1456 396 1528 422 L1600 412 V448 H0 Z"
+          className="fill-[#88b97d] warm:fill-[#99ae74] dark:fill-[#20482e]"
+        />
+        {/* Sunlit Upper Leaf Highlights & Tiny Bush Blossoms */}
+        {[84, 214, 344, 476, 616, 756, 898, 1040, 1182, 1326, 1468].map((bx, idx) => (
+          <g key={`hedge-puff-${idx}`}>
+            <ellipse
+              cx={bx}
+              cy={414 + (idx % 2) * 5}
+              rx={28 + (idx % 3) * 5}
+              ry={12 + (idx % 2) * 3}
+              className="fill-[#a9d498]/72 warm:fill-[#b7c68c]/68 dark:fill-[#2d6140]/65"
+            />
+            {idx % 2 === 1 && (
+              <>
+                <circle cx={bx - 10} cy={416} r="2.8" fill="#fff7d6" className="dark:opacity-65" />
+                <circle cx={bx + 12} cy={420} r="2.4" fill="#ffd9e6" className="dark:opacity-65" />
+              </>
+            )}
+          </g>
+        ))}
+      </g>
 
       {/* Open Sunlit Painterly Meadow Lawn (~bottom 52%, y=432..900) */}
       <rect
@@ -1922,21 +1817,21 @@ export function FlatMeadowBackdrop2D({
         y="432"
         width="1600"
         height="22"
-        className="fill-[#3e7b35]/24 warm:fill-[#4a6b29]/24 dark:fill-black/32"
+        className="fill-[#6c9c5e]/16 warm:fill-[#7c8f56]/16 dark:fill-black/32"
       />
       <ellipse
         cx="910"
         cy="610"
         rx="640"
         ry="155"
-        className="fill-[#c4e686]/34 warm:fill-[#d6dc88]/26 dark:fill-[#336645]/22"
+        className="fill-[#e4f3c4]/34 warm:fill-[#eaedc6]/28 dark:fill-[#336645]/22"
       />
       <ellipse
         cx="800"
         cy="888"
         rx="840"
         ry="112"
-        className="fill-[#437f35]/28 warm:fill-[#516d2b]/28 dark:fill-[#0c1e13]/48"
+        className="fill-[#75a563]/18 warm:fill-[#83965c]/18 dark:fill-[#0c1e13]/48"
       />
 
       {/* Cozy Winding Stepping Stones leading gently toward the Soil Bed */}
@@ -2136,55 +2031,108 @@ export function FlatMeadowBackdrop2D({
             </g>
           ))}
         </g>
+
+        {/* Cozy Resting Little Robin perched on the top-right Cedar Post of the Oo Yin Sign */}
+        <g
+          key={tappedId === 'sign-bird' || tappedId === 'birds-sing' ? `sign-bird-${tappedNonce}` : 'sign-bird-still'}
+          className={tappedId === 'sign-bird' || tappedId === 'birds-sing' ? 'garden-hop' : ''}
+          style={{ transformOrigin: '484px 176px' }}
+        >
+          <g className="garden-sway" style={{ transformOrigin: '484px 176px', animationDelay: '-1.2s' }}>
+            {/* Tiny perched feet gripping the wooden post top */}
+            <path d="M478 171 V178 M475 178 H482 M489 171 V178 M486 178 H493" stroke="#6b411b" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+            {/* Tail feathers */}
+            <path d="M500 164 L518 156 L512 170 Z" fill="#a85636" stroke="#5e2e1b" strokeWidth="1.5" strokeLinejoin="round" />
+            {/* Plump Warm Robin Body */}
+            <ellipse cx="485" cy="161" rx="18" ry="13.5" fill="#c96b43" stroke="#5e2e1b" strokeWidth="1.8" />
+            {/* Soft Cream Belly */}
+            <ellipse cx="481" cy="166" rx="11" ry="7.5" fill="#fff2db" />
+            {/* Folded Wing */}
+            <ellipse cx="491" cy="161" rx="10" ry="6" transform="rotate(14 491 161)" fill="#9e4d2e" />
+            {/* Round Head */}
+            <circle cx="473" cy="149" r="10.5" fill="#c96b43" stroke="#5e2e1b" strokeWidth="1.7" />
+            {/* Golden Beak facing left-center toward the garden */}
+            <path d="M463 148 L453 151 L463 154 Z" fill="#f7b733" stroke="#a66f14" strokeWidth="1.2" strokeLinejoin="round" />
+            {/* Bright Eye */}
+            <circle cx="470" cy="147" r="2.2" fill="#172b4d" />
+            <circle cx="469.2" cy="146.2" r="0.8" fill="#ffffff" />
+          </g>
+        </g>
       </g>
 
-      {/* Stage 8: Sunlit Sunflower & Ruby Berry Side-Garden Patch (Right-Midground Meadow) */}
+      {/* Stage 8: Upgraded Painterly Berry Bushes & Divided Varied Garden Flowers (clear of Padauk tree & grass) */}
       <g
         className="transition-opacity duration-700"
         style={{ opacity: stage >= 8 ? 1 : 0 }}
       >
-        {/* Soft ground shadow */}
-        <ellipse cx="1410" cy="624" rx="124" ry="22" className="fill-[#2e6328]/24 dark:fill-black/38" />
-        {/* Lush Berry Bush */}
-        <g className="dark:opacity-85">
+        {/* Lush Multi-Layered Left Berry Bush tucked cleanly left of the Wooden Bench */}
+        <g transform="translate(106 588)" className="dark:opacity-85">
+          <ellipse cx="0" cy="24" rx="74" ry="15" className="fill-[#2e6328]/22 dark:fill-black/38" />
+          {/* Deep shade back foliage */}
           <path
-            d="M1344 618 C1330 584 1356 552 1392 558 C1412 534 1462 536 1478 564 C1508 564 1524 592 1510 618 Z"
-            fill="#3d8740"
-            stroke="#225224"
-            strokeWidth="2.4"
+            d="M-64 18 C-74 -8 -52 -34 -24 -28 C-10 -50 28 -48 40 -24 C66 -26 78 -2 66 18 Z"
+            fill="#347539"
+            stroke="#1f4c23"
+            strokeWidth="2.2"
             strokeLinejoin="round"
           />
-          <path
-            d="M1356 614 C1350 588 1372 568 1398 574 C1418 554 1456 556 1468 578 C1492 580 1502 598 1494 614 Z"
-            fill="#56a44e"
-          />
-          {/* Sweet Ruby Berries */}
+          {/* Mid emerald rounded leaf mounds */}
+          <ellipse cx="-32" cy="-4" rx="28" ry="21" fill="#469348" />
+          <ellipse cx="28" cy="-2" rx="28" ry="20" fill="#4c9c4d" />
+          <ellipse cx="0" cy="-16" rx="32" ry="22" fill="#59ad56" />
+          {/* Sunlit upper leaf highlights */}
+          <ellipse cx="-14" cy="-24" rx="16" ry="8" fill="#9cd685" fillOpacity="0.55" />
+          <ellipse cx="22" cy="-12" rx="13" ry="6.5" fill="#9cd685" fillOpacity="0.48" />
+          {/* Glossy Ruby Berries & Tiny White Bush Blossoms */}
           {[
-            [1382, 588], [1394, 594], [1428, 570], [1440, 578],
-            [1472, 592], [1484, 584], [1448, 602], [1412, 604],
+            [-36, 2], [-22, -8], [4, -18], [18, -6], [36, 4], [-6, 6], [10, 10],
           ].map(([bx, by], idx) => (
-            <g key={`berry-${idx}`}>
-              <circle cx={bx} cy={by} r="5.5" fill="#d94545" stroke="#852222" strokeWidth="1.2" />
-              <circle cx={bx - 1.5} cy={by - 1.5} r="1.6" fill="#ffbfc4" />
+            <g key={`lberry-${idx}`}>
+              <circle cx={bx} cy={by} r="4.8" fill="#d94545" stroke="#852222" strokeWidth="1.1" />
+              <circle cx={bx - 1.4} cy={by - 1.4} r="1.4" fill="#ffbfc4" />
+            </g>
+          ))}
+          <circle cx="-12" cy="-14" r="3" fill="#fff8de" />
+          <circle cx="28" cy="-16" r="2.8" fill="#fff8de" />
+        </g>
+
+        {/* Cozy Far-Right Flowering Garden Shrub behind the Padauk zone */}
+        <g transform="translate(1512 508)" className="dark:opacity-85">
+          <ellipse cx="0" cy="18" rx="64" ry="12" className="fill-[#2e6328]/20 dark:fill-black/36" />
+          <path
+            d="M-56 14 C-64 -10 -44 -30 -18 -26 C-6 -44 26 -42 36 -22 C58 -24 68 -2 58 14 Z"
+            fill="#377c3c"
+            stroke="#1f4c23"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          <ellipse cx="-24" cy="-4" rx="24" ry="18" fill="#4b994c" />
+          <ellipse cx="22" cy="-4" rx="24" ry="18" fill="#52a352" />
+          <ellipse cx="0" cy="-14" rx="28" ry="19" fill="#63b55d" />
+          <ellipse cx="-8" cy="-20" rx="14" ry="7" fill="#a8de90" fillOpacity="0.52" />
+          {[-26, -6, 14, 30].map((fx, idx) => (
+            <g key={`rshrub-fl-${idx}`} transform={`translate(${fx} ${-6 + (idx % 2) * 8})`}>
+              <circle cx="0" cy="0" r="4.2" fill={idx % 2 === 0 ? '#ffd4e4' : '#fff5c4'} />
+              <circle cx="0" cy="0" r="1.6" fill="#f2b830" />
             </g>
           ))}
         </g>
-        {/* Three Cheerful Golden Sunflowers */}
+
+        {/* Divided Sunflowers (2 well-spaced blooms clear of grass & both trees) */}
         {[
-          { x: 1304, topY: 512, baseY: 616, scale: 1.04 },
-          { x: 1348, topY: 534, baseY: 618, scale: 0.88 },
-          { x: 1492, topY: 522, baseY: 614, scale: 0.96 },
+          { x: 598, topY: 432, baseY: 514, scale: 0.8 },
+          { x: 1542, topY: 436, baseY: 514, scale: 0.76 },
         ].map((sf, idx) => (
           <g key={`sunflower-${idx}`} className="garden-sway dark:opacity-85" style={{ transformOrigin: `${sf.x}px ${sf.baseY}px` }}>
             <path
-              d={`M${sf.x} ${sf.baseY} Q${sf.x + (idx % 2 === 0 ? 6 : -6)} ${(sf.baseY + sf.topY) / 2} ${sf.x} ${sf.topY}`}
+              d={`M${sf.x} ${sf.baseY} Q${sf.x + (idx % 2 === 0 ? 5 : -5)} ${(sf.baseY + sf.topY) / 2} ${sf.x} ${sf.topY}`}
               stroke="#3b8234"
-              strokeWidth="5.5"
+              strokeWidth="4.6"
               strokeLinecap="round"
               fill="none"
             />
-            <ellipse cx={sf.x - 14} cy={sf.baseY - 36} rx="13" ry="6.5" transform={`rotate(-26 ${sf.x - 14} ${sf.baseY - 36})`} fill="#59a84a" stroke="#2d6627" strokeWidth="1.6" />
-            <ellipse cx={sf.x + 14} cy={sf.baseY - 26} rx="13" ry="6.5" transform={`rotate(24 ${sf.x + 14} ${sf.baseY - 26})`} fill="#59a84a" stroke="#2d6627" strokeWidth="1.6" />
+            <ellipse cx={sf.x - 12} cy={sf.baseY - 28} rx="11" ry="5.5" transform={`rotate(-26 ${sf.x - 12} ${sf.baseY - 28})`} fill="#59a84a" stroke="#2d6627" strokeWidth="1.4" />
+            <ellipse cx={sf.x + 12} cy={sf.baseY - 20} rx="11" ry="5.5" transform={`rotate(24 ${sf.x + 12} ${sf.baseY - 20})`} fill="#59a84a" stroke="#2d6627" strokeWidth="1.4" />
             <g transform={`translate(${sf.x} ${sf.topY}) scale(${sf.scale})`}>
               {Array.from({ length: 12 }, (_, pIdx) => (
                 <ellipse
@@ -2200,10 +2148,49 @@ export function FlatMeadowBackdrop2D({
                 />
               ))}
               <circle cx="0" cy="0" r="12.5" fill="#6b3e1e" stroke="#472711" strokeWidth="1.8" />
-              <circle cx="-3.5" cy="-3" r="1.5" fill="#9e6438" />
-              <circle cx="3.5" cy="-2" r="1.5" fill="#9e6438" />
-              <circle cx="0" cy="3.5" r="1.5" fill="#9e6438" />
             </g>
+          </g>
+        ))}
+
+        {/* Purple Lavender Flower Spikes (Left near bench & Right-mid open meadow) */}
+        {[
+          { x: 174, y: 654 }, { x: 186, y: 660 }, { x: 196, y: 652 },
+          { x: 1094, y: 522 }, { x: 1106, y: 528 }, { x: 1118, y: 520 },
+        ].map((lv, idx) => (
+          <g key={`lavender-${idx}`} transform={`translate(${lv.x} ${lv.y})`} className="dark:opacity-80">
+            <line x1="0" y1="0" x2="0" y2="-32" stroke="#4c8c4a" strokeWidth="2.4" strokeLinecap="round" />
+            <ellipse cx="-2.5" cy="-16" rx="3.4" ry="4.5" fill="#9c7be0" />
+            <ellipse cx="2.5" cy="-21" rx="3.4" ry="4.5" fill="#b194eb" />
+            <ellipse cx="-2" cy="-26" rx="3.2" ry="4.2" fill="#9c7be0" />
+            <ellipse cx="0" cy="-32" rx="3" ry="4" fill="#c3abf5" />
+          </g>
+        ))}
+
+        {/* Crimson & Coral Poppies */}
+        {[
+          { x: 668, y: 522, c: '#eb5e55' },
+          { x: 690, y: 528, c: '#f27d52' },
+          { x: 1236, y: 514, c: '#eb5e55' },
+          { x: 1256, y: 520, c: '#f27d52' },
+        ].map((pop, idx) => (
+          <g key={`poppy-${idx}`} transform={`translate(${pop.x} ${pop.y})`} className="dark:opacity-80">
+            <path d="M0 0 Q3 -14 0 -24" stroke="#3e8538" strokeWidth="2.6" strokeLinecap="round" fill="none" />
+            <circle cx="-5" cy="-24" r="6" fill={pop.c} />
+            <circle cx="5" cy="-24" r="6" fill={pop.c} />
+            <circle cx="0" cy="-28" r="6" fill={pop.c} />
+            <circle cx="0" cy="-24" r="3" fill="#3a2518" />
+          </g>
+        ))}
+
+        {/* Sky-Blue Bluebells / Forget-Me-Nots */}
+        {[
+          { x: 468, y: 518 }, { x: 486, y: 524 }, { x: 1022, y: 536 }, { x: 1040, y: 542 },
+        ].map((bb, idx) => (
+          <g key={`bluebell-${idx}`} transform={`translate(${bb.x} ${bb.y})`} className="dark:opacity-80">
+            <path d="M0 0 Q-2 -12 4 -22" stroke="#428a40" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+            <circle cx="4" cy="-22" r="4.5" fill="#78bdf2" stroke="#3e7eb3" strokeWidth="1" />
+            <circle cx="-1" cy="-16" r="4" fill="#96cefa" stroke="#3e7eb3" strokeWidth="1" />
+            <circle cx="4" cy="-22" r="1.5" fill="#fff6b8" />
           </g>
         ))}
       </g>
@@ -2247,45 +2234,12 @@ export function FlatMeadowBackdrop2D({
         </g>
       </g>
 
-      {/* Stage 7: Friendly Woodland Squirrel peeking beside the Wooden Bench */}
-      <g
-        className="transition-opacity duration-700"
-        style={{ opacity: stage >= 7 ? 1 : 0 }}
-      >
-        <g transform="translate(494 646)">
-          <ellipse cx="4" cy="24" rx="22" ry="6.5" className="fill-[#2d6126]/26 dark:fill-black/42" />
-          {/* Fluffy Curled Tail */}
-          <path
-            d="M12 18 C34 14 40 -14 24 -24 C12 -30 4 -16 14 -8 C20 -4 18 8 10 12 Z"
-            fill="#c97236"
-            stroke="#733c17"
-            strokeWidth="2.1"
-            className="garden-sway"
-            style={{ transformOrigin: '10px 14px' }}
-          />
-          <path d="M22 -18 C30 -12 30 2 18 10" stroke="#e89e64" strokeWidth="3.5" strokeLinecap="round" fill="none" />
-          {/* Body */}
-          <ellipse cx="0" cy="8" rx="14" ry="16" fill="#d47d3d" stroke="#733c17" strokeWidth="2.1" />
-          <ellipse cx="-4" cy="10" rx="7.5" ry="11" fill="#f7dec0" />
-          {/* Head & Ears */}
-          <ellipse cx="-8" cy="-18" rx="4.5" ry="7.5" transform="rotate(-14 -8 -18)" fill="#c97236" stroke="#733c17" strokeWidth="1.8" />
-          <ellipse cx="2" cy="-18" rx="4.5" ry="7.5" transform="rotate(14 2 -18)" fill="#c97236" stroke="#733c17" strokeWidth="1.8" />
-          <circle cx="-4" cy="-9" r="11.5" fill="#d47d3d" stroke="#733c17" strokeWidth="2" />
-          <circle cx="-8.5" cy="-10" r="2.1" fill="#23160d" />
-          <circle cx="-9" cy="-10.6" r="0.7" fill="#ffffff" />
-          <circle cx="-13.5" cy="-7" r="2" fill="#3a2011" />
-          {/* Tiny Acorn held in Paws */}
-          <ellipse cx="-14" cy="6" rx="5.5" ry="6.5" fill="#c4813d" stroke="#663d16" strokeWidth="1.5" />
-          <path d="M-19 3 Q-14 -1 -9 3 Z" fill="#73451d" />
-        </g>
-      </g>
-
-      {/* Stage 9: Two Warm Glowing Storybook Garden Lanterns flanking the Meadow Path */}
+      {/* Stage 9: Two Warm Glowing Storybook Garden Lanterns flanking the Meadow Path (clear of both trees) */}
       {stage >= 9 && (
         <g>
           {[
-            { id: 'lantern-left', postX: 548, lampX: 588, baseY: 638, dir: 1 },
-            { id: 'lantern-right', postX: 1206, lampX: 1166, baseY: 636, dir: -1 },
+            { id: 'lantern-left', postX: 524, lampX: 562, baseY: 642, dir: 1 },
+            { id: 'lantern-right', postX: 1154, lampX: 1116, baseY: 646, dir: -1 },
           ].map((lantern) => {
             const isTappedLantern = tappedId === lantern.id || tappedId === 'lantern-both'
             return (
@@ -2370,13 +2324,14 @@ export function FlatMeadowBackdrop2D({
         </g>
       </g>
 
-      {/* Stage 1: Rustic Enamel Storybook Watering Can resting beside the Soil Bed */}
+      {/* Stage 1: Rustic Enamel Storybook Watering Can resting cleanly beside the Hero Soil Bed */}
       {stage >= 1 && (
-        <g
-          key={tappedId === 'watering-can' ? `can-${tappedNonce}` : 'can-still'}
-          className={tappedId === 'watering-can' ? 'garden-can-pour' : ''}
-          style={{ transformOrigin: '672px 744px' }}
-        >
+        <g transform="translate(-48 0)">
+          <g
+            key={tappedId === 'watering-can' ? `can-${tappedNonce}` : 'can-still'}
+            className={tappedId === 'watering-can' ? 'garden-can-pour' : ''}
+            style={{ transformOrigin: '672px 744px' }}
+          >
           {/* Cast meadow shadow */}
           <ellipse cx="670" cy="774" rx="46" ry="11" className="fill-[#2b5e25]/26 dark:fill-black/42" />
           {/* Curved Back & Top Handle */}
@@ -2419,39 +2374,75 @@ export function FlatMeadowBackdrop2D({
           {/* Tiny painted daisy on the can */}
           <circle cx="668" cy="746" r="4" fill="#fff8dc" />
           <circle cx="668" cy="746" r="1.8" fill="#f5c242" />
+          </g>
         </g>
       )}
 
-      {/* Stage 7: Friendly Meadow Bunny Visitor resting in Clover (Right Foreground) */}
+      {/* Stage 4: Friendly Green Garden Frog crawling & hopping along the lower-left lawn */}
+      {stage >= 4 && (
+        <g transform="translate(324 806)">
+          <g
+            key={tappedId === 'frog' ? `frog-${tappedNonce}` : 'frog-still'}
+            className={tappedId === 'frog' ? 'garden-hop' : ''}
+            style={{ transformOrigin: '0px 10px' }}
+          >
+            <g className="garden-frog-crawl" style={{ transformOrigin: '0px 10px' }}>
+              <ellipse cx="0" cy="15" rx="22" ry="6" className="fill-[#2b5e25]/26 dark:fill-black/44" />
+              {/* Folded Hind Legs */}
+              <ellipse cx="-12" cy="7" rx="10" ry="7" fill="#469e48" stroke="#235c26" strokeWidth="1.9" />
+              <path d="M-20 12 Q-14 15 -8 13" stroke="#235c26" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+              {/* Plump Emerald Body & Warm Cream Belly */}
+              <ellipse cx="2" cy="4" rx="17" ry="12" fill="#56b852" stroke="#235c26" strokeWidth="2" />
+              <ellipse cx="5" cy="9" rx="11" ry="5.5" fill="#dff2b3" />
+              {/* Front Little Foot */}
+              <path d="M12 11 L18 14 M15 11 L21 12" stroke="#235c26" strokeWidth="2.1" strokeLinecap="round" fill="none" />
+              {/* Big Cheerful Frog Eyes */}
+              <circle cx="6" cy="-7" r="6" fill="#56b852" stroke="#235c26" strokeWidth="1.8" />
+              <circle cx="14" cy="-6" r="5.5" fill="#56b852" stroke="#235c26" strokeWidth="1.8" />
+              <circle cx="7" cy="-7.5" r="3.4" fill="#ffffff" />
+              <circle cx="14.8" cy="-6.5" r="3.1" fill="#ffffff" />
+              <circle cx="8" cy="-7.5" r="1.8" fill="#182419" />
+              <circle cx="15.6" cy="-6.5" r="1.6" fill="#182419" />
+              {/* Friendly Smile & Rosy Cheek */}
+              <path d="M8 2 Q14 5 18 1" stroke="#235c26" strokeWidth="1.7" strokeLinecap="round" fill="none" />
+              <ellipse cx="10" cy="0" rx="2.6" ry="1.5" fill="#f5a3b5" fillOpacity="0.6" />
+            </g>
+          </g>
+        </g>
+      )}
+
+      {/* Stage 7: Friendly Meadow Bunny actively jumping around the open center-right lawn */}
       {stage >= 7 && (
-        <g
-          key={tappedId === 'bunny' ? `bunny-${tappedNonce}` : 'bunny-still'}
-          className={tappedId === 'bunny' ? 'garden-hop' : ''}
-          style={{ transformOrigin: '1272px 760px' }}
-        >
-          <g transform="translate(1272 728)">
-            {/* Shadow on grass */}
-            <ellipse cx="0" cy="36" rx="44" ry="11" className="fill-[#2b5e25]/26 dark:fill-black/44" />
-            {/* Fluffy Cotton Tail */}
-            <circle cx="32" cy="18" r="11" fill="#fffaf0" stroke="#997f66" strokeWidth="2" />
-            {/* Cozy Plump Body */}
-            <ellipse cx="6" cy="16" rx="28" ry="21" fill="#f2dfc4" stroke="#8a6c4e" strokeWidth="2.3" />
-            <ellipse cx="-2" cy="20" rx="16" ry="13" fill="#fff6e8" />
-            {/* Front Paws */}
-            <ellipse cx="-16" cy="31" rx="9" ry="5.5" fill="#fff6e8" stroke="#8a6c4e" strokeWidth="1.9" />
-            <ellipse cx="6" cy="32" rx="10" ry="5.5" fill="#edd5b6" stroke="#8a6c4e" strokeWidth="1.9" />
-            {/* Long Expressive Rabbit Ears */}
-            <ellipse cx="-14" cy="-36" rx="7.5" ry="20" transform="rotate(-12 -14 -36)" fill="#f2dfc4" stroke="#8a6c4e" strokeWidth="2.2" />
-            <ellipse cx="-14" cy="-35" rx="3.8" ry="13" transform="rotate(-12 -14 -35)" fill="#f7b6c4" />
-            <ellipse cx="0" cy="-37" rx="7.5" ry="20" transform="rotate(10 0 -37)" fill="#f2dfc4" stroke="#8a6c4e" strokeWidth="2.2" />
-            <ellipse cx="0" cy="-36" rx="3.8" ry="13" transform="rotate(10 0 -36)" fill="#f7b6c4" />
-            {/* Round Head */}
-            <circle cx="-12" cy="-8" r="18" fill="#f5e4cb" stroke="#8a6c4e" strokeWidth="2.3" />
-            {/* Bright Eye, Rosy Cheek & Cute Pink Nose */}
-            <circle cx="-19" cy="-11" r="2.8" fill="#23160d" />
-            <circle cx="-20" cy="-12" r="1" fill="#ffffff" />
-            <ellipse cx="-12" cy="-3" rx="4.5" ry="2.8" fill="#f5a3b5" fillOpacity="0.62" />
-            <ellipse cx="-27" cy="-5" rx="3" ry="2.2" fill="#e8879b" />
+        <g transform="translate(1162 768)">
+          <g
+            key={tappedId === 'bunny' ? `bunny-${tappedNonce}` : 'bunny-still'}
+            className={tappedId === 'bunny' ? 'garden-hop' : ''}
+            style={{ transformOrigin: '0px 32px' }}
+          >
+            <g className="garden-rabbit-jump" style={{ transformOrigin: '0px 32px' }}>
+              {/* Shadow on grass */}
+              <ellipse cx="0" cy="36" rx="40" ry="10" className="fill-[#2b5e25]/26 dark:fill-black/44" />
+              {/* Fluffy Cotton Tail */}
+              <circle cx="32" cy="18" r="11" fill="#fffaf0" stroke="#997f66" strokeWidth="2" />
+              {/* Cozy Plump Body */}
+              <ellipse cx="6" cy="16" rx="28" ry="21" fill="#f2dfc4" stroke="#8a6c4e" strokeWidth="2.3" />
+              <ellipse cx="-2" cy="20" rx="16" ry="13" fill="#fff6e8" />
+              {/* Front Paws */}
+              <ellipse cx="-16" cy="31" rx="9" ry="5.5" fill="#fff6e8" stroke="#8a6c4e" strokeWidth="1.9" />
+              <ellipse cx="6" cy="32" rx="10" ry="5.5" fill="#edd5b6" stroke="#8a6c4e" strokeWidth="1.9" />
+              {/* Long Expressive Rabbit Ears */}
+              <ellipse cx="-14" cy="-36" rx="7.5" ry="20" transform="rotate(-12 -14 -36)" fill="#f2dfc4" stroke="#8a6c4e" strokeWidth="2.2" />
+              <ellipse cx="-14" cy="-35" rx="3.8" ry="13" transform="rotate(-12 -14 -35)" fill="#f7b6c4" />
+              <ellipse cx="0" cy="-37" rx="7.5" ry="20" transform="rotate(10 0 -37)" fill="#f2dfc4" stroke="#8a6c4e" strokeWidth="2.2" />
+              <ellipse cx="0" cy="-36" rx="3.8" ry="13" transform="rotate(10 0 -36)" fill="#f7b6c4" />
+              {/* Round Head */}
+              <circle cx="-12" cy="-8" r="18" fill="#f5e4cb" stroke="#8a6c4e" strokeWidth="2.3" />
+              {/* Bright Eye, Rosy Cheek & Cute Pink Nose */}
+              <circle cx="-19" cy="-11" r="2.8" fill="#23160d" />
+              <circle cx="-20" cy="-12" r="1" fill="#ffffff" />
+              <ellipse cx="-12" cy="-3" rx="4.5" ry="2.8" fill="#f5a3b5" fillOpacity="0.62" />
+              <ellipse cx="-27" cy="-5" rx="3" ry="2.2" fill="#e8879b" />
+            </g>
           </g>
         </g>
       )}
@@ -2461,7 +2452,7 @@ export function FlatMeadowBackdrop2D({
         <g key={idx} transform={`translate(${tuft.x} ${tuft.y}) scale(${tuft.s})`}>
           <path
             d="M-22 0 Q-25 -17 -11 -9 Q-9 -26 0 -9 Q7 -28 13 -9 Q24 -17 20 0 Z"
-            className="garden-grass-sway fill-[#5ea648] stroke-[#37722b]/85 warm:fill-[#6f9740] warm:stroke-[#476926]/85 dark:fill-[#265835] dark:stroke-[#163620]"
+            className="garden-grass-sway fill-[#86ba73] stroke-[#5b8e4c]/75 warm:fill-[#99ae6c] warm:stroke-[#6c8044]/75 dark:fill-[#265835] dark:stroke-[#163620]"
             strokeWidth="2"
             strokeLinejoin="round"
             style={{ transformOrigin: '0px 0px', animationDelay: tuft.d }}
@@ -2508,13 +2499,19 @@ export function FlatMeadowBackdrop2D({
         className="transition-opacity duration-700 dark:hidden"
         style={{ opacity: stage >= 4 ? 1 : 0 }}
       >
-        <g className="garden-butterfly" style={{ transformOrigin: '1165px 346px' }}>
-          <g transform="translate(1165 346)">
-            <ellipse cx="-8" cy="-4" rx="9.5" ry="6.5" transform="rotate(-24 -8 -4)" fill="#ffe070" stroke="#ba7e1c" strokeWidth="1.4" />
-            <ellipse cx="8" cy="-4" rx="9.5" ry="6.5" transform="rotate(24 8 -4)" fill="#ffea94" stroke="#ba7e1c" strokeWidth="1.4" />
-            <ellipse cx="-6" cy="5" rx="6.5" ry="4.6" transform="rotate(18 -6 5)" fill="#f5b858" stroke="#ba7e1c" strokeWidth="1.2" />
-            <ellipse cx="6" cy="5" rx="6.5" ry="4.6" transform="rotate(-18 6 5)" fill="#f5b858" stroke="#ba7e1c" strokeWidth="1.2" />
-            <ellipse cx="0" cy="0" rx="2.2" ry="7.5" fill="#633c1a" />
+        <g
+          key={tappedId === 'butterfly-gold' ? `bf-gold-${tappedNonce}` : 'bf-gold-idle'}
+          className={tappedId === 'butterfly-gold' ? 'garden-hop' : ''}
+          style={{ transformOrigin: '1165px 346px' }}
+        >
+          <g className="garden-butterfly" style={{ transformOrigin: '1165px 346px' }}>
+            <g transform="translate(1165 346)">
+              <ellipse cx="-8" cy="-4" rx="9.5" ry="6.5" transform="rotate(-24 -8 -4)" fill="#ffe070" stroke="#ba7e1c" strokeWidth="1.4" />
+              <ellipse cx="8" cy="-4" rx="9.5" ry="6.5" transform="rotate(24 8 -4)" fill="#ffea94" stroke="#ba7e1c" strokeWidth="1.4" />
+              <ellipse cx="-6" cy="5" rx="6.5" ry="4.6" transform="rotate(18 -6 5)" fill="#f5b858" stroke="#ba7e1c" strokeWidth="1.2" />
+              <ellipse cx="6" cy="5" rx="6.5" ry="4.6" transform="rotate(-18 6 5)" fill="#f5b858" stroke="#ba7e1c" strokeWidth="1.2" />
+              <ellipse cx="0" cy="0" rx="2.2" ry="7.5" fill="#633c1a" />
+            </g>
           </g>
         </g>
       </g>
@@ -2524,24 +2521,30 @@ export function FlatMeadowBackdrop2D({
         className="transition-opacity duration-700 dark:hidden"
         style={{ opacity: stage >= 6 ? 0.95 : 0 }}
       >
-        <g className="garden-butterfly-alt" style={{ transformOrigin: '660px 410px' }}>
-          <g transform="translate(660 410) scale(0.88)">
-            <ellipse cx="-8" cy="-4" rx="9.5" ry="6.5" transform="rotate(-24 -8 -4)" fill="#b9e2ff" stroke="#4f82b0" strokeWidth="1.4" />
-            <ellipse cx="8" cy="-4" rx="9.5" ry="6.5" transform="rotate(24 8 -4)" fill="#d6efff" stroke="#4f82b0" strokeWidth="1.4" />
-            <ellipse cx="-6" cy="5" rx="6.5" ry="4.6" transform="rotate(18 -6 5)" fill="#c9b8ff" stroke="#5d529c" strokeWidth="1.2" />
-            <ellipse cx="6" cy="5" rx="6.5" ry="4.6" transform="rotate(-18 6 5)" fill="#c9b8ff" stroke="#5d529c" strokeWidth="1.2" />
-            <ellipse cx="0" cy="0" rx="2.2" ry="7.5" fill="#463b5e" />
+        <g
+          key={tappedId === 'butterfly-sky' ? `bf-sky-${tappedNonce}` : 'bf-sky-idle'}
+          className={tappedId === 'butterfly-sky' ? 'garden-hop' : ''}
+          style={{ transformOrigin: '660px 410px' }}
+        >
+          <g className="garden-butterfly-alt" style={{ transformOrigin: '660px 410px' }}>
+            <g transform="translate(660 410) scale(0.88)">
+              <ellipse cx="-8" cy="-4" rx="9.5" ry="6.5" transform="rotate(-24 -8 -4)" fill="#b9e2ff" stroke="#4f82b0" strokeWidth="1.4" />
+              <ellipse cx="8" cy="-4" rx="9.5" ry="6.5" transform="rotate(24 8 -4)" fill="#d6efff" stroke="#4f82b0" strokeWidth="1.4" />
+              <ellipse cx="-6" cy="5" rx="6.5" ry="4.6" transform="rotate(18 -6 5)" fill="#c9b8ff" stroke="#5d529c" strokeWidth="1.2" />
+              <ellipse cx="6" cy="5" rx="6.5" ry="4.6" transform="rotate(-18 6 5)" fill="#c9b8ff" stroke="#5d529c" strokeWidth="1.2" />
+              <ellipse cx="0" cy="0" rx="2.2" ry="7.5" fill="#463b5e" />
+            </g>
           </g>
         </g>
       </g>
 
-      {/* Stage 15: Cheerful Golden Honeybee dancing near the Radiant Giant Sunflower */}
+      {/* Stage 15: Cheerful Golden Honeybee dancing near the Golden Padauk Tree */}
       <g
         className="transition-opacity duration-700 dark:hidden"
         style={{ opacity: stage >= 15 ? 1 : 0 }}
       >
-        <g className="garden-butterfly" style={{ transformOrigin: '528px 472px', animationDelay: '-3.5s' }}>
-          <g transform="translate(528 472)">
+        <g className="garden-butterfly" style={{ transformOrigin: '1192px 452px', animationDelay: '-3.5s' }}>
+          <g transform="translate(1192 452)">
             <ellipse cx="-3" cy="-8" rx="7" ry="4.5" transform="rotate(-18 -3 -8)" fill="#e8f7ff" fillOpacity="0.88" stroke="#8bbcd6" strokeWidth="1.2" />
             <ellipse cx="5" cy="-8" rx="6.5" ry="4.2" transform="rotate(18 5 -8)" fill="#e8f7ff" fillOpacity="0.88" stroke="#8bbcd6" strokeWidth="1.2" />
             <ellipse cx="0" cy="0" rx="10" ry="6.5" fill="#ffd23f" stroke="#593610" strokeWidth="1.6" />
@@ -2552,15 +2555,12 @@ export function FlatMeadowBackdrop2D({
         </g>
       </g>
 
-      {/* Warm Glowing Nighttime Fireflies drifting over the Moonlit Meadow (Dark only) */}
+      {/* Calm Handful of Nighttime Fireflies drifting over the Moonlit Meadow (Dark only) */}
       <g className="hidden dark:block">
         {[
-          { x: 240, y: 540, d: '0s', r: 3.4 },
-          { x: 460, y: 690, d: '-1.5s', r: 3.0 },
-          { x: 740, y: 560, d: '-2.8s', r: 3.6 },
-          { x: 1090, y: 590, d: '-0.9s', r: 3.2 },
-          { x: 1360, y: 660, d: '-3.4s', r: 3.5 },
-          { x: 890, y: 470, d: '-2.1s', r: 2.8 },
+          { x: 340, y: 630, d: '0s', r: 3.1 },
+          { x: 780, y: 550, d: '-2.2s', r: 3.2 },
+          { x: 1290, y: 640, d: '-1.1s', r: 3.0 },
         ].map((ff, idx) => (
           <circle
             key={`night-ff-${idx}`}

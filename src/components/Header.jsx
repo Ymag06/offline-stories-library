@@ -15,6 +15,7 @@ import {
   UserIcon,
 } from './Icons.jsx'
 import { useGardenSummary } from '../lib/useGardenSummary.js'
+import { usePwaInstall } from '../lib/usePwaInstall.js'
 import { getStoryTitle } from '../lib/storyContent.js'
 
 const navItems = [
@@ -49,6 +50,7 @@ export default function Header({
   onSearchInLibrary,
   onChooseStory,
   onOpenAccount,
+  onOpenChangePassword,
   authUser = null,
   syncStatus = 'idle',
   childProfiles = [],
@@ -56,6 +58,7 @@ export default function Header({
   onSyncNow,
   onSwitchChild,
   onAddChild,
+  onDeleteChild,
   onSignOut,
   onNavigate,
 }) {
@@ -96,12 +99,7 @@ export default function Header({
   const isSearchActive = desktopSearchOpen || compactSearchOpen
   const { matches: searchMatches, totalCount: searchTotalCount } = useStorySearch(searchQuery, language, isSearchActive)
 
-  const offlineLabel = {
-    preparing: text.offlinePreparing,
-    ready: text.offlineSaved,
-    partial: text.offlinePartial,
-    unsupported: text.offlineUnsupported,
-  }[offlineStatus] || text.brandSub
+  const { canInstall, isInstalled, isOnline, promptInstall } = usePwaInstall()
 
   const closeSearch = () => {
     setDesktopSearchOpen(false)
@@ -216,16 +214,15 @@ export default function Header({
           }}
           aria-label={`${text.home}: ${text.brand}`}
         >
-          <span
-            className="grid size-[clamp(34px,3.2vw,42px)] shrink-0 place-items-center overflow-hidden rounded-[clamp(10px,1.2vw,14px)] border border-[#e8d9a3] bg-[#fff3c4] shadow-[0_4px_10px_rgba(30,53,94,0.1)] warm:border-[#C6A76E] warm:bg-[#DFCA9E] warm:shadow-[0_3px_8px_rgba(115,98,78,0.14)] dark:border-[#EAB952]/30 dark:bg-[#2B251C]"
+          <img
+            className="block h-[clamp(34px,3.4vw,44px)] w-auto shrink-0 object-contain drop-shadow-[0_1px_2px_rgba(30,53,94,0.12)]"
+            src="/ooyin-logo.png"
+            alt=""
             aria-hidden="true"
-          >
-            <img className="block size-full" src="/storybook.svg" alt="" />
-          </span>
-          <span className="grid min-w-0 leading-[1.12] text-[#1c355e] my:gap-0.5 my:leading-[1.45] warm:text-[#3E3226] dark:text-[#F7EFE2]">
-            <strong className="truncate font-story text-[clamp(14px,1.45vw,18px)] tracking-[-0.025em] my:py-0.5 my:tracking-normal">{text.brand}</strong>
-            <small className="mt-0.5 truncate text-[clamp(10px,0.95vw,12px)] font-semibold text-[#5b7192] my:mt-0 my:py-0.5 warm:text-[#73624E] dark:text-[#B9AEA0]" role="status" aria-live="polite" title={offlineLabel}>{offlineLabel}</small>
-          </span>
+          />
+          <strong className="min-w-0 truncate font-story text-[clamp(18px,1.9vw,23px)] font-bold leading-[1.1] tracking-[-0.02em] text-[#1c355e] my:py-0.5 my:text-[clamp(17px,1.75vw,21px)] my:leading-[1.4] my:tracking-normal warm:text-[#3E3226] dark:text-[#F7EFE2]">
+            {text.brand}
+          </strong>
         </button>
 
         <nav
@@ -387,9 +384,11 @@ export default function Header({
                     childProfiles={childProfiles}
                     activeChildId={activeChildId}
                     onOpenAccount={onOpenAccount}
+                    onOpenChangePassword={onOpenChangePassword}
                     onSyncNow={onSyncNow}
                     onSwitchChild={onSwitchChild}
                     onAddChild={onAddChild}
+                    onDeleteChild={onDeleteChild}
                     onSignOut={onSignOut}
                     onClose={onCloseSyncMenu}
                   />
@@ -472,6 +471,11 @@ export default function Header({
                     onCloseProfile()
                     onNavigate('garden')
                   }}
+                  canInstallPwa={canInstall}
+                  isInstalledPwa={isInstalled}
+                  onInstallPwa={promptInstall}
+                  offlineStatus={offlineStatus}
+                  isOnline={isOnline}
                   onClose={onCloseProfile}
                 />
               </div>
