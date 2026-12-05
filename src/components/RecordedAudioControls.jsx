@@ -101,9 +101,7 @@ export default function RecordedAudioControls({
       setPosition(resumeAt);
       lastSavedPositionRef.current = resumeAt;
       onPlaybackTimeRef.current?.(resumeAt);
-      audio.play().catch(() => {
-        if (active) setStatus("paused");
-      });
+      setStatus("paused");
     };
 
     if (audio.readyState >= 1) prepareAudio();
@@ -167,7 +165,10 @@ export default function RecordedAudioControls({
     onPlaybackTimeRef.current?.(nextPosition);
     savePosition(nextPosition, true);
 
-    if (seekRequest.preservePlayState) {
+    if (seekRequest.pause) {
+      audio.pause();
+      setStatus("paused");
+    } else if (seekRequest.preservePlayState) {
       if (wasPlaying) {
         audio.play().catch(() => setStatus("error"));
       } else {

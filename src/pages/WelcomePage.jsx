@@ -13,6 +13,7 @@ import {
 import { primaryButtonClasses, secondaryButtonClasses } from '../components/buttonClasses.js'
 
 const WELCOME_SEEN_KEY = 'story-library-welcome-seen-v1'
+const WELCOME_STEP_SESSION_KEY = 'story-library-welcome-step-v1'
 
 export function hasSeenWelcome() {
   try {
@@ -25,6 +26,32 @@ export function hasSeenWelcome() {
 export function markWelcomeSeen() {
   try {
     window.localStorage.setItem(WELCOME_SEEN_KEY, '1')
+  } catch {
+    // Ignore storage failures in restricted browsing modes.
+  }
+}
+
+function readSavedWelcomeStep() {
+  try {
+    const raw = window.sessionStorage.getItem(WELCOME_STEP_SESSION_KEY)
+    const parsed = Number.parseInt(raw || '', 10)
+    return Number.isInteger(parsed) && parsed >= 0 ? parsed : 0
+  } catch {
+    return 0
+  }
+}
+
+function saveWelcomeStep(step) {
+  try {
+    window.sessionStorage.setItem(WELCOME_STEP_SESSION_KEY, String(step))
+  } catch {
+    // Slide persistence still works in memory if sessionStorage is unavailable.
+  }
+}
+
+export function clearSavedWelcomeStep() {
+  try {
+    window.sessionStorage.removeItem(WELCOME_STEP_SESSION_KEY)
   } catch {
     // Ignore storage failures in restricted browsing modes.
   }
@@ -112,7 +139,7 @@ export default function WelcomePage({
     () => (Array.isArray(text.welcomeSteps) ? text.welcomeSteps : []),
     [text.welcomeSteps],
   )
-  const [stepIndex, setStepIndex] = useState(0)
+  const [stepIndex, setStepIndex] = useState(readSavedWelcomeStep)
   const touchStartXRef = useRef(null)
 
   const safeIndex = Math.min(stepIndex, Math.max(0, steps.length - 1))
@@ -122,7 +149,12 @@ export default function WelcomePage({
   const visual = (currentStep && STEP_VISUALS[currentStep.id]) || STEP_VISUALS.welcome
   const StepIcon = visual.Icon
 
+  useEffect(() => {
+    saveWelcomeStep(safeIndex)
+  }, [safeIndex])
+
   const completeWelcome = useCallback(() => {
+    clearSavedWelcomeStep()
     markWelcomeSeen()
     onFinish?.()
   }, [onFinish])
