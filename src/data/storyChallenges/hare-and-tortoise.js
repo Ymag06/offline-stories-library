@@ -1,38 +1,6 @@
 export const hareAndTortoiseChallenge = [
   {
     question: {
-      en: 'Why did the hare tease the tortoise?',
-      my: 'ယုန်က လိပ်ကို ဘာကြောင့် ကဲ့ရဲ့ခဲ့တာလဲ?',
-    },
-    options: [
-      { label: 'A', text: { en: 'Because the tortoise was sleeping.', my: 'လိပ်က အိပ်နေလို့' } },
-      { label: 'B', text: { en: 'Because the tortoise was very slow.', my: 'လိပ်က အရမ်းနှေးလို့' } },
-      { label: 'C', text: { en: "Because the tortoise didn't want to join the race.", my: 'လိပ်က ပြိုင်ပွဲမဝင်ချင်လို့' } },
-    ],
-    answer: 'B',
-    hint: {
-      en: 'Think about how the hare compared his own speed with the way the tortoise walked.',
-      my: 'ယုန်က သူပြေးနိုင်တဲ့အရှိန်နဲ့ လိပ်သွားတဲ့ပုံစံကို ဘယ်လိုနှိုင်းယှဉ်ပြီး နောက်ပြောင်ခဲ့လဲ ပြန်စဉ်းစားကြည့်နော်။',
-    },
-  },
-  {
-    question: {
-      en: 'Who fell asleep first during the race?',
-      my: 'ပြိုင်ပွဲမှာ ဘယ်သူက အရင်ဆုံး အိပ်ပျော်သွားတာလဲ?',
-    },
-    options: [
-      { label: 'A', text: { en: 'The tortoise', my: 'လိပ်' } },
-      { label: 'B', text: { en: 'The hare', my: 'ယုန်' } },
-      { label: 'C', text: { en: 'Both of them', my: 'နှစ်ယောက်လုံး' } },
-    ],
-    answer: 'B',
-    hint: {
-      en: 'Remember which runner felt too sure of winning and lay down under a tree to rest.',
-      my: 'ပြိုင်ပွဲမှာ နိုင်မှာသေချာတယ်လို့ ယုံကြည်လွန်းပြီး သစ်ပင်အောက်မှာ ခဏနားလိုက်တဲ့သူကို ပြန်သတိရကြည့်နော်။',
-    },
-  },
-  {
-    question: {
       en: 'What did the tortoise do during the race?',
       my: 'လိပ်က ပြိုင်ပွဲအတွင်း ဘယ်လိုလုပ်ခဲ့တာလဲ?',
     },

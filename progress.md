@@ -1,6 +1,6 @@
 # Project progress
 
-Last updated: 2026-12-05
+Last updated: 2026-12-06
 
 ## Current status
 
@@ -459,6 +459,7 @@ The prototype includes a bilingual reader for the seven supplied stories, presen
 
 ## Recent update
 
+- Reduced the bilingual Hare and Tortoise and Ma Pu Kyewl and the Little Snail quizzes to three comprehension questions each, retaining key story actions, outcomes, and lessons (`src/data/storyChallenges/hare-and-tortoise.js`, `src/data/storyChallenges/ma-pu-choi-and-the-little-snail.js`).
 - Hydrated the six readable supplied poems consistently across `App.jsx` (`BUILT_IN_STORY_MAP`), `HeaderSearch.jsx`, `ProgressPage.jsx` (Continue Reading and Favorites), `HomePage.jsx` (Pick up where you left off), and `LibraryPage.jsx` via shared `suppliedLibraryStories` / `readableSuppliedStories` exports in `src/data/suppliedPoemContent.js`, fixing poem reload redirects and missing shelf/search support; also fixed the missing line break in `twinkle-twinkle-little-star-en.txt`. Left the untracked `ဖိနပ်ညီ` files untouched per user choice until audio is ready.
 - Added English narration and the supplied cover to the existing *Twinkle, Twinkle, Little Star* card in English Poetry Corner. Kept its current English lyrics and connected the supplied nested word-timing file; the reader highlights only exact displayed-word matches in order and skips unmatched transcript words. Removed the earlier generated timing file after it proved unsuitable. The supplied timing URL is included in offline media caching. No Burmese version was added. Review redistribution rights before public release.
 - Added the Burmese-only poem **ဖိနပ်ညီ** to Myanmar Poetry Corner using the current workspace text, supplied cover, Burmese recording, and `mya` timing JSON. Reader mapping preserves each nested Burmese timing entry separately and matches it literally without whitespace-based segmentation. The recording and timing JSON are included in offline media caching.
