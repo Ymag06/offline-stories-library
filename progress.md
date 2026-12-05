@@ -460,6 +460,7 @@ The prototype includes a bilingual reader for the seven supplied stories, presen
 ## Recent update
 
 - Added the six supplied poems to their existing Myanmar Poetry and English Poetry cards as readable, single-language content. Kept the original verse line breaks, used the provided language only, and cleaned obvious pasted spacing artifacts in the Burmese lines. The three Myanmar poems display Burmese titles and text without English translations. Audited the current built-in stories and supplied cards against the category lists; their assigned subcategories match the requested mapping, while titles without supplied text remain coming soon.
+- Removed the **Install app** button from `src/components/ProfileMenu.jsx` while keeping the offline-ready / offline status badge intact (and leaving the Home page install option unchanged), and enlarged the inline header search bar in `src/components/Header.jsx` (wider and taller across breakpoints with larger input text, clear button, and search submit button).
 
 ## Next steps
 

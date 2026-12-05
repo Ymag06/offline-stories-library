@@ -92,11 +92,11 @@ export default function Header({
     ? 'max-[1219px]:flex max-[1219px]:min-w-0 max-[1219px]:flex-1 max-[1219px]:justify-end'
     : 'max-[1039px]:flex max-[1039px]:min-w-0 max-[1039px]:flex-1 max-[1039px]:justify-end'
   const searchWidthClass = isBurmese
-    ? 'h-9 w-[142px] max-w-full gap-1 pl-3 pr-1 focus-within:w-full min-[410px]:w-[168px] min-[560px]:h-10 min-[560px]:w-[220px] min-[560px]:gap-1.5 min-[560px]:pl-3.5 min-[560px]:pr-1.5 min-[560px]:focus-within:w-[min(100%,320px)] min-[1220px]:w-[172px] min-[1220px]:focus-within:w-[204px] min-[1380px]:w-[200px] min-[1380px]:focus-within:w-[232px] min-[1560px]:w-[224px] min-[1560px]:focus-within:w-[256px]'
-    : 'h-9 w-[144px] max-w-full gap-1 pl-3 pr-1 focus-within:w-full min-[410px]:w-[170px] min-[560px]:h-10 min-[560px]:w-[220px] min-[560px]:gap-1.5 min-[560px]:pl-3.5 min-[560px]:pr-1.5 min-[560px]:focus-within:w-[min(100%,320px)] min-[1040px]:w-[172px] min-[1040px]:focus-within:w-[204px] min-[1220px]:w-[200px] min-[1220px]:focus-within:w-[232px] min-[1440px]:w-[224px] min-[1440px]:focus-within:w-[256px]'
+    ? 'h-10 w-[164px] max-w-full gap-1.5 pl-3.5 pr-1.5 focus-within:w-full min-[410px]:w-[196px] min-[560px]:h-11 min-[560px]:w-[268px] min-[560px]:gap-2 min-[560px]:pl-4 min-[560px]:pr-1.5 min-[560px]:focus-within:w-[min(100%,380px)] min-[1220px]:w-[204px] min-[1220px]:focus-within:w-[236px] min-[1380px]:w-[244px] min-[1380px]:focus-within:w-[288px] min-[1560px]:w-[280px] min-[1560px]:focus-within:w-[330px]'
+    : 'h-10 w-[166px] max-w-full gap-1.5 pl-3.5 pr-1.5 focus-within:w-full min-[410px]:w-[198px] min-[560px]:h-11 min-[560px]:w-[268px] min-[560px]:gap-2 min-[560px]:pl-4 min-[560px]:pr-1.5 min-[560px]:focus-within:w-[min(100%,380px)] min-[1040px]:w-[204px] min-[1040px]:focus-within:w-[236px] min-[1220px]:w-[248px] min-[1220px]:focus-within:w-[292px] min-[1440px]:w-[284px] min-[1440px]:focus-within:w-[336px]'
   const { matches: searchMatches, totalCount: searchTotalCount } = useStorySearch(searchQuery, language, searchOpen)
 
-  const { canInstall, isInstalled, isOnline, promptInstall } = usePwaInstall()
+  const { isInstalled, isOnline } = usePwaInstall()
 
   const closeSearch = () => {
     setSearchOpen(false)
@@ -253,7 +253,7 @@ export default function Header({
                 }}
                 onKeyDown={handleSearchKeyDown}
                 placeholder={text.navSearchPlaceholder}
-                className="w-full min-w-0 border-0 bg-transparent text-xs font-semibold text-ink outline-none placeholder:text-[#6f82a0] focus:outline-none focus-visible:outline-none my:leading-[1.6] warm:text-[#3E3226] warm:placeholder:text-[#73624E]/80 dark:text-[#F3ECE1] dark:placeholder:text-[#9E9284] max-compact:text-[11.5px]"
+                className="w-full min-w-0 border-0 bg-transparent text-sm font-semibold text-ink outline-none placeholder:text-[#6f82a0] focus:outline-none focus-visible:outline-none my:leading-[1.6] warm:text-[#3E3226] warm:placeholder:text-[#73624E]/80 dark:text-[#F3ECE1] dark:placeholder:text-[#9E9284] max-compact:text-[13px]"
               />
               {searchQuery && (
                 <button
@@ -263,18 +263,18 @@ export default function Header({
                     searchInputRef.current?.focus()
                   }}
                   aria-label={text.clearSearch}
-                  className="grid size-5 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-[#dfe8f6] text-[#354c73] transition-colors hover:bg-[#cddbf2] warm:bg-[#DFCA9E] warm:text-[#3E3226] warm:hover:bg-[#D1B784] dark:bg-[#332E28] dark:text-[#E7DDD0] dark:hover:bg-[#433C34]"
+                  className="grid size-6 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-[#dfe8f6] text-[#354c73] transition-colors hover:bg-[#cddbf2] warm:bg-[#DFCA9E] warm:text-[#3E3226] warm:hover:bg-[#D1B784] dark:bg-[#332E28] dark:text-[#E7DDD0] dark:hover:bg-[#433C34]"
                 >
-                  <CloseIcon className="size-3" />
+                  <CloseIcon className="size-3.5" />
                 </button>
               )}
               <button
                 type="submit"
                 aria-label={text.openSearch}
                 title={text.openSearch}
-                className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-[#315fce] text-white transition-[transform,background] duration-150 hover:bg-[#264eaf] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus warm:bg-[#4F7A52] warm:text-[#FAF4E8] warm:hover:bg-[#416844] dark:bg-[#EAB952] dark:text-[#1D1710] dark:hover:bg-[#F2C666] max-compact:size-[26px]"
+                className="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-[#315fce] text-white transition-[transform,background] duration-150 hover:bg-[#264eaf] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus warm:bg-[#4F7A52] warm:text-[#FAF4E8] warm:hover:bg-[#416844] dark:bg-[#EAB952] dark:text-[#1D1710] dark:hover:bg-[#F2C666] max-compact:size-7"
               >
-                <SearchIcon className="size-3.5" />
+                <SearchIcon className="size-4 max-compact:size-3.5" />
               </button>
             </form>
 
@@ -352,9 +352,7 @@ export default function Header({
                     onCloseProfile()
                     onNavigate('garden')
                   }}
-                  canInstallPwa={canInstall}
                   isInstalledPwa={isInstalled}
-                  onInstallPwa={promptInstall}
                   offlineStatus={offlineStatus}
                   isOnline={isOnline}
                   onClose={onCloseProfile}
