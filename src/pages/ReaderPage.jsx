@@ -1717,7 +1717,11 @@ export default function ReaderPage({
     }
     if (activeMode === "readAlong" && recordedAudio) {
       setAudioPosition(0);
-      setSeekRequest({ seconds: 0, id: `${Date.now()}-${Math.random()}` });
+      setSeekRequest({
+        seconds: 0,
+        pause: true,
+        id: `${Date.now()}-${Math.random()}`,
+      });
     }
   };
 
@@ -2381,8 +2385,10 @@ export default function ReaderPage({
                       }
                     }
                   }
+                  setSeekRequest(null);
                   setActiveMode("readAlong");
                 } else {
+                  setSeekRequest(null);
                   setActiveMode("read");
                 }
               }}

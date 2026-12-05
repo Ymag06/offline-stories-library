@@ -116,11 +116,20 @@ export async function signInWithEmail(email, password) {
   return data
 }
 
+function getAuthRedirectUrl() {
+  const configured = String(import.meta.env.VITE_SITE_URL || '').trim().replace(/\/+$/, '')
+  if (configured) return configured
+  if (typeof window !== 'undefined' && window.location?.origin) {
+    return window.location.origin
+  }
+  return undefined
+}
+
 export async function signUpWithEmail(email, password) {
   if (!isSupabaseConfigured || !supabase) {
     throw new Error('SUPABASE_NOT_CONFIGURED')
   }
-  const redirectTo = typeof window !== 'undefined' ? window.location.origin : undefined
+  const redirectTo = getAuthRedirectUrl()
   const { data, error } = await supabase.auth.signUp({
     email: String(email || '').trim(),
     password: String(password || ''),
@@ -142,7 +151,7 @@ export async function signInWithGoogle() {
   if (!isSupabaseConfigured || !supabase) {
     throw new Error('SUPABASE_NOT_CONFIGURED')
   }
-  const redirectTo = typeof window !== 'undefined' ? window.location.origin : undefined
+  const redirectTo = getAuthRedirectUrl()
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: redirectTo ? { redirectTo } : undefined,
@@ -161,7 +170,7 @@ export async function requestPasswordReset(email) {
   if (!isSupabaseConfigured || !supabase) {
     throw new Error('SUPABASE_NOT_CONFIGURED')
   }
-  const redirectTo = typeof window !== 'undefined' ? window.location.origin : undefined
+  const redirectTo = getAuthRedirectUrl()
   const { data, error } = await supabase.auth.resetPasswordForEmail(
     String(email || '').trim(),
     redirectTo ? { redirectTo } : undefined,
@@ -185,7 +194,7 @@ export async function resendConfirmationEmail(email) {
   if (!isSupabaseConfigured || !supabase) {
     throw new Error('SUPABASE_NOT_CONFIGURED')
   }
-  const redirectTo = typeof window !== 'undefined' ? window.location.origin : undefined
+  const redirectTo = getAuthRedirectUrl()
   const { data, error } = await supabase.auth.resend({
     type: 'signup',
     email: String(email || '').trim(),

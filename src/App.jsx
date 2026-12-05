@@ -4,7 +4,7 @@ import BackToTopButton from './components/BackToTopButton.jsx'
 import { SparklesIcon } from './components/Icons.jsx'
 import PageFooter from './components/PageFooter.jsx'
 import PageLoader from './components/PageLoader.jsx'
-import WelcomePage, { hasSeenWelcome } from './pages/WelcomePage.jsx'
+import WelcomePage, { clearSavedWelcomeStep, hasSeenWelcome } from './pages/WelcomePage.jsx'
 import HomePage from './pages/HomePage.jsx'
 import LibraryPage from './pages/LibraryPage.jsx'
 import MyStoriesPage from './pages/MyStoriesPage.jsx'
@@ -138,6 +138,9 @@ function parseHashRoute(hashValue) {
   if (first === 'about') {
     return { section: 'about', libraryMainCategory: 'stories', storyId: null, readerMode: 'read' }
   }
+  if (first === 'welcome') {
+    return { section: 'welcome', libraryMainCategory: 'stories', storyId: null, readerMode: 'read' }
+  }
   if (first === 'quiz') {
     if (second) {
       return { section: 'quiz', libraryMainCategory: 'stories', storyId: second, readerMode: 'challenge' }
@@ -181,6 +184,7 @@ function buildHashRoute({ section, libraryMainCategory, storyId, readerMode }) {
   if (section === 'progress') return '#/progress'
   if (section === 'garden') return '#/garden'
   if (section === 'about') return '#/about'
+  if (section === 'welcome') return '#/welcome'
   return '#/'
 }
 
@@ -270,7 +274,19 @@ function saveSessionBrowseState(state) {
 }
 
 export default function App() {
-  const [initialRoute] = useState(() => parseHashRoute(readInitialHash()))
+  const [initialRoute] = useState(() => {
+    const rawHash = readInitialHash()
+    const parsed = parseHashRoute(rawHash)
+    if (
+      !isSupabaseAuthHash(rawHash) &&
+      !hasSeenWelcome() &&
+      parsed.section === 'home' &&
+      !parsed.storyId
+    ) {
+      return { section: 'welcome', libraryMainCategory: 'stories', storyId: null, readerMode: 'read' }
+    }
+    return parsed
+  })
   const [initialBrowseState] = useState(readSavedBrowseState)
   const [language, setLanguage] = useState(readSavedLanguage)
   const [theme, setTheme] = useState(readSavedTheme)
@@ -288,9 +304,6 @@ export default function App() {
   const [accountDialogMode, setAccountDialogMode] = useState(null)
   const [accountPromptMode, setAccountPromptMode] = useState(false)
   const [pendingFirstVisitAuthPrompt, setPendingFirstVisitAuthPrompt] = useState(false)
-  const [showWelcome, setShowWelcome] = useState(
-    () => !hasSeenWelcome() && initialRoute.section === 'home' && !initialRoute.storyId,
-  )
   const [librarySearchQuery, setLibrarySearchQuery] = useState(initialBrowseState.searchQuery)
   const [librarySubcategory, setLibrarySubcategory] = useState(initialBrowseState.subcategory)
   const [librarySortOrder, setLibrarySortOrder] = useState(initialBrowseState.sortOrder)
@@ -299,6 +312,7 @@ export default function App() {
   const [progressTab, setProgressTab] = useState(initialBrowseState.progressTab)
   const [searchFocusNonce, setSearchFocusNonce] = useState(0)
   const [section, setSection] = useState(initialRoute.section)
+  const showWelcome = section === 'welcome'
   const [libraryMainCategory, setLibraryMainCategory] = useState(
     initialRoute.section === 'library' ? initialRoute.libraryMainCategory : initialBrowseState.mainCategory,
   )
@@ -446,7 +460,7 @@ export default function App() {
       if (event === 'PASSWORD_RECOVERY') {
         saveAccountPromptDismissed(true)
         setPendingFirstVisitAuthPrompt(false)
-        setShowWelcome(false)
+        setSection((current) => (current === 'welcome' ? 'home' : current))
         setAccountPromptMode(false)
         setAccountDialogMode('resetPassword')
         setAccountDialogOpen(true)
@@ -1105,16 +1119,18 @@ export default function App() {
   }
 
   const handleFinishWelcome = useCallback(() => {
-    setShowWelcome(false)
+    setSection('home')
     window.scrollTo({ top: 0, behavior: 'auto' })
   }, [])
 
   const openWelcomeForTesting = useCallback(() => {
+    clearSavedWelcomeStep()
     closeProfileMenu()
     setPendingStory(null)
-    setShowWelcome(true)
+    setSection('welcome')
+    commitBrowserHash('#/welcome')
     window.scrollTo({ top: 0, behavior: 'auto' })
-  }, [closeProfileMenu])
+  }, [closeProfileMenu, commitBrowserHash])
 
   const contentSection = section
   const isResolvingStory = Boolean(activeStoryId && !selectedStory)
