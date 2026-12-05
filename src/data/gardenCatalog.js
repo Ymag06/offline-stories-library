@@ -697,7 +697,7 @@ export const GARDEN_WORLD_PROPS = [
   },
   {
     id: 'sign-bird',
-    minStage: 0,
+    minStage: 5,
     reaction: 'music',
     bounds: { x: 452, y: 122, w: 72, h: 66 },
     label: {
@@ -859,7 +859,7 @@ export const TREE_SQUIRREL_PROP = {
 
 export const FLYING_BIRD_PROP = {
   id: 'flying-bird',
-  minStage: 0,
+  minStage: 5,
   reaction: 'music',
   label: {
     en: 'Tap the flying blue songbird',

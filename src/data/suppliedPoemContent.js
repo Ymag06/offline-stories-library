@@ -4,6 +4,8 @@ import maryHadALittleLamb from './storySources/mary-had-a-little-lamb/mary-had-a
 import littleUmbrellaAndMaNi from './storySources/little-umbrella-and-ma-ni/little-umbrella-and-ma-ni-my.txt?raw'
 import phoeLaMin from './storySources/phoe-la-min/phoe-la-min-my.txt?raw'
 import wasoAndWagaung from './storySources/waso-and-wagaung/waso-and-wagaung-my.txt?raw'
+import phatnut from './storySources/phatnut/phatnut-my.txt?raw'
+import { suppliedStoryCards, toSuppliedStoryCard } from './suppliedStoryCards.js'
 
 const poem = (text, contentLanguage) => ({
   contentLanguage,
@@ -18,4 +20,14 @@ export const suppliedPoemContentByTitle = {
   'The Little Umbrella and Ma Ni': poem(littleUmbrellaAndMaNi, 'my'),
   'Phoe La Min': poem(phoeLaMin, 'my'),
   'Waso and Wagaung': poem(wasoAndWagaung, 'my'),
+  'ဖိနပ်ညီ': poem(phatnut, 'my'),
 }
+
+export const suppliedLibraryStories = suppliedStoryCards.map((item, index) =>
+  toSuppliedStoryCard(
+    { ...item, ...suppliedPoemContentByTitle[item.titleEn] },
+    index,
+  ),
+)
+
+export const readableSuppliedStories = suppliedLibraryStories.filter((story) => story.canRead !== false)

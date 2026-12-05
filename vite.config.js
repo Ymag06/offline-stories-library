@@ -76,12 +76,14 @@ function offlineAppShell() {
         ...(story.pageImages || []),
         ...Object.values(story.pageImagesByLanguage || {}).flat(),
       ]).filter((asset) => typeof asset === 'string' && asset.startsWith('/'))
-      const storyTimingAssets = stories.flatMap((story) => [
-        ...Object.values(story.timingFiles || {}),
-      ]).filter((asset) => typeof asset === 'string' && asset.startsWith('/'))
-      const storyAudioAssets = stories.flatMap((story) => [
-        ...Object.values(story.audioFiles || {}),
-      ]).filter((asset) => typeof asset === 'string' && asset.startsWith('/'))
+      const storyTimingAssets = [
+        ...stories.flatMap((story) => Object.values(story.timingFiles || {})),
+        ...suppliedStoryCards.flatMap((story) => Object.values(story.timingFiles || {})),
+      ].filter((asset) => typeof asset === 'string' && asset.startsWith('/'))
+      const storyAudioAssets = [
+        ...stories.flatMap((story) => Object.values(story.audioFiles || {})),
+        ...suppliedStoryCards.flatMap((story) => Object.values(story.audioFiles || {})),
+      ].filter((asset) => typeof asset === 'string' && asset.startsWith('/'))
       const mascotAssets = [
         '/mascot/fox-reading.svg',
         '/mascot/fox-writing.svg',

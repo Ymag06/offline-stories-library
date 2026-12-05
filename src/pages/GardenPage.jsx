@@ -15,9 +15,11 @@ import {
 import PageLoader from '../components/PageLoader.jsx'
 import {
   COMPANION_GENERAL_MESSAGES,
+  FLYING_BIRD_PROP,
   GARDEN_REWARD_PROGRESSION,
   getGardenRewardById,
   getLocalizedGardenText,
+  getVisibleGardenSceneEntries,
   pickRewardTapMessage,
   pickWorldPropMessage,
 } from '../data/gardenCatalog.js'
@@ -235,6 +237,18 @@ export default function GardenPage({
     if (!selectedRewardId) return null
     return unlockedEntries.find((entry) => entry.rewardId === selectedRewardId) || null
   }, [selectedRewardId, unlockedEntries])
+
+  const displayedStageNumber = useMemo(() => {
+    const visible = getVisibleGardenSceneEntries(unlockedEntries, selectedRewardId)
+    let maxStage = 0
+    for (const entry of visible) {
+      const num = (entry?.reward || entry)?.learningNumber || 0
+      if (num > maxStage) maxStage = num
+    }
+    return maxStage
+  }, [unlockedEntries, selectedRewardId])
+
+  const hasBirdsUnlocked = displayedStageNumber >= FLYING_BIRD_PROP.minStage
 
   const handleSelectPreviewStage = (nextCount) => {
     setPreviewCount(nextCount)
@@ -569,14 +583,16 @@ export default function GardenPage({
               <span className="text-[clamp(12px,2vw,14px)] leading-none" aria-hidden="true">💧</span>
               <span>{text.gardenPlayWater}</span>
             </button>
-            <button
-              type="button"
-              onClick={() => handleGardenPlayAction('song')}
-              className="inline-flex min-h-[clamp(28px,5vw,32px)] cursor-pointer items-center justify-center gap-[clamp(4px,0.9vw,6px)] rounded-full border border-[#f2c48a] bg-[#fff3e2] px-[clamp(9px,1.8vw,13px)] py-[clamp(4px,0.7vw,5px)] text-[clamp(10.5px,1.6vw,12px)] leading-tight font-extrabold text-[#8f4a14] shadow-[0_2px_0_#ebbd82] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#ffe8c7] active:translate-y-0.5 active:shadow-none warm:border-[#C9A86B] warm:bg-[#F7E8C6] warm:text-[#5B3E16] warm:shadow-[0_2px_0_#B89656] dark:border-[#694E2A] dark:bg-[#332719] dark:text-[#FFD48A] dark:shadow-[0_2px_0_#21180E] dark:hover:bg-[#3F301F]"
-            >
-              <span className="text-[clamp(12px,2vw,14px)] leading-none" aria-hidden="true">🎵</span>
-              <span>{text.gardenPlaySong}</span>
-            </button>
+            {hasBirdsUnlocked && (
+              <button
+                type="button"
+                onClick={() => handleGardenPlayAction('song')}
+                className="inline-flex min-h-[clamp(28px,5vw,32px)] cursor-pointer items-center justify-center gap-[clamp(4px,0.9vw,6px)] rounded-full border border-[#f2c48a] bg-[#fff3e2] px-[clamp(9px,1.8vw,13px)] py-[clamp(4px,0.7vw,5px)] text-[clamp(10.5px,1.6vw,12px)] leading-tight font-extrabold text-[#8f4a14] shadow-[0_2px_0_#ebbd82] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#ffe8c7] active:translate-y-0.5 active:shadow-none warm:border-[#C9A86B] warm:bg-[#F7E8C6] warm:text-[#5B3E16] warm:shadow-[0_2px_0_#B89656] dark:border-[#694E2A] dark:bg-[#332719] dark:text-[#FFD48A] dark:shadow-[0_2px_0_#21180E] dark:hover:bg-[#3F301F]"
+              >
+                <span className="text-[clamp(12px,2vw,14px)] leading-none" aria-hidden="true">🎵</span>
+                <span>{text.gardenPlaySong}</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => handleGardenPlayAction('sparkle')}

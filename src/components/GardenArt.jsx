@@ -2032,32 +2032,34 @@ export function FlatMeadowBackdrop2D({
           ))}
         </g>
 
-        {/* Cozy Resting Little Robin perched on the top-right Cedar Post of the Oo Yin Sign */}
-        <g
-          key={tappedId === 'sign-bird' || tappedId === 'birds-sing' ? `sign-bird-${tappedNonce}` : 'sign-bird-still'}
-          className={tappedId === 'sign-bird' || tappedId === 'birds-sing' ? 'garden-hop' : ''}
-          style={{ transformOrigin: '484px 176px' }}
-        >
-          <g className="garden-sway" style={{ transformOrigin: '484px 176px', animationDelay: '-1.2s' }}>
-            {/* Tiny perched feet gripping the wooden post top */}
-            <path d="M478 171 V178 M475 178 H482 M489 171 V178 M486 178 H493" stroke="#6b411b" strokeWidth="2.2" strokeLinecap="round" fill="none" />
-            {/* Tail feathers */}
-            <path d="M500 164 L518 156 L512 170 Z" fill="#a85636" stroke="#5e2e1b" strokeWidth="1.5" strokeLinejoin="round" />
-            {/* Plump Warm Robin Body */}
-            <ellipse cx="485" cy="161" rx="18" ry="13.5" fill="#c96b43" stroke="#5e2e1b" strokeWidth="1.8" />
-            {/* Soft Cream Belly */}
-            <ellipse cx="481" cy="166" rx="11" ry="7.5" fill="#fff2db" />
-            {/* Folded Wing */}
-            <ellipse cx="491" cy="161" rx="10" ry="6" transform="rotate(14 491 161)" fill="#9e4d2e" />
-            {/* Round Head */}
-            <circle cx="473" cy="149" r="10.5" fill="#c96b43" stroke="#5e2e1b" strokeWidth="1.7" />
-            {/* Golden Beak facing left-center toward the garden */}
-            <path d="M463 148 L453 151 L463 154 Z" fill="#f7b733" stroke="#a66f14" strokeWidth="1.2" strokeLinejoin="round" />
-            {/* Bright Eye */}
-            <circle cx="470" cy="147" r="2.2" fill="#172b4d" />
-            <circle cx="469.2" cy="146.2" r="0.8" fill="#ffffff" />
+        {/* Stage 5+: Cozy Resting Little Robin perched on the top-right Cedar Post of the Oo Yin Sign */}
+        {stage >= 5 && (
+          <g
+            key={tappedId === 'sign-bird' || tappedId === 'birds-sing' ? `sign-bird-${tappedNonce}` : 'sign-bird-still'}
+            className={tappedId === 'sign-bird' || tappedId === 'birds-sing' ? 'garden-hop' : ''}
+            style={{ transformOrigin: '484px 176px' }}
+          >
+            <g className="garden-sway" style={{ transformOrigin: '484px 176px', animationDelay: '-1.2s' }}>
+              {/* Tiny perched feet gripping the wooden post top */}
+              <path d="M478 171 V178 M475 178 H482 M489 171 V178 M486 178 H493" stroke="#6b411b" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+              {/* Tail feathers */}
+              <path d="M500 164 L518 156 L512 170 Z" fill="#a85636" stroke="#5e2e1b" strokeWidth="1.5" strokeLinejoin="round" />
+              {/* Plump Warm Robin Body */}
+              <ellipse cx="485" cy="161" rx="18" ry="13.5" fill="#c96b43" stroke="#5e2e1b" strokeWidth="1.8" />
+              {/* Soft Cream Belly */}
+              <ellipse cx="481" cy="166" rx="11" ry="7.5" fill="#fff2db" />
+              {/* Folded Wing */}
+              <ellipse cx="491" cy="161" rx="10" ry="6" transform="rotate(14 491 161)" fill="#9e4d2e" />
+              {/* Round Head */}
+              <circle cx="473" cy="149" r="10.5" fill="#c96b43" stroke="#5e2e1b" strokeWidth="1.7" />
+              {/* Golden Beak facing left-center toward the garden */}
+              <path d="M463 148 L453 151 L463 154 Z" fill="#f7b733" stroke="#a66f14" strokeWidth="1.2" strokeLinejoin="round" />
+              {/* Bright Eye */}
+              <circle cx="470" cy="147" r="2.2" fill="#172b4d" />
+              <circle cx="469.2" cy="146.2" r="0.8" fill="#ffffff" />
+            </g>
           </g>
-        </g>
+        )}
       </g>
 
       {/* Stage 8: Upgraded Painterly Berry Bushes & Divided Varied Garden Flowers (clear of Padauk tree & grass) */}

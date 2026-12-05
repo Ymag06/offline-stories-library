@@ -15,8 +15,7 @@ import {
   StarIcon,
 } from '../components/Icons.jsx'
 import { categories, mainCategories, stories } from '../data/stories.js'
-import { suppliedStoryCards, toSuppliedStoryCard } from '../data/suppliedStoryCards.js'
-import { suppliedPoemContentByTitle } from '../data/suppliedPoemContent.js'
+import { suppliedLibraryStories } from '../data/suppliedPoemContent.js'
 import { getStoryTitle } from '../lib/storyContent.js'
 
 const MAIN_CATEGORY_VISUALS = {
@@ -138,15 +137,7 @@ export default function LibraryPage({
     }
   }, [sortMenuOpen])
   const libraryStories = useMemo(
-    () => [
-      ...stories,
-      ...suppliedStoryCards.map((item, index) =>
-        toSuppliedStoryCard(
-          { ...item, ...suppliedPoemContentByTitle[item.titleEn] },
-          index,
-        ),
-      ),
-    ],
+    () => [...stories, ...suppliedLibraryStories],
     [],
   )
   const subcategories = categories.filter((category) => category.mainCategoryId === activeMainCategory)
@@ -160,7 +151,8 @@ export default function LibraryPage({
     const normalizedQuery = query.trim().toLocaleLowerCase(language === 'my' ? 'my' : 'en')
     const filtered = libraryStories.filter((story) => {
       if (readableOnly && story.canRead === false) return false
-      if (audioOnly && (story.audioEnabled === false || !story.audioFiles?.[language])) return false
+      const audioLanguage = story.contentLanguage || language
+      if (audioOnly && (story.audioEnabled === false || !story.audioFiles?.[audioLanguage])) return false
       const category = categories.find((item) => item.id === story.category)
       const searchText = `${story.title[language]} ${story.description[language]}`
         .toLocaleLowerCase(language === 'my' ? 'my' : 'en')

@@ -27,8 +27,14 @@ export const suppliedStoryCards = [
   {
     "id": "%E1%80%80%E1%80%BC%E1%80%9A%E1%80%BA%E1%80%9C%E1%80%B1%E1%80%B8%E1%80%99%E1%80%BB%E1%80%AC%E1%80%B8%E1%80%94%E1%80%BE%E1%80%84%E1%80%B7%E1%80%BA%20%E1%80%A1%E1%80%AC%E1%80%80%E1%80%AC%E1%80%9E%20(Twinkle%2C%20Twinkle%2C%20Little%20Star%20)",
     "category": "english-poetry",
-    "image": "/stories/%E1%80%80%E1%80%BC%E1%80%9A%E1%80%BA%E1%80%9C%E1%80%B1%E1%80%B8%E1%80%99%E1%80%BB%E1%80%AC%E1%80%B8%E1%80%94%E1%80%BE%E1%80%84%E1%80%B7%E1%80%BA%20%E1%80%A1%E1%80%AC%E1%80%80%E1%80%AC%E1%80%9E%20(Twinkle,%20Twinkle,%20Little%20Star%20)/%E1%80%80%E1%80%BC%E1%80%9A%E1%80%BA%E1%80%9C%E1%80%B1%E1%80%B8%E1%80%99%E1%80%BB%E1%80%AC%E1%80%B8%E1%80%94%E1%80%BE%E1%80%84%E1%80%B7%E1%80%BA%20%E1%80%A1%E1%80%AC%E1%80%80%E1%80%AC%E1%80%9E%20(Twinkle,%20Twinkle,%20Little%20Star%20).jpg",
+    "image": "/stories/twinkle-twinkle-little-star/cover.jpg",
     "titleEn": "Twinkle, Twinkle, Little Star",
+    "audioFiles": {
+      "en": "/stories/twinkle-twinkle-little-star/audio-en.mp3"
+    },
+    "timingFiles": {
+      "en": "/stories/twinkle-twinkle-little-star/twinkle-twinkle-little-star-timing-source-en.json"
+    },
   },
   {
     "id": "%E1%80%80%E1%80%BC%E1%80%B1%E1%80%AC%E1%80%84%E1%80%BA%E1%80%80%E1%80%BC%E1%80%AE%E1%80%B8%E1%80%99%E1%80%BC%E1%80%AE%E1%80%B8%E1%80%90%E1%80%B6%E1%80%90%E1%80%AD%E1%80%AF",
@@ -317,6 +323,20 @@ export const suppliedStoryCards = [
     "category": "history-journeys",
     "image": "/stories/%E1%80%A1%E1%80%AE%E1%80%82%E1%80%BB%E1%80%85%E1%80%BA%E1%80%95%E1%80%AD%E1%80%9B%E1%80%99%E1%80%85%E1%80%BA%E1%80%80%E1%80%BC%E1%80%AE%E1%80%B8%E1%80%90%E1%80%BD%E1%80%B1%E1%80%9B%E1%80%B2%E1%80%B7%20%E1%80%90%E1%80%8A%E1%80%BA%E1%80%86%E1%80%B1%E1%80%AC%E1%80%80%E1%80%BA%E1%80%95%E1%80%AF%E1%80%B6%20%E1%80%9C%E1%80%BB%E1%80%BE%E1%80%AD%E1%80%AF%E1%80%B7%E1%80%9D%E1%80%BE%E1%80%80%E1%80%BA%E1%80%81%E1%80%BB%E1%80%80%E1%80%BA/%E1%80%A1%E1%80%AE%E1%80%82%E1%80%BB%E1%80%85%E1%80%BA%E1%80%95%E1%80%AD%E1%80%9B%E1%80%99%E1%80%85%E1%80%BA%E1%80%80%E1%80%BC%E1%80%AE%E1%80%B8%E1%80%90%E1%80%BD%E1%80%B1%E1%80%9B%E1%80%B2%E1%80%B7%20%E1%80%90%E1%80%8A%E1%80%BA%E1%80%86%E1%80%B1%E1%80%AC%E1%80%80%E1%80%BA%E1%80%95%E1%80%AF%E1%80%B6%20%E1%80%9C%E1%80%BB%E1%80%BE%E1%80%AD%E1%80%AF%E1%80%B7%E1%80%9D%E1%80%BE%E1%80%80%E1%80%BA%E1%80%81%E1%80%BB%E1%80%80%E1%80%BA.jpg",
     "titleEn": "The Mystery of How the Egyptian Pyramids Were Built"
+  },
+  {
+    "id": "phatnut",
+    "category": "myanmar-poetry",
+    "image": "/stories/phatnut/cover.jpg",
+    "titleEn": "ဖိနပ်ညီ",
+    "titleMy": "ဖိနပ်ညီ",
+    "contentLanguage": "my",
+    "audioFiles": {
+      "my": "/stories/phatnut/audio-my.mp3"
+    },
+    "timingFiles": {
+      "my": "/stories/phatnut/timing-my.json"
+    }
   }
 ]
 
@@ -363,7 +383,8 @@ export function toSuppliedStoryCard(item, index = 0) {
     description: { en: '', my: '' },
     category: item.category,
     coverImage: item.image,
-    audioFiles: {},
+    audioFiles: item.audioFiles || {},
+    timingFiles: item.timingFiles || {},
     canRead: Array.isArray(item.pages) && item.pages.some((page) => typeof page === 'string' && page.trim()),
     contentLanguage: item.contentLanguage,
     preserveLineBreaks: item.preserveLineBreaks,

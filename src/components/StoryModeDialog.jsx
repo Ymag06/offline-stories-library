@@ -10,7 +10,9 @@ import {
 
 export default function StoryModeDialog({ story, language, text, onChoose, onCancel }) {
   const readButtonRef = useRef(null)
-  const voiceLanguage = story.userCreated ? (story.language || language) : language
+  const voiceLanguage = story.userCreated
+    ? story.language || language
+    : story.contentLanguage || language
   const recordedAvailable = story.audioEnabled !== false && Boolean(story.audioFiles?.[voiceLanguage])
   const storyTitle = getStoryTitle(story, language)
   const pipMessage = recordedAvailable ? text.companionStoryStartAudio : text.companionStoryStartRead

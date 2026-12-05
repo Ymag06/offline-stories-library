@@ -2,7 +2,8 @@ import { ClockBookIcon, HeadphonesIcon } from './Icons.jsx'
 
 export default function AudioAvailabilityBadge({ story, language, text }) {
   if (story.userCreated) return null
-  const available = story.audioEnabled !== false && Boolean(story.audioFiles?.[language])
+  const audioLanguage = story.contentLanguage || language
+  const available = story.audioEnabled !== false && Boolean(story.audioFiles?.[audioLanguage])
   const label = available ? text.audioAvailable : text.audioUnavailable
   const stateClasses = available
     ? 'border-[rgba(69,140,91,0.24)] bg-[#eaf6ec] text-[#356c43] dark:border-[rgba(131,196,154,0.32)] dark:bg-[#253c2c] dark:text-[#c5ebce]'

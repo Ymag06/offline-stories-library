@@ -1,0 +1,1026 @@
+{
+  "language_code": "mya",
+  "segments": [
+    {
+      "text": "[Musical intro] ",
+      "start_time": 0.06,
+      "end_time": 12.88,
+      "speaker": {
+        "id": "speaker_0",
+        "name": "Speaker 0"
+      },
+      "words": [
+        {
+          "text": "[Musical intro]",
+          "start_time": 0.06,
+          "end_time": 12.84
+        },
+        {
+          "text": " ",
+          "start_time": 12.84,
+          "end_time": 12.88
+        }
+      ]
+    },
+    {
+      "text": "ဖိနပ်လေးကို ညီညီကွယ်၊ ညီညီကွယ်၊ ညီညီကွယ်။ ဖိနပ်လေးကို ညီညီကွယ်၊ စီကာထားရမယ်။ ",
+      "start_time": 12.9,
+      "end_time": 21.06,
+      "speaker": {
+        "id": "speaker_1",
+        "name": "Speaker 1"
+      },
+      "words": [
+        {
+          "text": "ဖိ",
+          "start_time": 12.9,
+          "end_time": 13.04
+        },
+        {
+          "text": "န",
+          "start_time": 13.04,
+          "end_time": 13.14
+        },
+        {
+          "text": "ပ်",
+          "start_time": 13.16,
+          "end_time": 13.32
+        },
+        {
+          "text": "လေး",
+          "start_time": 13.32,
+          "end_time": 13.4
+        },
+        {
+          "text": "ကို",
+          "start_time": 13.62,
+          "end_time": 13.84
+        },
+        {
+          "text": " ",
+          "start_time": 13.84,
+          "end_time": 13.92
+        },
+        {
+          "text": "ညီ",
+          "start_time": 13.92,
+          "end_time": 14.14
+        },
+        {
+          "text": "ညီ",
+          "start_time": 14.14,
+          "end_time": 14.48
+        },
+        {
+          "text": "ကွယ်",
+          "start_time": 14.48,
+          "end_time": 14.56
+        },
+        {
+          "text": "၊",
+          "start_time": 14.56,
+          "end_time": 14.86
+        },
+        {
+          "text": " ",
+          "start_time": 14.86,
+          "end_time": 14.98
+        },
+        {
+          "text": "ညီ",
+          "start_time": 15.0,
+          "end_time": 15.22
+        },
+        {
+          "text": "ညီ",
+          "start_time": 15.24,
+          "end_time": 15.34
+        },
+        {
+          "text": "ကွယ်",
+          "start_time": 15.54,
+          "end_time": 15.62
+        },
+        {
+          "text": "၊",
+          "start_time": 15.8,
+          "end_time": 15.82
+        },
+        {
+          "text": " ",
+          "start_time": 15.82,
+          "end_time": 16.079
+        },
+        {
+          "text": "ညီ",
+          "start_time": 16.079,
+          "end_time": 16.28
+        },
+        {
+          "text": "ညီ",
+          "start_time": 16.34,
+          "end_time": 16.42
+        },
+        {
+          "text": "ကွယ်",
+          "start_time": 16.62,
+          "end_time": 16.76
+        },
+        {
+          "text": "။",
+          "start_time": 16.76,
+          "end_time": 16.92
+        },
+        {
+          "text": " ",
+          "start_time": 16.92,
+          "end_time": 17.16
+        },
+        {
+          "text": "ဖိ",
+          "start_time": 17.18,
+          "end_time": 17.34
+        },
+        {
+          "text": "န",
+          "start_time": 17.34,
+          "end_time": 17.44
+        },
+        {
+          "text": "ပ်",
+          "start_time": 17.46,
+          "end_time": 17.62
+        },
+        {
+          "text": "လေး",
+          "start_time": 17.64,
+          "end_time": 17.92
+        },
+        {
+          "text": "ကို",
+          "start_time": 17.92,
+          "end_time": 18.16
+        },
+        {
+          "text": " ",
+          "start_time": 18.16,
+          "end_time": 18.2
+        },
+        {
+          "text": "ညီ",
+          "start_time": 18.2,
+          "end_time": 18.4
+        },
+        {
+          "text": "ညီ",
+          "start_time": 18.46,
+          "end_time": 18.54
+        },
+        {
+          "text": "ကွယ်",
+          "start_time": 18.54,
+          "end_time": 18.84
+        },
+        {
+          "text": "၊",
+          "start_time": 19.0,
+          "end_time": 19.02
+        },
+        {
+          "text": " ",
+          "start_time": 19.02,
+          "end_time": 19.26
+        },
+        {
+          "text": "စီ",
+          "start_time": 19.26,
+          "end_time": 19.48
+        },
+        {
+          "text": "ကာ",
+          "start_time": 19.54,
+          "end_time": 19.58
+        },
+        {
+          "text": "ထား",
+          "start_time": 19.58,
+          "end_time": 19.84
+        },
+        {
+          "text": "ရ",
+          "start_time": 20.36,
+          "end_time": 20.42
+        },
+        {
+          "text": "မ",
+          "start_time": 20.6,
+          "end_time": 20.64
+        },
+        {
+          "text": "ယ်",
+          "start_time": 20.64,
+          "end_time": 20.74
+        },
+        {
+          "text": "။",
+          "start_time": 20.74,
+          "end_time": 21.04
+        },
+        {
+          "text": " ",
+          "start_time": 21.04,
+          "end_time": 21.06
+        }
+      ]
+    },
+    {
+      "text": "စာအုပ်လေးကို ညီညီကွယ်၊ ညီညီကွယ်၊ ညီညီကွယ်။ စာအုပ်လေးကို ညီညီကွယ်၊ စီကာထားရမယ်။ ",
+      "start_time": 25.7,
+      "end_time": 33.94,
+      "speaker": {
+        "id": "speaker_1",
+        "name": "Speaker 1"
+      },
+      "words": [
+        {
+          "text": "စာ",
+          "start_time": 25.7,
+          "end_time": 25.94
+        },
+        {
+          "text": "အု",
+          "start_time": 25.94,
+          "end_time": 26.06
+        },
+        {
+          "text": "ပ်",
+          "start_time": 26.08,
+          "end_time": 26.24
+        },
+        {
+          "text": "လေး",
+          "start_time": 26.24,
+          "end_time": 26.5
+        },
+        {
+          "text": "ကို",
+          "start_time": 26.5,
+          "end_time": 26.74
+        },
+        {
+          "text": " ",
+          "start_time": 26.74,
+          "end_time": 26.78
+        },
+        {
+          "text": "ညီ",
+          "start_time": 26.78,
+          "end_time": 27.02
+        },
+        {
+          "text": "ညီ",
+          "start_time": 27.02,
+          "end_time": 27.14
+        },
+        {
+          "text": "ကွယ်",
+          "start_time": 27.38,
+          "end_time": 27.44
+        },
+        {
+          "text": "၊",
+          "start_time": 27.44,
+          "end_time": 27.74
+        },
+        {
+          "text": " ",
+          "start_time": 27.74,
+          "end_time": 27.84
+        },
+        {
+          "text": "ညီ",
+          "start_time": 27.86,
+          "end_time": 28.12
+        },
+        {
+          "text": "ညီ",
+          "start_time": 28.14,
+          "end_time": 28.2
+        },
+        {
+          "text": "ကွယ်",
+          "start_time": 28.46,
+          "end_time": 28.52
+        },
+        {
+          "text": "၊",
+          "start_time": 28.52,
+          "end_time": 28.72
+        },
+        {
+          "text": " ",
+          "start_time": 28.72,
+          "end_time": 28.94
+        },
+        {
+          "text": "ညီ",
+          "start_time": 28.94,
+          "end_time": 29.18
+        },
+        {
+          "text": "ညီ",
+          "start_time": 29.22,
+          "end_time": 29.3
+        },
+        {
+          "text": "ကွယ်",
+          "start_time": 29.3,
+          "end_time": 29.62
+        },
+        {
+          "text": "။",
+          "start_time": 29.72,
+          "end_time": 29.74
+        },
+        {
+          "text": " ",
+          "start_time": 29.74,
+          "end_time": 30.0
+        },
+        {
+          "text": "စာ",
+          "start_time": 30.0,
+          "end_time": 30.24
+        },
+        {
+          "text": "အု",
+          "start_time": 30.24,
+          "end_time": 30.36
+        },
+        {
+          "text": "ပ်",
+          "start_time": 30.36,
+          "end_time": 30.54
+        },
+        {
+          "text": "လေး",
+          "start_time": 30.54,
+          "end_time": 30.8
+        },
+        {
+          "text": "ကို",
+          "start_time": 30.8,
+          "end_time": 31.02
+        },
+        {
+          "text": " ",
+          "start_time": 31.02,
+          "end_time": 31.06
+        },
+        {
+          "text": "ညီ",
+          "start_time": 31.08,
+          "end_time": 31.32
+        },
+        {
+          "text": "ညီ",
+          "start_time": 31.36,
+          "end_time": 31.42
+        },
+        {
+          "text": "ကွယ်",
+          "start_time": 31.66,
+          "end_time": 31.74
+        },
+        {
+          "text": "၊",
+          "start_time": 31.74,
+          "end_time": 31.92
+        },
+        {
+          "text": " ",
+          "start_time": 31.92,
+          "end_time": 32.14
+        },
+        {
+          "text": "စီ",
+          "start_time": 32.159,
+          "end_time": 32.46
+        },
+        {
+          "text": "ကာ",
+          "start_time": 32.46,
+          "end_time": 32.479
+        },
+        {
+          "text": "ထား",
+          "start_time": 32.479,
+          "end_time": 32.759
+        },
+        {
+          "text": "ရ",
+          "start_time": 33.2,
+          "end_time": 33.26
+        },
+        {
+          "text": "မ",
+          "start_time": 33.5,
+          "end_time": 33.54
+        },
+        {
+          "text": "ယ်",
+          "start_time": 33.54,
+          "end_time": 33.62
+        },
+        {
+          "text": "။",
+          "start_time": 33.88,
+          "end_time": 33.94
+        },
+        {
+          "text": " ",
+          "start_time": 33.94,
+          "end_time": 33.94
+        }
+      ]
+    },
+    {
+      "text": "အမှိုက်လေးကို တူတူကွယ်၊ တူတူကွယ်၊ တူတူကွယ်။ အမှိုက်လေးကို တူတူကွယ်၊ ပြိုင်တူကောက်ကြမယ်။ ",
+      "start_time": 38.62,
+      "end_time": 46.74,
+      "speaker": {
+        "id": "speaker_1",
+        "name": "Speaker 1"
+      },
+      "words": [
+        {
+          "text": "အ",
+          "start_time": 38.62,
+          "end_time": 38.7
+        },
+        {
+          "text": "မှို",
+          "start_time": 38.7,
+          "end_time": 39.1
+        },
+        {
+          "text": "က်",
+          "start_time": 39.12,
+          "end_time": 39.14
+        },
+        {
+          "text": "လေး",
+          "start_time": 39.14,
+          "end_time": 39.38
+        },
+        {
+          "text": "ကို",
+          "start_time": 39.38,
+          "end_time": 39.58
+        },
+        {
+          "text": " ",
+          "start_time": 39.58,
+          "end_time": 39.64
+        },
+        {
+          "text": "တူ",
+          "start_time": 39.66,
+          "end_time": 39.84
+        },
+        {
+          "text": "တူ",
+          "start_time": 39.84,
+          "end_time": 39.94
+        },
+        {
+          "text": "ကွယ်",
+          "start_time": 40.14,
+          "end_time": 40.22
+        },
+        {
+          "text": "၊",
+          "start_time": 40.78,
+          "end_time": 40.78
+        },
+        {
+          "text": " ",
+          "start_time": 40.78,
+          "end_time": 40.78
+        },
+        {
+          "text": "တူ",
+          "start_time": 40.78,
+          "end_time": 40.9
+        },
+        {
+          "text": "တူ",
+          "start_time": 40.9,
+          "end_time": 41.18
+        },
+        {
+          "text": "ကွယ်",
+          "start_time": 41.2,
+          "end_time": 41.32
+        },
+        {
+          "text": "၊",
+          "start_time": 41.32,
+          "end_time": 41.64
+        },
+        {
+          "text": " ",
+          "start_time": 41.64,
+          "end_time": 41.7
+        },
+        {
+          "text": "တူ",
+          "start_time": 41.7,
+          "end_time": 41.86
+        },
+        {
+          "text": "တူ",
+          "start_time": 41.9,
+          "end_time": 42.08
+        },
+        {
+          "text": "ကွယ်",
+          "start_time": 42.08,
+          "end_time": 42.44
+        },
+        {
+          "text": "။",
+          "start_time": 42.56,
+          "end_time": 42.58
+        },
+        {
+          "text": " ",
+          "start_time": 42.58,
+          "end_time": 42.9
+        },
+        {
+          "text": "အ",
+          "start_time": 42.92,
+          "end_time": 43.0
+        },
+        {
+          "text": "မှို",
+          "start_time": 43.0,
+          "end_time": 43.4
+        },
+        {
+          "text": "က်",
+          "start_time": 43.68,
+          "end_time": 43.68
+        },
+        {
+          "text": "လေး",
+          "start_time": 43.68,
+          "end_time": 43.68
+        },
+        {
+          "text": "ကို",
+          "start_time": 43.68,
+          "end_time": 43.86
+        },
+        {
+          "text": " ",
+          "start_time": 43.86,
+          "end_time": 43.9
+        },
+        {
+          "text": "တူ",
+          "start_time": 43.9,
+          "end_time": 44.08
+        },
+        {
+          "text": "တူ",
+          "start_time": 44.1,
+          "end_time": 44.22
+        },
+        {
+          "text": "ကွယ်",
+          "start_time": 44.22,
+          "end_time": 44.52
+        },
+        {
+          "text": "၊",
+          "start_time": 44.54,
+          "end_time": 44.7
+        },
+        {
+          "text": " ပြို",
+          "start_time": 44.7,
+          "end_time": 44.98
+        },
+        {
+          "text": "င်",
+          "start_time": 45.24,
+          "end_time": 45.3
+        },
+        {
+          "text": "တူ",
+          "start_time": 45.3,
+          "end_time": 45.3
+        },
+        {
+          "text": "ကော",
+          "start_time": 45.44,
+          "end_time": 45.64
+        },
+        {
+          "text": "က်",
+          "start_time": 46.02,
+          "end_time": 46.1
+        },
+        {
+          "text": "ကြ",
+          "start_time": 46.1,
+          "end_time": 46.36
+        },
+        {
+          "text": "မ",
+          "start_time": 46.36,
+          "end_time": 46.38
+        },
+        {
+          "text": "ယ်",
+          "start_time": 46.38,
+          "end_time": 46.46
+        },
+        {
+          "text": "။",
+          "start_time": 46.62,
+          "end_time": 46.72
+        },
+        {
+          "text": " ",
+          "start_time": 46.72,
+          "end_time": 46.74
+        }
+      ]
+    },
+    {
+      "text": "ကစားရတာ ပျော်ပါသလား၊ ပျော်ပါတယ်၊ ပျော်ပါတယ်။ ကစားပြီးရင် ဘာလုပ်မလဲ၊ ပြန်ကာသိမ်းရမယ်။ ",
+      "start_time": 51.44,
+      "end_time": 59.64,
+      "speaker": {
+        "id": "speaker_1",
+        "name": "Speaker 1"
+      },
+      "words": [
+        {
+          "text": "ကစားရ",
+          "start_time": 51.96,
+          "end_time": 52.0
+        },
+        {
+          "text": "တာ",
+          "start_time": 52.26,
+          "end_time": 52.26
+        },
+        {
+          "text": " ",
+          "start_time": 52.26,
+          "end_time": 52.26
+        },
+        {
+          "text": "ပျော်",
+          "start_time": 52.26,
+          "end_time": 52.26
+        },
+        {
+          "text": "ပါသ",
+          "start_time": 52.26,
+          "end_time": 52.26
+        },
+        {
+          "text": "လား",
+          "start_time": 52.26,
+          "end_time": 52.28
+        },
+        {
+          "text": "၊",
+          "start_time": 52.28,
+          "end_time": 52.46
+        },
+        {
+          "text": " ",
+          "start_time": 52.46,
+          "end_time": 52.5
+        },
+        {
+          "text": "ပျော်",
+          "start_time": 52.5,
+          "end_time": 53.0
+        },
+        {
+          "text": "ပါ",
+          "start_time": 53.08,
+          "end_time": 54.2
+        },
+        {
+          "text": "တ",
+          "start_time": 54.2,
+          "end_time": 54.2
+        },
+        {
+          "text": "ယ်",
+          "start_time": 54.2,
+          "end_time": 54.2
+        },
+        {
+          "text": "၊",
+          "start_time": 54.2,
+          "end_time": 54.42
+        },
+        {
+          "text": " ",
+          "start_time": 54.42,
+          "end_time": 54.66
+        },
+        {
+          "text": "ပျော်",
+          "start_time": 54.66,
+          "end_time": 54.98
+        },
+        {
+          "text": "ပါ",
+          "start_time": 54.98,
+          "end_time": 55.24
+        },
+        {
+          "text": "တ",
+          "start_time": 55.24,
+          "end_time": 55.26
+        },
+        {
+          "text": "ယ်",
+          "start_time": 55.26,
+          "end_time": 55.28
+        },
+        {
+          "text": "။",
+          "start_time": 55.38,
+          "end_time": 55.46
+        },
+        {
+          "text": " ကစား",
+          "start_time": 55.46,
+          "end_time": 55.72
+        },
+        {
+          "text": "ပြီး",
+          "start_time": 56.22,
+          "end_time": 56.54
+        },
+        {
+          "text": "ရ",
+          "start_time": 56.54,
+          "end_time": 56.54
+        },
+        {
+          "text": "င်",
+          "start_time": 56.6,
+          "end_time": 56.74
+        },
+        {
+          "text": " ",
+          "start_time": 56.74,
+          "end_time": 56.8
+        },
+        {
+          "text": "ဘာ",
+          "start_time": 56.8,
+          "end_time": 57.02
+        },
+        {
+          "text": "လု",
+          "start_time": 57.04,
+          "end_time": 57.2
+        },
+        {
+          "text": "ပ်",
+          "start_time": 57.2,
+          "end_time": 57.24
+        },
+        {
+          "text": "မ",
+          "start_time": 57.24,
+          "end_time": 57.34
+        },
+        {
+          "text": "လဲ",
+          "start_time": 57.34,
+          "end_time": 57.36
+        },
+        {
+          "text": "၊",
+          "start_time": 57.36,
+          "end_time": 57.58
+        },
+        {
+          "text": " ပြန်ကာသိမ်",
+          "start_time": 57.58,
+          "end_time": 57.86
+        },
+        {
+          "text": "း",
+          "start_time": 57.88,
+          "end_time": 58.04
+        },
+        {
+          "text": "ရ",
+          "start_time": 58.98,
+          "end_time": 58.98
+        },
+        {
+          "text": "မ",
+          "start_time": 59.18,
+          "end_time": 59.26
+        },
+        {
+          "text": "ယ်",
+          "start_time": 59.26,
+          "end_time": 59.28
+        },
+        {
+          "text": "။",
+          "start_time": 59.48,
+          "end_time": 59.62
+        },
+        {
+          "text": " ",
+          "start_time": 59.62,
+          "end_time": 59.64
+        }
+      ]
+    },
+    {
+      "text": "ဖိနပ်လေးကို ညီ",
+      "start_time": 64.34,
+      "end_time": 65.64,
+      "speaker": {
+        "id": "speaker_1",
+        "name": "Speaker 1"
+      },
+      "words": [
+        {
+          "text": "ဖိ",
+          "start_time": 64.34,
+          "end_time": 64.42
+        },
+        {
+          "text": "န",
+          "start_time": 64.5,
+          "end_time": 64.58
+        },
+        {
+          "text": "ပ်",
+          "start_time": 64.58,
+          "end_time": 64.739
+        },
+        {
+          "text": "လေး",
+          "start_time": 64.739,
+          "end_time": 65.08
+        },
+        {
+          "text": "ကို",
+          "start_time": 65.08,
+          "end_time": 65.3
+        },
+        {
+          "text": " ",
+          "start_time": 65.3,
+          "end_time": 65.36
+        },
+        {
+          "text": "ညီ",
+          "start_time": 65.379,
+          "end_time": 65.64
+        }
+      ]
+    },
+    {
+      "text": "ညီကွယ်၊ ညီညီကွယ်။ ဖိနပ်လေးကို ညီညီကွယ်၊ စီကာထားရမယ်။ ",
+      "start_time": 66.68,
+      "end_time": 72.52,
+      "speaker": {
+        "id": "speaker_1",
+        "name": "Speaker 1"
+      },
+      "words": [
+        {
+          "text": "ညီကွယ်၊ ညီညီကွယ်။ ဖိနပ်လေးကို ညီညီကွယ်၊ စီကာထားရမယ်။ ",
+          "start_time": 66.68,
+          "end_time": 66.96
+        }
+      ]
+    },
+    {
+      "text": "စာအုပ်လေးကို ညီညီကွယ်၊ ညီညီကွယ်၊ ညီညီကွယ်။ စာအုပ်လေးကို ညီညီကွယ်၊ စီကာထားရမယ်။ ",
+      "start_time": 77.12,
+      "end_time": 85.42,
+      "speaker": {
+        "id": "speaker_1",
+        "name": "Speaker 1"
+      },
+      "words": [
+        {
+          "text": "စာ",
+          "start_time": 77.12,
+          "end_time": 77.36
+        },
+        {
+          "text": "အု",
+          "start_time": 77.36,
+          "end_time": 77.5
+        },
+        {
+          "text": "ပ်",
+          "start_time": 77.5,
+          "end_time": 77.68
+        },
+        {
+          "text": "လေး",
+          "start_time": 77.68,
+          "end_time": 77.96
+        },
+        {
+          "text": "ကို",
+          "start_time": 77.98,
+          "end_time": 78.16
+        },
+        {
+          "text": " ညီညီကွယ်၊ ညီညီကွယ်၊ ညီညီကွယ်။ စာအုပ်လေးကို ညီညီကွယ်၊ စီကာထားရမယ်။ ",
+          "start_time": 78.16,
+          "end_time": 78.2
+        }
+      ]
+    },
+    {
+      "text": "အမှိုက်လေးကို တူတူကွယ်၊ တူတူကွယ်၊ တူတူကွယ်။ အမှိုက်လေးကို တူတူကွယ်၊ ပြိုင်တူကောက်ကြမယ်။ ",
+      "start_time": 90.06,
+      "end_time": 98.06,
+      "speaker": {
+        "id": "speaker_1",
+        "name": "Speaker 1"
+      },
+      "words": [
+        {
+          "text": "အမှိုက်လေးကို တူတူကွယ်၊ တူတူကွယ်၊ တူတူကွယ်။ အမှိုက်လေးကို တူတူကွယ်၊ ပြိုင်တူကောက်ကြမယ်။ ",
+          "start_time": 90.06,
+          "end_time": 90.16
+        }
+      ]
+    },
+    {
+      "text": "ကစားရတာ ပျော်ပါသလား၊ ပျော်ပါတယ်၊ ပျော်ပါတယ်။ ကစားပြီးရင် ဘာလုပ်မလဲ၊ ပြန်ကာသိမ်းရမယ်။ ",
+      "start_time": 102.88,
+      "end_time": 111.1,
+      "speaker": {
+        "id": "speaker_1",
+        "name": "Speaker 1"
+      },
+      "words": [
+        {
+          "text": "ကစားရတာ ပျော်ပါသလား၊ ပျော်ပါတယ်၊ ပျော်ပါတယ်။ ကစားပြီးရင် ဘာလုပ်မလဲ၊ ပြန်ကာသိမ်းရမယ်။ ",
+          "start_time": 102.88,
+          "end_time": 103.02
+        }
+      ]
+    },
+    {
+      "text": "[Musical outro] ",
+      "start_time": 111.1,
+      "end_time": 120.46,
+      "speaker": {
+        "id": "speaker_0",
+        "name": "Speaker 0"
+      },
+      "words": [
+        {
+          "text": "[Musical outro]",
+          "start_time": 111.1,
+          "end_time": 120.4
+        },
+        {
+          "text": " ",
+          "start_time": 120.4,
+          "end_time": 120.46
+        }
+      ]
+    },
+    {
+      "text": "",
+      "start_time": 120.46,
+      "end_time": 122.2,
+      "speaker": {
+        "id": "speaker_2",
+        "name": "Speaker 2"
+      },
+      "words": []
+    }
+  ]
+}

@@ -20,6 +20,7 @@ import {
   getGardenRewardById,
 } from '../data/gardenCatalog.js'
 import { categories, getStoryCategory, mainCategories, stories } from '../data/stories.js'
+import { readableSuppliedStories } from '../data/suppliedPoemContent.js'
 import { getStoryChallenge } from '../data/storyChallenges/index.js'
 import { getQuizCardStatus, QUIZ_PROGRESS_UPDATED_EVENT } from '../lib/quizProgress.js'
 import { getAllReadingProgress, PROGRESS_UPDATED_EVENT } from '../lib/readingProgress.js'
@@ -163,7 +164,7 @@ export default function HomePage({
 
   useEffect(() => {
     let active = true
-    const builtInStories = new Map(stories.map((story) => [story.id, story]))
+    const builtInStories = new Map([...stories, ...readableSuppliedStories].map((story) => [story.id, story]))
     const loadRecentStories = () => {
       getAllReadingProgress()
         .then((records) => {

@@ -39,9 +39,7 @@ export default function ProfileMenu({
   syncStatus = 'idle',
   onOpenAccount,
   onOpenGarden,
-  canInstallPwa = false,
   isInstalledPwa = false,
-  onInstallPwa,
   offlineStatus = 'idle',
   isOnline = true,
   onClose,
@@ -468,7 +466,7 @@ export default function ProfileMenu({
         </button>
       )}
 
-      {(canInstallPwa || isInstalledPwa || offlineStatus === 'ready' || !isOnline) && (
+      {(isInstalledPwa || offlineStatus === 'ready' || !isOnline) && (
         <div className="mt-2.5 flex flex-col gap-2 rounded-2xl border border-[#cde3d2] bg-[#eef8f1] px-3 py-2.5 warm:border-[#9AB589] warm:bg-[#DFECCF]/85 dark:border-[#36523E] dark:bg-[#1D2A21]">
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#1b5a34] my:leading-[1.6] warm:text-[#2B3B24] dark:text-[#B9EBCA]">
@@ -476,16 +474,6 @@ export default function ProfileMenu({
               <span>{!isOnline ? text.offlineActiveNow : isInstalledPwa ? text.pwaInstalledBadge : text.offlineSaved}</span>
             </span>
           </div>
-          {canInstallPwa && typeof onInstallPwa === 'function' && (
-            <button
-              type="button"
-              onClick={() => onInstallPwa()}
-              className="inline-flex min-h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border-0 bg-[#2f8f5b] px-3 py-1 text-[13px] font-extrabold text-white shadow-[0_2px_0_#206941] transition-[transform,background] hover:bg-[#277b4d] active:translate-y-px warm:bg-[#3A7D56] warm:shadow-[0_2px_0_#26563B] warm:hover:bg-[#316B49] dark:bg-[#4B9B6C] dark:text-[#0F1B14] dark:hover:bg-[#5CAE7E]"
-            >
-              <SparklesIcon className="size-4 shrink-0" />
-              <span>{text.pwaInstallButton}</span>
-            </button>
-          )}
         </div>
       )}
     </section>
