@@ -17,6 +17,7 @@ import AboutPage from './pages/AboutPage.jsx'
 import AccountDialog from './components/AccountDialog.jsx'
 import StoryModeDialog from './components/StoryModeDialog.jsx'
 import { mainCategories, stories } from './data/stories.js'
+import { readableSuppliedStories } from './data/suppliedPoemContent.js'
 import { getStoryChallenge } from './data/storyChallenges/index.js'
 import {
   LOCAL_DATA_CHANGED_EVENT,
@@ -58,7 +59,7 @@ const MAX_HISTORY_ENTRIES = 50
 const PAGE_TRANSITION_MS = 250
 const HOME_ROUTE = { section: 'home', libraryMainCategory: 'stories', storyId: null, readerMode: 'read' }
 const VALID_MAIN_CATEGORIES = new Set(mainCategories.map((category) => category.id))
-const BUILT_IN_STORY_MAP = new Map(stories.map((story) => [story.id, story]))
+const BUILT_IN_STORY_MAP = new Map([...stories, ...readableSuppliedStories].map((story) => [story.id, story]))
 const THEME_META_COLORS = {
   warm: '#e7d5b4',
   light: '#f4f7fc',

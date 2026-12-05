@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { getStoryCategory, stories } from '../data/stories.js'
-import { suppliedStoryCards, toSuppliedStoryCard } from '../data/suppliedStoryCards.js'
+import { suppliedLibraryStories } from '../data/suppliedPoemContent.js'
 import { getStoryDescription, getStoryTitle } from '../lib/storyContent.js'
 import { getAllUserStories } from '../lib/userStories.js'
 import { ArrowRightIcon, FeatherPenIcon, SearchIcon } from './Icons.jsx'
@@ -11,7 +11,7 @@ const MAX_DROPDOWN_RESULTS = 6
 export function useStorySearch(query, language, isOpen) {
   const [userStories, setUserStories] = useState([])
   const libraryStories = useMemo(
-    () => [...stories, ...suppliedStoryCards.map(toSuppliedStoryCard)],
+    () => [...stories, ...suppliedLibraryStories],
     [],
   )
 

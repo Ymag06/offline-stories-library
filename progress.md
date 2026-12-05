@@ -1,6 +1,6 @@
 # Project progress
 
-Last updated: 2026-12-04
+Last updated: 2026-12-05
 
 ## Current status
 
@@ -459,8 +459,12 @@ The prototype includes a bilingual reader for the seven supplied stories, presen
 
 ## Recent update
 
+- Hydrated the six readable supplied poems consistently across `App.jsx` (`BUILT_IN_STORY_MAP`), `HeaderSearch.jsx`, `ProgressPage.jsx` (Continue Reading and Favorites), `HomePage.jsx` (Pick up where you left off), and `LibraryPage.jsx` via shared `suppliedLibraryStories` / `readableSuppliedStories` exports in `src/data/suppliedPoemContent.js`, fixing poem reload redirects and missing shelf/search support; also fixed the missing line break in `twinkle-twinkle-little-star-en.txt`. Left the untracked `ဖိနပ်ညီ` files untouched per user choice until audio is ready.
+- Added English narration and the supplied cover to the existing *Twinkle, Twinkle, Little Star* card in English Poetry Corner. Kept its current English lyrics and connected the supplied nested word-timing file; the reader highlights only exact displayed-word matches in order and skips unmatched transcript words. Removed the earlier generated timing file after it proved unsuitable. The supplied timing URL is included in offline media caching. No Burmese version was added. Review redistribution rights before public release.
+- Added the Burmese-only poem **ဖိနပ်ညီ** to Myanmar Poetry Corner using the current workspace text, supplied cover, Burmese recording, and `mya` timing JSON. Reader mapping preserves each nested Burmese timing entry separately and matches it literally without whitespace-based segmentation. The recording and timing JSON are included in offline media caching.
 - Added the six supplied poems to their existing Myanmar Poetry and English Poetry cards as readable, single-language content. Kept the original verse line breaks, used the provided language only, and cleaned obvious pasted spacing artifacts in the Burmese lines. The three Myanmar poems display Burmese titles and text without English translations. Audited the current built-in stories and supplied cards against the category lists; their assigned subcategories match the requested mapping, while titles without supplied text remain coming soon.
 - Removed the **Install app** button from `src/components/ProfileMenu.jsx` while keeping the offline-ready / offline status badge intact (and leaving the Home page install option unchanged), and enlarged the inline header search bar in `src/components/Header.jsx` (wider and taller across breakpoints with larger input text, clear button, and search submit button).
+- Gated both Learning Garden birds—the flying blue songbird (`FLYING_BIRD_PROP`) and the robin perched on the `Oo Yin` sign (`sign-bird`)—and the Garden Play Bar's **Bird song** button behind Stage 5 (when the cedar birdhouse unlocks), so Stages 0–4 no longer show birds (`src/data/gardenCatalog.js`, `src/components/GardenArt.jsx`, `src/components/GardenScene2D.jsx`, `src/pages/GardenPage.jsx`).
 
 ## Next steps
 

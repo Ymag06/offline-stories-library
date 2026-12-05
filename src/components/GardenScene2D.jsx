@@ -985,48 +985,50 @@ export default function GardenScene2D({
         )
       )}
 
-      {/* Layer 26: Cheerful Blue Songbird flying continuously around the garden sky & meadow */}
-      {interactive && onTapWorldProp ? (
-        <button
-          type="button"
-          onClick={() => onTapWorldProp(FLYING_BIRD_PROP)}
-          aria-label={getLocalizedGardenText(FLYING_BIRD_PROP.label, language)}
-          style={{
-            width: 'clamp(34px, 5.2%, 72px)',
-            zIndex: 26,
-          }}
-          className="garden-bird-fly-around absolute cursor-pointer rounded-full border-0 bg-transparent p-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
-        >
-          {(tappedProp?.id === 'flying-bird' || tappedProp?.id === 'birds-sing') && (
-            <WorldPropReactionParticles
-              reaction={FLYING_BIRD_PROP.reaction}
-              burstKey={tappedProp.nonce}
-            />
-          )}
-          <span
-            key={
-              tappedProp?.id === 'flying-bird' || tappedProp?.id === 'birds-sing'
-                ? `flying-bird-${tappedProp.nonce}`
-                : 'flying-bird-idle'
-            }
-            className={`block ${
-              tappedProp?.id === 'flying-bird' || tappedProp?.id === 'birds-sing' ? 'garden-hop' : ''
-            }`}
+      {/* Layer 26: Stage 5+ Cheerful Blue Songbird flying continuously around the garden sky & meadow */}
+      {activeStageNumber >= FLYING_BIRD_PROP.minStage && (
+        interactive && onTapWorldProp ? (
+          <button
+            type="button"
+            onClick={() => onTapWorldProp(FLYING_BIRD_PROP)}
+            aria-label={getLocalizedGardenText(FLYING_BIRD_PROP.label, language)}
+            style={{
+              width: 'clamp(34px, 5.2%, 72px)',
+              zIndex: 26,
+            }}
+            className="garden-bird-fly-around absolute cursor-pointer rounded-full border-0 bg-transparent p-0 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          >
+            {(tappedProp?.id === 'flying-bird' || tappedProp?.id === 'birds-sing') && (
+              <WorldPropReactionParticles
+                reaction={FLYING_BIRD_PROP.reaction}
+                burstKey={tappedProp.nonce}
+              />
+            )}
+            <span
+              key={
+                tappedProp?.id === 'flying-bird' || tappedProp?.id === 'birds-sing'
+                  ? `flying-bird-${tappedProp.nonce}`
+                  : 'flying-bird-idle'
+              }
+              className={`block ${
+                tappedProp?.id === 'flying-bird' || tappedProp?.id === 'birds-sing' ? 'garden-hop' : ''
+              }`}
+            >
+              <FlyingSongbirdSvg className="aspect-[84/64] w-full drop-shadow-[0_3px_6px_rgba(24,56,92,0.28)]" />
+            </span>
+          </button>
+        ) : (
+          <div
+            style={{
+              width: 'clamp(24px, 5%, 60px)',
+              zIndex: 26,
+            }}
+            className="garden-bird-fly-around pointer-events-none absolute"
+            aria-hidden="true"
           >
             <FlyingSongbirdSvg className="aspect-[84/64] w-full drop-shadow-[0_3px_6px_rgba(24,56,92,0.28)]" />
-          </span>
-        </button>
-      ) : (
-        <div
-          style={{
-            width: 'clamp(24px, 5%, 60px)',
-            zIndex: 26,
-          }}
-          className="garden-bird-fly-around pointer-events-none absolute"
-          aria-hidden="true"
-        >
-          <FlyingSongbirdSvg className="aspect-[84/64] w-full drop-shadow-[0_3px_6px_rgba(24,56,92,0.28)]" />
-        </div>
+          </div>
+        )
       )}
 
       {/* Layer 28: Kid-Friendly Garden Play Button Effects (Water Shower, Bird Song, Magic Sparkles) */}

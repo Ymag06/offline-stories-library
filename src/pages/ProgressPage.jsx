@@ -8,7 +8,7 @@ import ReadingProgressCard from '../components/ReadingProgressCard.jsx'
 import ScrollReveal from '../components/ScrollReveal.jsx'
 import StoryCard from '../components/StoryCard.jsx'
 import { stories } from '../data/stories.js'
-import { suppliedStoryCards, toSuppliedStoryCard } from '../data/suppliedStoryCards.js'
+import { readableSuppliedStories, suppliedLibraryStories } from '../data/suppliedPoemContent.js'
 import { getAllReadingProgress, PROGRESS_UPDATED_EVENT } from '../lib/readingProgress.js'
 import { getAllUserStories, USER_STORIES_UPDATED_EVENT } from '../lib/userStories.js'
 
@@ -35,7 +35,7 @@ export default function ProgressPage({
   const [status, setStatus] = useState('loading')
 
   const allLibraryStories = useMemo(
-    () => [...stories, ...suppliedStoryCards.map(toSuppliedStoryCard)],
+    () => [...stories, ...suppliedLibraryStories],
     [],
   )
 
@@ -47,7 +47,7 @@ export default function ProgressPage({
         .then(([items, writtenStories]) => {
           if (!active) return
           setUserStories(writtenStories)
-          const knownStories = new Map([...stories, ...writtenStories].map((story) => [story.id, story]))
+          const knownStories = new Map([...stories, ...readableSuppliedStories, ...writtenStories].map((story) => [story.id, story]))
           setRecords(items
             .map((record) => ({ record, story: knownStories.get(record.storyId) }))
             .filter((item) => item.story)
