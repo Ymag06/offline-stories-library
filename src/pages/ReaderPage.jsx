@@ -30,6 +30,8 @@ import {
   SparklesIcon,
   SproutIcon,
   StarIcon,
+  VolumeOffIcon,
+  VolumeOnIcon,
 } from "../components/Icons.jsx";
 import { getStoryChallenge } from "../data/storyChallenges/index.js";
 import { messages } from "../i18n.js";
@@ -48,6 +50,11 @@ import {
   getStoryPages,
   getStoryTitle,
 } from "../lib/storyContent.js";
+import {
+  playPageFlipSound,
+  readPageFlipSoundEnabled,
+  savePageFlipSoundEnabled,
+} from "../lib/pageFlipSound.js";
 
 const MIN_TEXT_SIZE = 1.2;
 const DEFAULT_TEXT_SIZE = 1.35;
@@ -747,11 +754,23 @@ export default function ReaderPage({
   const [seekRequest, setSeekRequest] = useState(null);
   const [audioPosition, setAudioPosition] = useState(0);
   const [flipBookState, setFlipBookState] = useState("read");
+  const [pageFlipSoundEnabled, setPageFlipSoundEnabled] = useState(
+    readPageFlipSoundEnabled,
+  );
   const [bookSize, setBookSize] = useState(getInitialReaderBookSize);
   const bookRef = useRef(null);
   const flipBookRef = useRef(null);
   const controlsRef = useRef(null);
   const controlsButtonRef = useRef(null);
+  const pageFlipSoundEnabledRef = useRef(pageFlipSoundEnabled);
+  pageFlipSoundEnabledRef.current = pageFlipSoundEnabled;
+  const suspendAudioRef = useRef(suspendAudio);
+  suspendAudioRef.current = suspendAudio;
+  const prevFlipBookStateRef = useRef("read");
+  const triggerPageFlipSound = useCallback(() => {
+    if (!pageFlipSoundEnabledRef.current || suspendAudioRef.current) return;
+    playPageFlipSound();
+  }, []);
   const pageFlipResizeTimeoutRef = useRef(0);
   const textWidthResizeTimeoutRef = useRef(0);
   const hasMeasuredTextWidthRef = useRef(false);
@@ -1632,6 +1651,12 @@ export default function ReaderPage({
       return;
     }
     const targetPage = requestedPage - 1;
+    const targetSpread = isSinglePageLayout
+      ? targetPage
+      : Math.floor(targetPage / 2) * 2;
+    if (layoutMode === "pages" && targetSpread !== spreadStartPage) {
+      triggerPageFlipSound();
+    }
     goToPage(targetPage);
     if (activeMode === "readAlong" && recordedAudio) {
       syncAudioToPage(targetPage);
@@ -1829,6 +1854,7 @@ export default function ReaderPage({
 
   const handleBookInit = useCallback(
     (event) => {
+      prevFlipBookStateRef.current = "read";
       setFlipBookState("read");
       const pageIndex = Number(event?.data?.page);
       if (Number.isInteger(pageIndex)) {
@@ -1839,13 +1865,21 @@ export default function ReaderPage({
     [syncLiveTextBox, totalPages],
   );
 
-  const handleBookStateChange = useCallback((event) => {
-    const nextState = typeof event?.data === "string" ? event.data : "read";
-    setFlipBookState(nextState);
-    if (nextState === "read" && programmaticFlipTargetRef.current !== null) {
-      programmaticFlipTargetRef.current = null;
-    }
-  }, []);
+  const handleBookStateChange = useCallback(
+    (event) => {
+      const nextState = typeof event?.data === "string" ? event.data : "read";
+      const previousState = prevFlipBookStateRef.current;
+      prevFlipBookStateRef.current = nextState;
+      setFlipBookState(nextState);
+      if (nextState === "flipping" && previousState !== "flipping") {
+        triggerPageFlipSound();
+      }
+      if (nextState === "read" && programmaticFlipTargetRef.current !== null) {
+        programmaticFlipTargetRef.current = null;
+      }
+    },
+    [triggerPageFlipSound],
+  );
 
   const handleBookOrientation = useCallback(() => {
     window.requestAnimationFrame(() => {
@@ -1896,6 +1930,17 @@ export default function ReaderPage({
       });
       if (pageIndex < 0 || pageIndex === currentPage) return;
 
+      if (layoutMode === "pages") {
+        const currentSpread = isSinglePageLayout
+          ? currentPage
+          : Math.floor(currentPage / 2) * 2;
+        const nextSpread = isSinglePageLayout
+          ? pageIndex
+          : Math.floor(pageIndex / 2) * 2;
+        if (nextSpread !== currentSpread) {
+          triggerPageFlipSound();
+        }
+      }
       setCurrentPage(pageIndex);
       if (layoutMode === "scroll") {
         window.requestAnimationFrame(() =>
@@ -1908,11 +1953,13 @@ export default function ReaderPage({
     },
     [
       currentPage,
+      isSinglePageLayout,
       layoutMode,
       pageOffsets,
       pages,
       timingSegments,
       timingStatus,
+      triggerPageFlipSound,
       updateActiveTimedHighlight,
     ],
   );
@@ -2331,6 +2378,45 @@ export default function ReaderPage({
               </div>
             </section>
           )}
+          {layoutMode === "pages" && (
+            <section className={sidebarGroupClasses}>
+              <span className={sidebarLabelClasses}>{text.pageFlipSound}</span>
+              <div
+                className="grid grid-cols-2 gap-1.5"
+                role="group"
+                aria-label={text.pageFlipSound}
+              >
+                <button
+                  className={`inline-flex items-center justify-center gap-1.5 ${sidebarButtonClasses} ${pageFlipSoundEnabled ? sidebarOptionActiveClasses : sidebarOptionIdleClasses}`}
+                  type="button"
+                  onClick={() => {
+                    const wasOff = !pageFlipSoundEnabled;
+                    setPageFlipSoundEnabled(true);
+                    savePageFlipSoundEnabled(true);
+                    if (wasOff && !suspendAudio) {
+                      playPageFlipSound();
+                    }
+                  }}
+                  aria-pressed={pageFlipSoundEnabled}
+                >
+                  <VolumeOnIcon className="size-4" />
+                  {text.soundOn}
+                </button>
+                <button
+                  className={`inline-flex items-center justify-center gap-1.5 ${sidebarButtonClasses} ${!pageFlipSoundEnabled ? sidebarOptionActiveClasses : sidebarOptionIdleClasses}`}
+                  type="button"
+                  onClick={() => {
+                    setPageFlipSoundEnabled(false);
+                    savePageFlipSoundEnabled(false);
+                  }}
+                  aria-pressed={!pageFlipSoundEnabled}
+                >
+                  <VolumeOffIcon className="size-4" />
+                  {text.soundOff}
+                </button>
+              </div>
+            </section>
+          )}
         </div>
       )}
     </aside>
@@ -2442,7 +2528,7 @@ export default function ReaderPage({
             >
               {layoutMode === "pages" ? (
                 <HTMLFlipBook
-                  key={`${story.id}-${storyLanguage}-${isSinglePageLayout ? "single" : "spread"}-${pages.length}-${hasThankYouEndPage ? "end" : "exact"}`}
+                  key={`${story.id}-${storyLanguage}-${activeMode === "readAlong" ? "readAlong" : "read"}-${isSinglePageLayout ? "single" : "spread"}-${pages.length}-${hasThankYouEndPage ? "end" : "exact"}`}
                   ref={flipBookRef}
                   className="h-full w-full"
                   style={flipBookStyle}
@@ -2461,6 +2547,9 @@ export default function ReaderPage({
                   maxShadowOpacity={0.28}
                   showCover={false}
                   mobileScrollSupport={false}
+                  useMouseEvents={activeMode !== "readAlong"}
+                  showPageCorners={activeMode !== "readAlong"}
+                  disableFlipByClick={activeMode === "readAlong"}
                   swipeDistance={24}
                   onFlip={handlePageFlip}
                   onInit={handleBookInit}
