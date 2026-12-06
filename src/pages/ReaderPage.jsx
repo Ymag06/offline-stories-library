@@ -89,7 +89,8 @@ function getEffectiveTextSize(baseSizeRem, viewportTier) {
 const READER_FONT_KEY = "story-library-reader-font";
 const READER_FONT_FAMILIES = {
   sans: '"Nunito", "Noto Sans Myanmar", system-ui, -apple-system, "Segoe UI", "Myanmar Text", "Pyidaungsu", sans-serif',
-  serif: '"Lora", "Noto Serif Myanmar", Georgia, "Myanmar Text", "Pyidaungsu", serif',
+  serif:
+    '"Lora", "Noto Serif Myanmar", Georgia, "Myanmar Text", "Pyidaungsu", serif',
 };
 
 function readSavedReaderFont() {
@@ -164,11 +165,7 @@ function getStoryLineTokens(value, language) {
     segments.forEach((segment) => {
       const token = { index: segment.index, segment: segment.segment };
       const previous = tokens[tokens.length - 1];
-      if (
-        previous &&
-        !segment.isWordLike &&
-        !/^\s/u.test(segment.segment)
-      ) {
+      if (previous && !segment.isWordLike && !/^\s/u.test(segment.segment)) {
         previous.segment += segment.segment;
       } else {
         tokens.push(token);
@@ -211,7 +208,10 @@ function getFallbackTextBoxDimensions(pageWidth, pageHeight, viewportTier) {
       getIllustrationMaxHeightRatio(viewportTier) *
       ILLUSTRATION_ASPECT_RATIO,
   );
-  const illWidth = Math.min(Math.max(100, safePageWidth - illPadX), maxIllWidth);
+  const illWidth = Math.min(
+    Math.max(100, safePageWidth - illPadX),
+    maxIllWidth,
+  );
   const illHeight = Math.ceil(illWidth / ILLUSTRATION_ASPECT_RATIO) + 2;
   const textPadX = isCompact ? 32 : isMedium ? 48 : 64;
   const textPadY = isCompact ? 18 : isMedium ? 20 : 24;
@@ -220,7 +220,9 @@ function getFallbackTextBoxDimensions(pageWidth, pageHeight, viewportTier) {
     width: Math.max(120, Math.floor(Math.min(700, safePageWidth) - textPadX)),
     height: Math.max(
       48,
-      Math.floor(safePageHeight - (illHeight + illPadY) - textPadY - footerHeight),
+      Math.floor(
+        safePageHeight - (illHeight + illPadY) - textPadY - footerHeight,
+      ),
     ),
   };
 }
@@ -259,7 +261,8 @@ function paginateStoryPages(
     sourceRanges.push({ start, end: fullText.length, sourceIndex });
   });
 
-  if (!fullText) return { fullText, pages: [], pageOffsets: [], sourceIndices: [] };
+  if (!fullText)
+    return { fullText, pages: [], pageOffsets: [], sourceIndices: [] };
 
   const tokens = getStoryLineTokens(fullText, language);
   const wordEndOffsets = [];
@@ -301,7 +304,10 @@ function paginateStoryPages(
     const measurer = document.createElement("p");
     const boxWidth = Math.max(120, Math.floor(contentWidth || 280) - 6);
     const safetyBuffer = language === "my" ? 16 : 12;
-    const maxHeight = Math.max(48, Math.floor(contentHeight || 160) - safetyBuffer);
+    const maxHeight = Math.max(
+      48,
+      Math.floor(contentHeight || 160) - safetyBuffer,
+    );
     const fitsInBox = () =>
       Math.max(
         measurer.scrollHeight,
@@ -320,7 +326,9 @@ function paginateStoryPages(
     measurer.style.width = `${boxWidth}px`;
     measurer.style.fontSize = `${fontSizeRem}rem`;
     measurer.style.fontFamily = fontFamily || READER_FONT_FAMILIES.sans;
-    measurer.style.lineHeight = String(getReaderLineHeight(language, viewportTier));
+    measurer.style.lineHeight = String(
+      getReaderLineHeight(language, viewportTier),
+    );
     measurer.style.whiteSpace = "pre-line";
     measurer.style.overflowWrap = "break-word";
     measurer.style.wordBreak = "normal";
@@ -360,7 +368,9 @@ function paginateStoryPages(
         while (low <= high) {
           const mid = Math.floor((low + high) / 2);
           const candidateEnd = wordEndOffsets[mid];
-          measurer.textContent = fullText.slice(startChar, candidateEnd).trimEnd();
+          measurer.textContent = fullText
+            .slice(startChar, candidateEnd)
+            .trimEnd();
           if (fitsInBox()) {
             bestIdx = mid;
             low = mid + 1;
@@ -417,7 +427,12 @@ function getIsSinglePageLayout() {
 function getReaderBookSize(availableWidth, viewportHeight, singlePageLayout) {
   const design = singlePageLayout
     ? { pageWidth: 430, pageHeight: 540, maxPageWidth: 600, maxPageHeight: 540 }
-    : { pageWidth: 620, pageHeight: 610, maxPageWidth: 650, maxPageHeight: 610 };
+    : {
+        pageWidth: 620,
+        pageHeight: 610,
+        maxPageWidth: 650,
+        maxPageHeight: 610,
+      };
   const pageRatio = design.pageWidth / design.pageHeight;
   const maxPageHeight = Math.min(
     design.maxPageHeight,
@@ -532,17 +547,26 @@ const TimedStorySegment = memo(function TimedStorySegment({
     if (event.detail > 0) event.currentTarget.blur();
     onSeek(segment, pageIndex);
   };
+  const handleKeyDown = (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      event.stopPropagation();
+      onSeek(segment, pageIndex);
+    }
+  };
   const wordSpacing = isBurmese
     ? "-mx-[0.08em] px-[0.08em] py-[0.1em] rounded-[0.22em]"
     : "-mx-[0.14em] px-[0.14em] rounded-[0.16em]";
 
   return (
-    <button
-      className="inline cursor-pointer appearance-none rounded-[0.15em] border-0 bg-transparent p-0 font-[inherit] leading-[inherit] text-left text-inherit underline decoration-transparent underline-offset-2 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-      type="button"
+    <span
+      role="button"
+      tabIndex={0}
+      className="inline cursor-pointer rounded-[0.15em] bg-transparent p-0 text-inherit underline decoration-transparent underline-offset-2 hover:decoration-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       data-reader-timing-segment={segmentIndex}
       aria-label={`${seekLabel}: ${text}`}
       onClick={seek}
+      onKeyDown={handleKeyDown}
     >
       <mark
         data-reader-timing-mark="true"
@@ -551,7 +575,7 @@ const TimedStorySegment = memo(function TimedStorySegment({
       >
         {text}
       </mark>
-    </button>
+    </span>
   );
 });
 
@@ -651,7 +675,8 @@ export default function ReaderPage({
     paginationMetrics.tier,
   );
   const [fontsVersion, setFontsVersion] = useState(0);
-  const activeFontFamily = READER_FONT_FAMILIES[readerFont] || READER_FONT_FAMILIES.sans;
+  const activeFontFamily =
+    READER_FONT_FAMILIES[readerFont] || READER_FONT_FAMILIES.sans;
   const pagination = useMemo(
     () =>
       paginateStoryPages(
@@ -676,8 +701,12 @@ export default function ReaderPage({
       sourcePages,
     ],
   );
-  const { fullText: fullStoryText, pages, pageOffsets, sourceIndices } =
-    pagination;
+  const {
+    fullText: fullStoryText,
+    pages,
+    pageOffsets,
+    sourceIndices,
+  } = pagination;
   const totalPages = pages.length;
   const pageSourceIndices = sourceIndices;
   const scrollScenes = useMemo(() => {
@@ -722,7 +751,8 @@ export default function ReaderPage({
   }, [pageOffsets, sourcePages, story, storyLanguage]);
   const totalScrollScenes = scrollScenes.length;
   const recordedAudio = story.audioFiles?.[audioLanguage];
-  const hasRecordedAudio = story.audioEnabled !== false && Boolean(recordedAudio);
+  const hasRecordedAudio =
+    story.audioEnabled !== false && Boolean(recordedAudio);
   const timingUrl = story.timingFiles?.[audioLanguage];
   const [currentPage, setCurrentPage] = useState(0);
   const [activeScrollScene, setActiveScrollScene] = useState(0);
@@ -732,19 +762,15 @@ export default function ReaderPage({
   const [showLearningRewardModal, setShowLearningRewardModal] = useState(false);
   const [learningOutcome, setLearningOutcome] = useState(null);
   const [savingFinish, setSavingFinish] = useState(false);
-  const {
-    completedLearningCount,
-    completedStoryReads,
-    completedStoryQuizzes,
-  } = useGardenSummary();
+  const { completedLearningCount, completedStoryReads, completedStoryQuizzes } =
+    useGardenSummary();
   const storyReadDone = completed || completedStoryReads.includes(story.id);
   const storyReadRewarded = completedStoryReads.includes(story.id);
   const storyQuizRewarded = completedStoryQuizzes.includes(story.id);
   const [activeMode, setActiveMode] = useState(mode);
   const [audioToggleRequest, setAudioToggleRequest] = useState(0);
   const [preferredLayoutMode, setPreferredLayoutMode] = useState("pages");
-  const layoutMode =
-    activeMode === "readAlong" ? "pages" : preferredLayoutMode;
+  const layoutMode = activeMode === "readAlong" ? "pages" : preferredLayoutMode;
   const [controlsCollapsed, setControlsCollapsed] = useState(true);
   const [progressLoaded, setProgressLoaded] = useState(false);
   const [loadedProgressKey, setLoadedProgressKey] = useState("");
@@ -852,11 +878,7 @@ export default function ReaderPage({
   }, []);
   const progressKey = `${story.id}:${audioLanguage}`;
   const pageBookLayoutClasses =
-    layoutMode === "pages"
-      ? isSinglePageLayout
-        ? "grid-rows-1"
-        : ""
-      : "";
+    layoutMode === "pages" ? (isSinglePageLayout ? "grid-rows-1" : "") : "";
   const flipBookMinWidth = isSinglePageLayout
     ? Math.max(150, Math.floor(bookSize.pageWidth / 2) + 1)
     : Math.max(150, Math.min(360, Math.floor(bookSize.pageWidth) - 1));
@@ -924,7 +946,10 @@ export default function ReaderPage({
         applyMetrics();
       } else {
         window.clearTimeout(textWidthResizeTimeoutRef.current);
-        textWidthResizeTimeoutRef.current = window.setTimeout(applyMetrics, 160);
+        textWidthResizeTimeoutRef.current = window.setTimeout(
+          applyMetrics,
+          160,
+        );
       }
 
       const desiredMinWidth = singlePageLayout
@@ -1070,7 +1095,12 @@ export default function ReaderPage({
         Math.abs(current.height - measuredHeight) < 2 &&
         current.tier === tier
           ? current
-          : { width: measuredWidth, height: measuredHeight, compact: isCompact, tier },
+          : {
+              width: measuredWidth,
+              height: measuredHeight,
+              compact: isCompact,
+              tier,
+            },
       );
     }
   }, [
@@ -1185,7 +1215,13 @@ export default function ReaderPage({
       programmaticFlipTargetRef.current = targetPage;
       pageFlip.turnToPage(targetPage);
     }
-  }, [currentPage, flipBookState, isSinglePageLayout, layoutMode, pages.length]);
+  }, [
+    currentPage,
+    flipBookState,
+    isSinglePageLayout,
+    layoutMode,
+    pages.length,
+  ]);
 
   useEffect(() => {
     let active = true;
@@ -1244,9 +1280,10 @@ export default function ReaderPage({
           totalPages: currentTotalPages,
         } = latestPaginationRef.current;
         const rawSavedPage = record?.lastPosition ?? record?.pageIndex;
-        const savedPage = Number.isInteger(rawSavedPage) && rawSavedPage >= 0
-          ? rawSavedPage
-          : 0;
+        const savedPage =
+          Number.isInteger(rawSavedPage) && rawSavedPage >= 0
+            ? rawSavedPage
+            : 0;
         const savedSourcePage = Number.isInteger(record?.sourcePageIndex)
           ? record.sourcePageIndex
           : savedPage;
@@ -1255,8 +1292,7 @@ export default function ReaderPage({
           ? currentPageOffsets.findIndex(
               (pageStart, index) =>
                 rawTextOffset >= pageStart &&
-                rawTextOffset <
-                  pageStart + (currentPages[index]?.length ?? 0),
+                rawTextOffset < pageStart + (currentPages[index]?.length ?? 0),
             )
           : -1;
         const savedIndexPage =
@@ -1326,7 +1362,11 @@ export default function ReaderPage({
     const activeEl = document.activeElement;
     if (activeEl instanceof HTMLElement && activeEl !== document.body) {
       const tag = activeEl.tagName;
-      if (tag === "BUTTON" || tag === "A") {
+      if (
+        tag === "BUTTON" ||
+        tag === "A" ||
+        activeEl.getAttribute("role") === "button"
+      ) {
         activeEl.blur();
       }
     }
@@ -1420,7 +1460,10 @@ export default function ReaderPage({
     let visibleScene = totalScrollScenes - 1;
     for (let index = 0; index < totalScrollScenes; index += 1) {
       const sceneElement = pageElementsRef.current[index];
-      if (sceneElement && sceneElement.getBoundingClientRect().bottom > marker) {
+      if (
+        sceneElement &&
+        sceneElement.getBoundingClientRect().bottom > marker
+      ) {
         visibleScene = index;
         break;
       }
@@ -1428,12 +1471,15 @@ export default function ReaderPage({
     const lastSceneElement = pageElementsRef.current[totalScrollScenes - 1];
     const reachedBottom =
       lastSceneElement &&
-      lastSceneElement.getBoundingClientRect().bottom <= window.innerHeight + 48;
+      lastSceneElement.getBoundingClientRect().bottom <=
+        window.innerHeight + 48;
     if (reachedBottom) {
       visibleScene = totalScrollScenes - 1;
     }
 
-    setActiveScrollScene((scene) => (scene === visibleScene ? scene : visibleScene));
+    setActiveScrollScene((scene) =>
+      scene === visibleScene ? scene : visibleScene,
+    );
     const mappedPage =
       visibleScene === totalScrollScenes - 1
         ? Math.max(totalPages - 1, 0)
@@ -1476,7 +1522,10 @@ export default function ReaderPage({
 
   const effectiveLastPosition =
     layoutMode === "pages" && !isSinglePageLayout
-      ? Math.min(Math.floor(currentPage / 2) * 2 + 1, Math.max(totalPages - 1, 0))
+      ? Math.min(
+          Math.floor(currentPage / 2) * 2 + 1,
+          Math.max(totalPages - 1, 0),
+        )
       : Math.min(Math.max(currentPage, 0), Math.max(totalPages - 1, 0));
 
   const hasReachedEnd =
@@ -1502,7 +1551,13 @@ export default function ReaderPage({
         })
         .catch(() => {});
     }
-  }, [completed, completedStoryReads, hasReachedEnd, story.id, story.userCreated]);
+  }, [
+    completed,
+    completedStoryReads,
+    hasReachedEnd,
+    story.id,
+    story.userCreated,
+  ]);
 
   useEffect(() => {
     if (
@@ -1555,7 +1610,10 @@ export default function ReaderPage({
 
   const goToScrollScene = (nextScene) => {
     if (!totalScrollScenes) return;
-    const boundedScene = Math.min(Math.max(nextScene, 0), totalScrollScenes - 1);
+    const boundedScene = Math.min(
+      Math.max(nextScene, 0),
+      totalScrollScenes - 1,
+    );
     setActiveScrollScene(boundedScene);
     const mappedPage =
       boundedScene === totalScrollScenes - 1
@@ -1608,7 +1666,8 @@ export default function ReaderPage({
     const pageEnd = pageStart + (currentPages[bounded]?.length ?? 0);
 
     const insideIndex = segments.findIndex(
-      (segment) => segment.textStart >= pageStart && segment.textStart < pageEnd,
+      (segment) =>
+        segment.textStart >= pageStart && segment.textStart < pageEnd,
     );
     if (insideIndex >= 0) {
       return { segment: segments[insideIndex], segmentIndex: insideIndex };
@@ -1752,7 +1811,12 @@ export default function ReaderPage({
 
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) {
+      if (
+        event.defaultPrevented ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey
+      ) {
         return;
       }
       if (suspendAudio || !controlsCollapsed || showCompletionModal) return;
@@ -1799,7 +1863,10 @@ export default function ReaderPage({
         (event.key === " " || event.key === "Enter") &&
         isReadAlongWithAudio
       ) {
-        const isInteractiveControl = tagName === "BUTTON" || tagName === "A";
+        const isInteractiveControl =
+          tagName === "BUTTON" ||
+          tagName === "A" ||
+          target?.getAttribute?.("role") === "button";
         if (
           isInteractiveControl &&
           typeof target?.matches === "function" &&
@@ -1883,7 +1950,9 @@ export default function ReaderPage({
 
   const handleBookOrientation = useCallback(() => {
     window.requestAnimationFrame(() => {
-      const pageIndex = flipBookRef.current?.pageFlip?.()?.getCurrentPageIndex();
+      const pageIndex = flipBookRef.current
+        ?.pageFlip?.()
+        ?.getCurrentPageIndex();
       if (Number.isInteger(pageIndex)) {
         setCurrentPage(Math.min(Math.max(pageIndex, 0), totalPages - 1));
       }
@@ -1966,7 +2035,8 @@ export default function ReaderPage({
 
   const seekToSegment = useCallback(
     (segment, pageIndex) => {
-      const segmentIndex = readerInteractionRef.current.timingSegments.indexOf(segment);
+      const segmentIndex =
+        readerInteractionRef.current.timingSegments.indexOf(segment);
       lastSegmentRef.current = segmentIndex;
       setCurrentPage(pageIndex);
       updateActiveTimedHighlight(segmentIndex);
@@ -2036,7 +2106,10 @@ export default function ReaderPage({
             style={{
               fontSize: `${effectiveTextSize}rem`,
               fontFamily: activeFontFamily,
-              lineHeight: getReaderLineHeight(audioLanguage, paginationMetrics.tier),
+              lineHeight: getReaderLineHeight(
+                audioLanguage,
+                paginationMetrics.tier,
+              ),
             }}
           >
             {textForPage(pageText, pageIndex)}
@@ -2053,7 +2126,10 @@ export default function ReaderPage({
               <span className="h-px flex-1 bg-[#dfd0bc] warm:bg-[#C6A76E]/70 dark:bg-[#494139]" />
             </div>
           ) : (
-            <div className="mt-auto min-h-7 shrink-0 pt-1.5 max-compact:min-h-6 max-compact:pt-1" aria-hidden="true" />
+            <div
+              className="mt-auto min-h-7 shrink-0 pt-1.5 max-compact:min-h-6 max-compact:pt-1"
+              aria-hidden="true"
+            />
           )}
         </div>
       </div>
@@ -2061,7 +2137,10 @@ export default function ReaderPage({
   };
 
   const pageContentNodes = useMemo(
-    () => pages.map((pageText, pageIndex) => renderPageContent(pageText, pageIndex)),
+    () =>
+      pages.map((pageText, pageIndex) =>
+        renderPageContent(pageText, pageIndex),
+      ),
     [
       activeFontFamily,
       activeMode,
@@ -2287,7 +2366,13 @@ export default function ReaderPage({
         aria-expanded={!controlsCollapsed}
         aria-controls="reader-controls-panel"
       >
-        <SlidersIcon className={inTopBar ? "size-[clamp(15px,2.2vw,20px)]" : "size-[clamp(20px,2.2vw,24px)]"} />
+        <SlidersIcon
+          className={
+            inTopBar
+              ? "size-[clamp(15px,2.2vw,20px)]"
+              : "size-[clamp(20px,2.2vw,24px)]"
+          }
+        />
       </button>
       {!controlsCollapsed && (
         <div
@@ -2673,60 +2758,66 @@ export default function ReaderPage({
 
           <div style={bookAlignedStyle}>
             {((layoutMode === "pages" && spreadEndPage === totalPages - 1) ||
-              (layoutMode === "scroll" && activeScrollScene === totalScrollScenes - 1)) && (
-                <div className="mb-3 flex flex-wrap items-center justify-center gap-[clamp(8px,1.5vw,10px)]">
-                  <button
-                    className={`inline-flex min-h-[clamp(38px,6vw,48px)] cursor-pointer items-center justify-center gap-[clamp(6px,1.2vw,8px)] rounded-full px-[clamp(14px,3vw,24px)] py-[clamp(7px,1.4vw,10px)] text-[clamp(12px,1.8vw,14px)] font-extrabold transition-[transform,background,border-color,color,box-shadow] active:translate-y-0.5 active:shadow-none disabled:cursor-wait disabled:opacity-75 ${
-                      storyReadDone
-                        ? "border border-[#b9e1c4] bg-[#eefaf1] text-[#1f623a] shadow-[0_3px_0_rgba(38,118,68,0.14)] hover:-translate-y-0.5 hover:bg-[#e1f5e7] warm:border-[#8BA879] warm:bg-[#C6D8B9] warm:text-[#3E3226] warm:shadow-[0_3px_0_#95B185] warm:hover:bg-[#B8CCA9] dark:border-[#3A5C44] dark:bg-[#223428] dark:text-[#A9DFBA] dark:hover:bg-[#2B4234]"
-                        : "border-0 bg-[#2f8f5b] text-white shadow-[0_4px_0_#206941,0_8px_18px_rgba(47,143,91,0.24)] hover:-translate-y-0.5 hover:bg-[#277b4d] warm:bg-[#3A7D56] warm:shadow-[0_4px_0_#26563B] warm:hover:bg-[#316B49] dark:bg-[#358A5B] dark:shadow-[0_4px_0_#1F5A39] dark:hover:bg-[#409E69]"
-                    }`}
-                    type="button"
-                    disabled={savingFinish}
-                    onClick={handleFinishStory}
-                  >
-                    {storyReadDone ? (
-                      <CheckCircleIcon className="size-[clamp(16px,2.2vw,20px)] shrink-0" />
-                    ) : (
-                      <SparklesIcon className="size-[clamp(16px,2.2vw,20px)] shrink-0" />
-                    )}
-                    <span>
-                      {storyReadDone
-                        ? text.storyFinishedButtonDone
-                        : text.storyFinishReadingButton}
-                    </span>
-                  </button>
-                  {hasStoryQuiz && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCompleted(true);
-                        if (totalPages > 0) {
-                          saveReadingProgress({
-                            storyId: story.id,
-                            lastPosition: totalPages - 1,
-                            lastTextOffset: pageOffsets[currentPage] ?? 0,
-                            sourcePageIndex: pageSourceIndices[currentPage] ?? currentPage,
-                            completed: true,
-                            totalPages,
-                            audioPosition: recordedAudio ? audioPosition : undefined,
-                            audioLanguage: recordedAudio ? audioLanguage : undefined,
-                            lastOpenedAt: new Date().toISOString(),
-                          }).catch(() => {});
-                        }
-                        if (!story.userCreated) {
-                          recordStoryReadCompleted(story.id).catch(() => {});
-                        }
-                        onStartQuiz(story);
-                      }}
-                      className="inline-flex min-h-[clamp(38px,6vw,48px)] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full border-0 bg-[#315fce] px-[clamp(14px,2.6vw,22px)] py-[clamp(7px,1.4vw,10px)] text-[clamp(12px,1.8vw,14px)] font-extrabold text-white shadow-[0_4px_0_#224499,0_8px_18px_rgba(49,95,206,0.2)] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#264eaf] active:translate-y-0.5 active:shadow-none warm:bg-[#DBC282] warm:text-[#3E3226] warm:shadow-[0_4px_0_#B3934E] warm:hover:bg-[#D1B46D] dark:bg-[#EAB952] dark:text-[#1D1710] dark:shadow-[0_4px_0_#A87B22] dark:hover:bg-[#F2C666]"
-                    >
-                      <HelpCircleIcon className="size-[clamp(15px,2.1vw,18px)] shrink-0" />
-                      <span>{text.startQuiz}</span>
-                    </button>
+              (layoutMode === "scroll" &&
+                activeScrollScene === totalScrollScenes - 1)) && (
+              <div className="mb-3 flex flex-wrap items-center justify-center gap-[clamp(8px,1.5vw,10px)]">
+                <button
+                  className={`inline-flex min-h-[clamp(38px,6vw,48px)] cursor-pointer items-center justify-center gap-[clamp(6px,1.2vw,8px)] rounded-full px-[clamp(14px,3vw,24px)] py-[clamp(7px,1.4vw,10px)] text-[clamp(12px,1.8vw,14px)] font-extrabold transition-[transform,background,border-color,color,box-shadow] active:translate-y-0.5 active:shadow-none disabled:cursor-wait disabled:opacity-75 ${
+                    storyReadDone
+                      ? "border border-[#b9e1c4] bg-[#eefaf1] text-[#1f623a] shadow-[0_3px_0_rgba(38,118,68,0.14)] hover:-translate-y-0.5 hover:bg-[#e1f5e7] warm:border-[#8BA879] warm:bg-[#C6D8B9] warm:text-[#3E3226] warm:shadow-[0_3px_0_#95B185] warm:hover:bg-[#B8CCA9] dark:border-[#3A5C44] dark:bg-[#223428] dark:text-[#A9DFBA] dark:hover:bg-[#2B4234]"
+                      : "border-0 bg-[#2f8f5b] text-white shadow-[0_4px_0_#206941,0_8px_18px_rgba(47,143,91,0.24)] hover:-translate-y-0.5 hover:bg-[#277b4d] warm:bg-[#3A7D56] warm:shadow-[0_4px_0_#26563B] warm:hover:bg-[#316B49] dark:bg-[#358A5B] dark:shadow-[0_4px_0_#1F5A39] dark:hover:bg-[#409E69]"
+                  }`}
+                  type="button"
+                  disabled={savingFinish}
+                  onClick={handleFinishStory}
+                >
+                  {storyReadDone ? (
+                    <CheckCircleIcon className="size-[clamp(16px,2.2vw,20px)] shrink-0" />
+                  ) : (
+                    <SparklesIcon className="size-[clamp(16px,2.2vw,20px)] shrink-0" />
                   )}
-                </div>
-              )}
+                  <span>
+                    {storyReadDone
+                      ? text.storyFinishedButtonDone
+                      : text.storyFinishReadingButton}
+                  </span>
+                </button>
+                {hasStoryQuiz && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCompleted(true);
+                      if (totalPages > 0) {
+                        saveReadingProgress({
+                          storyId: story.id,
+                          lastPosition: totalPages - 1,
+                          lastTextOffset: pageOffsets[currentPage] ?? 0,
+                          sourcePageIndex:
+                            pageSourceIndices[currentPage] ?? currentPage,
+                          completed: true,
+                          totalPages,
+                          audioPosition: recordedAudio
+                            ? audioPosition
+                            : undefined,
+                          audioLanguage: recordedAudio
+                            ? audioLanguage
+                            : undefined,
+                          lastOpenedAt: new Date().toISOString(),
+                        }).catch(() => {});
+                      }
+                      if (!story.userCreated) {
+                        recordStoryReadCompleted(story.id).catch(() => {});
+                      }
+                      onStartQuiz(story);
+                    }}
+                    className="inline-flex min-h-[clamp(38px,6vw,48px)] cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full border-0 bg-[#315fce] px-[clamp(14px,2.6vw,22px)] py-[clamp(7px,1.4vw,10px)] text-[clamp(12px,1.8vw,14px)] font-extrabold text-white shadow-[0_4px_0_#224499,0_8px_18px_rgba(49,95,206,0.2)] transition-[transform,background] hover:-translate-y-0.5 hover:bg-[#264eaf] active:translate-y-0.5 active:shadow-none warm:bg-[#DBC282] warm:text-[#3E3226] warm:shadow-[0_4px_0_#B3934E] warm:hover:bg-[#D1B46D] dark:bg-[#EAB952] dark:text-[#1D1710] dark:shadow-[0_4px_0_#A87B22] dark:hover:bg-[#F2C666]"
+                  >
+                    <HelpCircleIcon className="size-[clamp(15px,2.1vw,18px)] shrink-0" />
+                    <span>{text.startQuiz}</span>
+                  </button>
+                )}
+              </div>
+            )}
 
             {layoutMode === "pages" ? (
               <div
@@ -2840,7 +2931,10 @@ export default function ReaderPage({
         </div>
       </div>
       {storageError && (
-        <p className="mt-3 mb-0 text-center text-xs text-[#9d5847]" role="status">
+        <p
+          className="mt-3 mb-0 text-center text-xs text-[#9d5847]"
+          role="status"
+        >
           {text.saveProgressError}
         </p>
       )}
@@ -2874,7 +2968,11 @@ export default function ReaderPage({
                 aria-hidden="true"
               />
               <FoxMascot
-                pose={hasStoryQuiz && !storyQuizRewarded ? "encouraging" : "celebrating"}
+                pose={
+                  hasStoryQuiz && !storyQuizRewarded
+                    ? "encouraging"
+                    : "celebrating"
+                }
                 className="relative mx-auto size-28 drop-shadow-[0_10px_18px_rgba(168,125,46,0.22)] max-compact:size-24"
                 loading="eager"
               />
@@ -2902,16 +3000,18 @@ export default function ReaderPage({
                   {text.companionName}
                 </span>
                 <p className="mt-0.5 mb-0">
-                  “{hasStoryQuiz && !storyQuizRewarded
+                  “
+                  {hasStoryQuiz && !storyQuizRewarded
                     ? text.companionStoryFinishQuiz
-                    : text.companionStoryFinishDone}”
+                    : text.companionStoryFinishDone}
+                  ”
                 </p>
                 {!story.userCreated && (
                   <p className="mt-1.5 mb-0 text-[11.5px] opacity-90">
                     {learningOutcome?.maxStageReached
                       ? text.gardenMaxStageReachedNote
                       : hasStoryQuiz && !storyQuizRewarded
-                        ? text.storyFinishQuizForGardenPrompt
+                        ? text.storyReadAlreadyEarnedTryQuiz
                         : text.storyReadRewardAlreadyEarned}
                   </p>
                 )}
@@ -2999,7 +3099,7 @@ export default function ReaderPage({
           completedLearningCount
         }
         story={story}
-        activityType={learningOutcome?.activityType || "story"}
+        activityType="read"
         language={language}
         text={text}
         onVisitGarden={onOpenGarden}
