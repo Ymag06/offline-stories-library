@@ -94,13 +94,15 @@ export default function LearningRewardModal({
           </p>
           {storyTitle && (
             <p className="relative z-[1] mt-1 mb-0 text-center text-xs font-semibold text-[#5e7466] warm:text-[#73624E] dark:text-[#B9AEA0]">
-              {activityType === 'quiz'
-                ? text.gardenEarnedFromQuiz.replace('{story}', storyTitle)
-                : activityType === 'read'
-                  ? text.gardenEarnedFromRead.replace('{story}', storyTitle)
-                  : activityType === 'write'
-                    ? (text.gardenEarnedFromWrite || text.gardenEarnedFromStory).replace('{story}', storyTitle)
-                    : storyTitle}
+              {activityType === 'story'
+                ? text.gardenEarnedFromStory.replace('{story}', storyTitle)
+                : activityType === 'quiz'
+                  ? text.gardenEarnedFromQuiz.replace('{story}', storyTitle)
+                  : activityType === 'read'
+                    ? text.gardenEarnedFromRead.replace('{story}', storyTitle)
+                    : activityType === 'write'
+                      ? (text.gardenEarnedFromWrite || text.gardenEarnedFromStory).replace('{story}', storyTitle)
+                      : storyTitle}
             </p>
           )}
         </div>

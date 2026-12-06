@@ -13,9 +13,10 @@ import { getAllReadingProgress } from './readingProgress.js'
 import { getAllUserStories } from './userStories.js'
 
 export const GARDEN_UPDATED_EVENT = 'story-library-garden-updated'
-export const GARDEN_CACHE_KEY = 'story-library-garden-cache-v3'
+export const GARDEN_CACHE_KEY = 'story-library-garden-cache-v4'
+const LEGACY_GARDEN_CACHE_KEY_V3 = 'story-library-garden-cache-v3'
 const LEGACY_GARDEN_CACHE_KEY = 'story-library-garden-cache-v2'
-export const LEARNING_GARDEN_SCHEMA_VERSION = 3
+export const LEARNING_GARDEN_SCHEMA_VERSION = 4
 export const MAX_WRITTEN_STORY_GARDEN_CREDITS = 3
 
 const GARDEN_RECORD_ID = 'garden'
@@ -46,6 +47,10 @@ export function isLearningEligibleStory(storyId) {
   return isBuiltInGardenStory(storyId)
 }
 
+export function makeStoryActivityId(storyId) {
+  return `story:${storyId}`
+}
+
 export function makeReadActivityId(storyId) {
   return `read:${storyId}`
 }
@@ -60,6 +65,10 @@ export function makeWriteActivityId(storyId) {
 
 export function parseActivityToken(token) {
   if (typeof token !== 'string') return null
+  if (token.startsWith('story:')) {
+    const storyId = token.slice(6)
+    return isBuiltInGardenStory(storyId) ? { activityType: 'story', storyId } : null
+  }
   if (token.startsWith('read:')) {
     const storyId = token.slice(5)
     return isBuiltInGardenStory(storyId) ? { activityType: 'read', storyId } : null
@@ -124,6 +133,10 @@ function buildRewardsForLearnings(
         const key = `${item.activityType || 'read'}:${item.storyId}`
         if (!existingByStoryAndType.has(key)) {
           existingByStoryAndType.set(key, item)
+        }
+        const storyKey = `story:${item.storyId}`
+        if (!existingByStoryAndType.has(storyKey)) {
+          existingByStoryAndType.set(storyKey, item)
         }
       }
       if (typeof item.rewardId === 'string' && item.rewardId && !existingByReward.has(item.rewardId)) {
@@ -202,10 +215,29 @@ export function normalizeGardenState(raw) {
   )
   const writeSet = new Set()
 
+  // Extract any completed reads/quizzes implied by legacy or current tokens.
+  const rawTokens = uniqueStringArray(raw.completedLearningIds)
+  for (const rawEntry of rawTokens) {
+    if (rawEntry.startsWith('story:')) {
+      const storyId = rawEntry.slice(6)
+      if (isBuiltInGardenStory(storyId)) readSet.add(storyId)
+      if (isQuizEligibleStory(storyId)) quizSet.add(storyId)
+    } else if (rawEntry.startsWith('read:')) {
+      const storyId = rawEntry.slice(5)
+      if (isBuiltInGardenStory(storyId)) readSet.add(storyId)
+    } else if (rawEntry.startsWith('quiz:')) {
+      const storyId = rawEntry.slice(5)
+      if (isQuizEligibleStory(storyId)) quizSet.add(storyId)
+    } else if (!rawEntry.startsWith('write:')) {
+      if (isBuiltInGardenStory(rawEntry)) readSet.add(rawEntry)
+      if (isQuizEligibleStory(rawEntry)) quizSet.add(rawEntry)
+    }
+  }
+
   const orderedActivityIds = []
   const activitySet = new Set()
 
-  const addActivity = (token) => {
+  const addQualifiedActivity = (token) => {
     const parsed = parseActivityToken(token)
     if (!parsed) return
     if (parsed.activityType === 'write') {
@@ -213,44 +245,61 @@ export function normalizeGardenState(raw) {
         return
       }
       writeSet.add(parsed.storyId)
+      const writeToken = makeWriteActivityId(parsed.storyId)
+      if (!activitySet.has(writeToken)) {
+        activitySet.add(writeToken)
+        orderedActivityIds.push(writeToken)
+      }
+      return
     }
-    const normalizedToken =
-      parsed.activityType === 'quiz'
-        ? makeQuizActivityId(parsed.storyId)
-        : parsed.activityType === 'write'
-          ? makeWriteActivityId(parsed.storyId)
-          : makeReadActivityId(parsed.storyId)
-    if (parsed.activityType === 'read') readSet.add(parsed.storyId)
-    if (parsed.activityType === 'quiz') quizSet.add(parsed.storyId)
-    if (!activitySet.has(normalizedToken)) {
-      activitySet.add(normalizedToken)
-      orderedActivityIds.push(normalizedToken)
+
+    const storyId = parsed.storyId
+    if (isQuizEligibleStory(storyId)) {
+      // Stories with a quiz only unlock a garden reward once BOTH the story and its quiz are completed.
+      if (!readSet.has(storyId) || !quizSet.has(storyId)) return
+      const storyToken = makeStoryActivityId(storyId)
+      if (!activitySet.has(storyToken)) {
+        activitySet.add(storyToken)
+        orderedActivityIds.push(storyToken)
+      }
+      return
+    }
+
+    if (isBuiltInGardenStory(storyId) && readSet.has(storyId)) {
+      const readToken = makeReadActivityId(storyId)
+      if (!activitySet.has(readToken)) {
+        activitySet.add(readToken)
+        orderedActivityIds.push(readToken)
+      }
     }
   }
 
-  // Preserve previously recorded order (supporting both v3 prefixed tokens and legacy v2 bare story IDs).
-  for (const rawEntry of uniqueStringArray(raw.completedLearningIds)) {
-    if (rawEntry.startsWith('read:') || rawEntry.startsWith('quiz:') || rawEntry.startsWith('write:')) {
-      addActivity(rawEntry)
-    } else {
-      if (isBuiltInGardenStory(rawEntry)) {
-        addActivity(makeReadActivityId(rawEntry))
-      }
-      if (isQuizEligibleStory(rawEntry)) {
-        addActivity(makeQuizActivityId(rawEntry))
-      }
+  // Preserve previously recorded order wherever both requirements are met.
+  for (const rawEntry of rawTokens) {
+    if (
+      rawEntry.startsWith('story:') ||
+      rawEntry.startsWith('read:') ||
+      rawEntry.startsWith('quiz:') ||
+      rawEntry.startsWith('write:')
+    ) {
+      addQualifiedActivity(rawEntry)
+    } else if (isBuiltInGardenStory(rawEntry)) {
+      addQualifiedActivity(makeStoryActivityId(rawEntry))
     }
   }
 
-  // Ensure every completed built-in story read, quiz, and written story (up to cap) counts independently in any order.
+  // Ensure every fully completed story (read + quiz when quiz exists), non-quiz read, and written story (up to cap) is included.
   for (const storyId of readSet) {
-    addActivity(makeReadActivityId(storyId))
-  }
-  for (const storyId of quizSet) {
-    addActivity(makeQuizActivityId(storyId))
+    if (isQuizEligibleStory(storyId)) {
+      if (quizSet.has(storyId)) {
+        addQualifiedActivity(makeStoryActivityId(storyId))
+      }
+    } else {
+      addQualifiedActivity(makeReadActivityId(storyId))
+    }
   }
   for (const storyId of uniqueStringArray(raw.completedStoryWrites)) {
-    addActivity(makeWriteActivityId(storyId))
+    addQualifiedActivity(makeWriteActivityId(storyId))
   }
 
   const { unlockedRewards, gardenItems } = buildRewardsForLearnings(
@@ -304,6 +353,7 @@ export function readCachedGardenState() {
   try {
     const raw =
       window.localStorage.getItem(GARDEN_CACHE_KEY) ||
+      window.localStorage.getItem(LEGACY_GARDEN_CACHE_KEY_V3) ||
       window.localStorage.getItem(LEGACY_GARDEN_CACHE_KEY)
     if (!raw) return null
     return normalizeGardenState(JSON.parse(raw))
@@ -420,12 +470,6 @@ async function reconcileWithLocalProgress(state) {
         nextReads.add(record.storyId)
         changed = true
       }
-      const token = makeReadActivityId(record.storyId)
-      if (!learningSet.has(token)) {
-        learningSet.add(token)
-        nextLearningIds.push(token)
-        changed = true
-      }
     }
   }
 
@@ -439,7 +483,21 @@ async function reconcileWithLocalProgress(state) {
         nextQuizzes.add(storyId)
         changed = true
       }
-      const token = makeQuizActivityId(storyId)
+    }
+  }
+
+  // Unlock a story's garden stage only after both the story and its related quiz (when one exists) are finished.
+  for (const storyId of nextReads) {
+    if (isQuizEligibleStory(storyId)) {
+      if (!nextQuizzes.has(storyId)) continue
+      const token = makeStoryActivityId(storyId)
+      if (!learningSet.has(token)) {
+        learningSet.add(token)
+        nextLearningIds.push(token)
+        changed = true
+      }
+    } else {
+      const token = makeReadActivityId(storyId)
       if (!learningSet.has(token)) {
         learningSet.add(token)
         nextLearningIds.push(token)
@@ -552,6 +610,8 @@ function recordActivityCompletion(state, storyId, activityType, storyTitle = '')
       newlyUnlocked: false,
       alreadyCompletedActivity: false,
       alreadyCompletedLearning: false,
+      needsQuiz: false,
+      needsStoryRead: false,
       writeCapReached: false,
       maxStageReached: false,
       hasQuiz,
@@ -565,14 +625,21 @@ function recordActivityCompletion(state, storyId, activityType, storyTitle = '')
     }
   }
 
-  const token = isRead
-    ? makeReadActivityId(storyId)
-    : isQuiz
-      ? makeQuizActivityId(storyId)
-      : makeWriteActivityId(storyId)
-  const alreadyCompletedActivity = state.completedLearningIds.includes(token)
+  const token = isWrite
+    ? makeWriteActivityId(storyId)
+    : hasQuiz
+      ? makeStoryActivityId(storyId)
+      : makeReadActivityId(storyId)
+  const alreadyCompletedLearning = state.completedLearningIds.includes(token)
+  const hadRead = state.completedStoryReads.includes(storyId)
+  const hadQuiz = state.completedStoryQuizzes.includes(storyId)
+  const alreadyCompletedActivity = isWrite
+    ? alreadyCompletedLearning
+    : isRead
+      ? hadRead
+      : hadQuiz
 
-  if (alreadyCompletedActivity) {
+  if (alreadyCompletedLearning) {
     return {
       changed: false,
       nextState: state,
@@ -582,11 +649,13 @@ function recordActivityCompletion(state, storyId, activityType, storyTitle = '')
       newlyUnlocked: false,
       alreadyCompletedActivity: true,
       alreadyCompletedLearning: true,
+      needsQuiz: false,
+      needsStoryRead: false,
       writeCapReached: isWrite && state.completedStoryWrites.length >= MAX_WRITTEN_STORY_GARDEN_CREDITS,
       maxStageReached: state.unlockedRewards.length >= GARDEN_REWARD_PROGRESSION.length,
       hasQuiz,
-      storyReadCompleted: state.completedStoryReads.includes(storyId),
-      quizCompleted: state.completedStoryQuizzes.includes(storyId),
+      storyReadCompleted: hadRead,
+      quizCompleted: hadQuiz,
       completedWritesCount: state.completedStoryWrites.length,
       completedLearningCount: state.completedLearningCount,
       unlockedStageCount: state.unlockedRewards.length,
@@ -605,6 +674,8 @@ function recordActivityCompletion(state, storyId, activityType, storyTitle = '')
       newlyUnlocked: false,
       alreadyCompletedActivity: false,
       alreadyCompletedLearning: false,
+      needsQuiz: false,
+      needsStoryRead: false,
       writeCapReached: true,
       maxStageReached: state.unlockedRewards.length >= GARDEN_REWARD_PROGRESSION.length,
       hasQuiz: false,
@@ -625,6 +696,43 @@ function recordActivityCompletion(state, storyId, activityType, storyTitle = '')
   if (isRead) readSet.add(storyId)
   else if (isQuiz) quizSet.add(storyId)
   else if (isWrite) writeSet.add(storyId)
+
+  // Stories with a quiz require BOTH reading the story and finishing its quiz before unlocking a garden stage.
+  if (!isWrite && hasQuiz && (!readSet.has(storyId) || !quizSet.has(storyId))) {
+    const didChange = !alreadyCompletedActivity
+    const partialState = didChange
+      ? normalizeGardenState({
+          ...state,
+          completedStoryReads: [...readSet],
+          completedStoryQuizzes: [...quizSet],
+          completedStoryWrites: [...writeSet],
+          updatedAt: now,
+        })
+      : state
+
+    return {
+      changed: didChange,
+      nextState: partialState,
+      eligible: true,
+      activityType,
+      learningCompleted: false,
+      newlyUnlocked: false,
+      alreadyCompletedActivity,
+      alreadyCompletedLearning: false,
+      needsQuiz: readSet.has(storyId) && !quizSet.has(storyId),
+      needsStoryRead: quizSet.has(storyId) && !readSet.has(storyId),
+      writeCapReached: false,
+      maxStageReached: partialState.unlockedRewards.length >= GARDEN_REWARD_PROGRESSION.length,
+      hasQuiz,
+      storyReadCompleted: readSet.has(storyId),
+      quizCompleted: quizSet.has(storyId),
+      completedWritesCount: writeSet.size,
+      completedLearningCount: partialState.completedLearningCount,
+      unlockedStageCount: partialState.unlockedRewards.length,
+      reward: null,
+      companion: null,
+    }
+  }
 
   const nextLearningIds = [...state.completedLearningIds, token]
   const nextLearningNumber = nextLearningIds.length
@@ -658,11 +766,13 @@ function recordActivityCompletion(state, storyId, activityType, storyTitle = '')
     changed: true,
     nextState,
     eligible: true,
-    activityType,
+    activityType: isWrite ? 'write' : hasQuiz ? 'story' : 'read',
     learningCompleted: true,
     newlyUnlocked: Boolean(reward),
     alreadyCompletedActivity: false,
     alreadyCompletedLearning: false,
+    needsQuiz: false,
+    needsStoryRead: false,
     writeCapReached: isWrite && writeSet.size >= MAX_WRITTEN_STORY_GARDEN_CREDITS,
     maxStageReached: !reward,
     hasQuiz,
@@ -822,18 +932,21 @@ export function mergeLearningGardenStates(localState, remoteState, remoteUpdated
   ])
 
   const learningSet = new Set(mergedLearningIds)
+  const mergedQuizSet = new Set(mergedQuizzes)
   for (const storyId of mergedReads) {
-    const token = makeReadActivityId(storyId)
-    if (!learningSet.has(token)) {
-      learningSet.add(token)
-      mergedLearningIds.push(token)
-    }
-  }
-  for (const storyId of mergedQuizzes) {
-    const token = makeQuizActivityId(storyId)
-    if (!learningSet.has(token)) {
-      learningSet.add(token)
-      mergedLearningIds.push(token)
+    if (isQuizEligibleStory(storyId)) {
+      if (!mergedQuizSet.has(storyId)) continue
+      const token = makeStoryActivityId(storyId)
+      if (!learningSet.has(token)) {
+        learningSet.add(token)
+        mergedLearningIds.push(token)
+      }
+    } else {
+      const token = makeReadActivityId(storyId)
+      if (!learningSet.has(token)) {
+        learningSet.add(token)
+        mergedLearningIds.push(token)
+      }
     }
   }
   for (const storyId of mergedWrites) {

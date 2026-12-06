@@ -411,6 +411,13 @@ export default function ChallengePage({
                     </p>
                   </div>
                 </div>
+              ) : learningOutcome.needsStoryRead ? (
+                <div className="flex items-center gap-3">
+                  <SproutIcon className="size-6 shrink-0 text-[#2f8f5b] dark:text-[#A9DFBA]" />
+                  <p className="m-0 text-xs leading-relaxed font-bold text-[#264632] my:leading-[1.7] warm:text-[#3E3226] dark:text-[#F3ECE1]">
+                    {text.quizFinishStoryForGardenPrompt}
+                  </p>
+                </div>
               ) : learningOutcome.maxStageReached ? (
                 <div className="flex items-center gap-3">
                   <SproutIcon className="size-6 shrink-0 text-[#2f8f5b] dark:text-[#A9DFBA]" />
@@ -591,7 +598,7 @@ export default function ChallengePage({
           completedLearningCount
         }
         story={story}
-        activityType="quiz"
+        activityType={learningOutcome?.activityType || "story"}
         language={language}
         text={text}
         onVisitGarden={onOpenGarden}
