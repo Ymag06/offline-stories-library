@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import BackButton from '../components/BackButton.jsx'
 import CompanionBanner from '../components/CompanionBanner.jsx'
 import ScrollReveal from '../components/ScrollReveal.jsx'
-import { ArrowRightIcon, CheckCircleIcon, HelpCircleIcon, SproutIcon } from '../components/Icons.jsx'
+import { ArrowRightIcon, CheckCircleIcon, HelpCircleIcon, SproutIcon, StarIcon } from '../components/Icons.jsx'
 import { getStoryArtClass } from '../components/storyArtClasses.js'
 import { getStoryCategory, stories } from '../data/stories.js'
 import { getStoryChallenge } from '../data/storyChallenges/index.js'
@@ -12,7 +12,9 @@ import { getStoryDescription, getStoryTitle } from '../lib/storyContent.js'
 
 export default function QuizPage({ text, language, onStartQuiz, onBack }) {
   const [, setProgressVersion] = useState(0)
-  const { completedStoryQuizzes } = useGardenSummary({ syncFromLocalHistory: true })
+  const { completedStoryReads, completedStoryQuizzes } = useGardenSummary({
+    syncFromLocalHistory: true,
+  })
 
   useEffect(() => {
     const refresh = () => setProgressVersion((current) => current + 1)
@@ -61,8 +63,14 @@ export default function QuizPage({ text, language, onStartQuiz, onBack }) {
           const title = getStoryTitle(story, language)
           const description = getStoryDescription(story, language)
           const quizStatus = getQuizCardStatus(story.id, questions)
+          const hasFinishedRead = completedStoryReads.includes(story.id)
+          const hasFinishedQuiz =
+            completedStoryQuizzes.includes(story.id) || quizStatus.status === 'completed'
+          const hasEarnedGardenReward = hasFinishedRead && hasFinishedQuiz
+          const scoreSolvedCount = hasFinishedQuiz ? questions.length : quizStatus.solvedCount
+          const showMarks = hasFinishedQuiz || quizStatus.status === 'in_progress'
           const ctaLabel =
-            quizStatus.status === 'completed'
+            hasFinishedQuiz
               ? text.challengePlayAgain
               : quizStatus.status === 'in_progress'
                 ? text.continueQuiz
@@ -103,22 +111,23 @@ export default function QuizPage({ text, language, onStartQuiz, onBack }) {
                       <HelpCircleIcon className="size-3.5 shrink-0" />
                       {text.quizQuestionCount.replace('{count}', String(questions.length))}
                     </span>
-                    {completedStoryQuizzes.includes(story.id) ? (
+                    {hasEarnedGardenReward ? (
                       <span className="inline-flex w-fit items-center gap-1 rounded-full bg-[#e3f6ea] px-[clamp(7px,1.4vw,10px)] py-1 text-[clamp(9.5px,1.4vw,11px)] font-extrabold leading-none text-[#1e7545] warm:bg-[#C6D8B9] warm:text-[#2a4a2a] dark:bg-[#203428] dark:text-[#88d7a8]">
                         <SproutIcon className="size-3.5 shrink-0" />
                         {text.quizLearningEarnedBadge}
                       </span>
-                    ) : quizStatus.status === 'completed' ? (
+                    ) : hasFinishedQuiz ? (
                       <span className="inline-flex w-fit items-center gap-1 rounded-full bg-[#e3f6ea] px-[clamp(7px,1.4vw,10px)] py-1 text-[clamp(9.5px,1.4vw,11px)] font-extrabold leading-none text-[#1e7545] warm:bg-[#C6D8B9] warm:text-[#2a4a2a] dark:bg-[#203428] dark:text-[#88d7a8]">
                         <CheckCircleIcon className="size-3.5 shrink-0" />
                         {text.quizCompletedBadge}
                       </span>
                     ) : null}
-                    {quizStatus.status === 'in_progress' && (
+                    {showMarks && (
                       <span className="inline-flex w-fit items-center gap-1 rounded-full bg-[#fff1d5] px-[clamp(7px,1.4vw,10px)] py-1 text-[clamp(9.5px,1.4vw,11px)] font-extrabold leading-none text-[#8a5b10] warm:bg-[#DFCA9E] warm:text-[#3E3226] dark:bg-[#352C1B] dark:text-[#F5D284]">
-                        {text.quizProgressBadge
-                          .replace('{solved}', String(quizStatus.solvedCount))
-                          .replace('{total}', String(quizStatus.totalCount))}
+                        <StarIcon className="size-3 shrink-0" />
+                        {text.quizScoreBadge
+                          .replace('{solved}', String(scoreSolvedCount))
+                          .replace('{total}', String(questions.length))}
                       </span>
                     )}
                   </div>
