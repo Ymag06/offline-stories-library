@@ -2911,7 +2911,7 @@ export default function ReaderPage({
                     {learningOutcome?.maxStageReached
                       ? text.gardenMaxStageReachedNote
                       : hasStoryQuiz && !storyQuizRewarded
-                        ? text.storyReadAlreadyEarnedTryQuiz
+                        ? text.storyFinishQuizForGardenPrompt
                         : text.storyReadRewardAlreadyEarned}
                   </p>
                 )}
@@ -2999,7 +2999,7 @@ export default function ReaderPage({
           completedLearningCount
         }
         story={story}
-        activityType="read"
+        activityType={learningOutcome?.activityType || "story"}
         language={language}
         text={text}
         onVisitGarden={onOpenGarden}

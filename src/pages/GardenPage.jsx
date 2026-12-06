@@ -652,11 +652,13 @@ export default function GardenPage({
                     <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#496d57] warm:text-[#6B5A45] dark:text-[#B9AEA0]">
                       <CheckCircleIcon className="size-3.5 shrink-0 text-[#2f8f5b] dark:text-[#78c994]" />
                       <span>
-                        {(selectedEntry.activityType === 'quiz'
-                          ? text.gardenEarnedFromQuiz
-                          : selectedEntry.activityType === 'write'
-                            ? text.gardenEarnedFromWrite
-                            : text.gardenEarnedFromRead
+                        {(selectedEntry.activityType === 'story'
+                          ? text.gardenEarnedFromStory
+                          : selectedEntry.activityType === 'quiz'
+                            ? text.gardenEarnedFromQuiz
+                            : selectedEntry.activityType === 'write'
+                              ? text.gardenEarnedFromWrite
+                              : text.gardenEarnedFromRead
                         ).replace('{story}', selectedEntry.displayStoryTitle)}
                       </span>
                     </span>
